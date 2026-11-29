@@ -1,0 +1,2805 @@
+{
+    "post-kinds/backfill-card-meta": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Report what would change without writing."
+                },
+                "batch": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 50,
+                    "description": "Posts to process in each batch."
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "processed": {
+                    "type": "integer"
+                },
+                "batch": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "dry_run",
+                "processed",
+                "batch"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/backfill-featured-artwork": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Report what would change without writing."
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "scanned": {
+                    "type": "integer"
+                },
+                "updated": {
+                    "type": "integer"
+                },
+                "skipped": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "dry_run",
+                "scanned",
+                "updated",
+                "skipped",
+                "failed"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/backfill-listen-media-type": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Report what would change without writing."
+                },
+                "ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "description": "Candidate post IDs to update on a write run."
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "candidates": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "password": {
+                                "type": "boolean"
+                            },
+                            "signals": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "status",
+                            "password",
+                            "signals"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "written": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "reason"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "dry_run",
+                "candidates",
+                "written",
+                "skipped"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/backfill-rsvp-meta": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "candidates": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "password": {
+                                "type": "boolean"
+                            },
+                            "ops": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "op": {
+                                            "type": "string"
+                                        },
+                                        "post_id": {
+                                            "type": "integer"
+                                        },
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "additionalProperties": false
+                    }
+                },
+                "written": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/backfill-surfaces": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Report what would change without writing."
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "processed": {
+                    "type": "integer"
+                },
+                "changed": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "dry_run",
+                "processed",
+                "changed"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/backfill-tag-labels": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "candidates": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "ops": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "op": {
+                                            "type": "string"
+                                        },
+                                        "post_id": {
+                                            "type": "integer"
+                                        },
+                                        "key": {
+                                            "type": "string"
+                                        },
+                                        "value": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                }
+                            }
+                        }
+                    }
+                },
+                "written": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "reason": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "required": [
+                "dry_run",
+                "candidates",
+                "written",
+                "skipped"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/create-post": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "description": "Kind slug for the post."
+                },
+                "title": {
+                    "type": "string",
+                    "description": "Post title."
+                },
+                "content": {
+                    "type": "string",
+                    "description": "Post content."
+                },
+                "status": {
+                    "type": "string",
+                    "description": "Post status: draft, publish, or private.",
+                    "default": "draft",
+                    "enum": [
+                        "draft",
+                        "publish",
+                        "private"
+                    ]
+                }
+            },
+            "required": [
+                "kind"
+            ],
+            "additionalProperties": {
+                "type": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean"
+                ]
+            }
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "edit_url": {
+                    "type": "string"
+                },
+                "view_url": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "post-kinds/create-wrapped-draft": {
+        "readonly": false,
+        "show_in_rest": true,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer",
+                    "minimum": 2000
+                },
+                "title": {
+                    "type": "string"
+                },
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true
+                }
+            },
+            "required": [
+                "kind",
+                "year"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "would_create": {
+                    "type": "object",
+                    "properties": {
+                        "title": {
+                            "type": "string"
+                        },
+                        "content": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "title",
+                        "content"
+                    ],
+                    "additionalProperties": false
+                },
+                "created": {
+                    "type": "object",
+                    "properties": {
+                        "post_id": {
+                            "type": "integer"
+                        },
+                        "edit_url": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "post_id",
+                        "edit_url"
+                    ],
+                    "additionalProperties": false
+                },
+                "existing_published": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                }
+            },
+            "required": [
+                "dry_run",
+                "existing_published"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-checkin-stats": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "default": [],
+            "properties": {}
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "checkin_posts": {
+                    "type": "integer"
+                },
+                "venue_terms": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "checkin_posts",
+                "venue_terms"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-collection-items": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "post_id"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "newest_position": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "position": {
+                                "type": "integer"
+                            },
+                            "post_id": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "date": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "media_id": {
+                                "type": "integer"
+                            },
+                            "added_at": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "position",
+                            "post_id",
+                            "title",
+                            "url",
+                            "date",
+                            "source",
+                            "media_id",
+                            "added_at"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "post_id",
+                "count",
+                "newest_position",
+                "items"
+            ]
+        }
+    },
+    "post-kinds/get-follow-index": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "letter": {
+                    "type": "string"
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "total": {
+                    "type": "integer"
+                },
+                "letters": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "letter": {
+                                "type": "string"
+                            },
+                            "count": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "letter",
+                            "count"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "follows": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "post_id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "host": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string"
+                            },
+                            "initial": {
+                                "type": "string"
+                            },
+                            "permalink": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "post_id",
+                            "name",
+                            "host",
+                            "url",
+                            "initial",
+                            "permalink"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "total",
+                "letters",
+                "follows"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-itinerary-facts": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "mapped": {
+                    "type": "integer"
+                },
+                "range": {
+                    "type": "object",
+                    "properties": {
+                        "start": {
+                            "type": "string"
+                        },
+                        "end": {
+                            "type": "string"
+                        },
+                        "display": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "start",
+                        "end",
+                        "display"
+                    ],
+                    "additionalProperties": false
+                },
+                "origin": {
+                    "type": "string"
+                },
+                "destination": {
+                    "type": "string"
+                },
+                "legs": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": {
+                                "type": "integer"
+                            },
+                            "from": {
+                                "type": "object",
+                                "properties": {
+                                    "place": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "locality": {
+                                                "type": "string"
+                                            },
+                                            "region": {
+                                                "type": "string"
+                                            },
+                                            "country": {
+                                                "type": "string"
+                                            },
+                                            "street": {
+                                                "type": "string"
+                                            },
+                                            "postal_code": {
+                                                "type": "string"
+                                            },
+                                            "url": {
+                                                "type": "string"
+                                            },
+                                            "osm_id": {
+                                                "type": "string"
+                                            },
+                                            "venue_id": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "lat": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "lng": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "place",
+                                    "label",
+                                    "lat",
+                                    "lng"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "to": {
+                                "type": "object",
+                                "properties": {
+                                    "place": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            },
+                                            "locality": {
+                                                "type": "string"
+                                            },
+                                            "region": {
+                                                "type": "string"
+                                            },
+                                            "country": {
+                                                "type": "string"
+                                            },
+                                            "street": {
+                                                "type": "string"
+                                            },
+                                            "postal_code": {
+                                                "type": "string"
+                                            },
+                                            "url": {
+                                                "type": "string"
+                                            },
+                                            "osm_id": {
+                                                "type": "string"
+                                            },
+                                            "venue_id": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "additionalProperties": false
+                                    },
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "lat": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "lng": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "place",
+                                    "label",
+                                    "lat",
+                                    "lng"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "departure": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "iso": {
+                                        "type": "string"
+                                    },
+                                    "display": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "iso",
+                                    "display"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "arrival": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "iso": {
+                                        "type": "string"
+                                    },
+                                    "display": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "iso",
+                                    "display"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "carrier": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "from",
+                            "to",
+                            "departure",
+                            "arrival",
+                            "carrier"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "post_id",
+                "count",
+                "mapped",
+                "range",
+                "origin",
+                "destination",
+                "legs"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-kind": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "description": "Post ID."
+                }
+            },
+            "required": [
+                "post_id"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "kind_slug": {
+                    "type": "string"
+                },
+                "kind_label": {
+                    "type": "string"
+                },
+                "kind_description": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "post-kinds/get-on-this-day": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "limit": 20
+            },
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "description": "Site-local date in YYYY-MM-DD format."
+                },
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 20
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "kinds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "groups": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "year": {
+                                "type": "integer"
+                            },
+                            "years_ago": {
+                                "type": "integer"
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "post_id": {
+                                            "type": "integer"
+                                        },
+                                        "date": {
+                                            "type": "string"
+                                        },
+                                        "kind": {
+                                            "type": "string"
+                                        },
+                                        "kind_label": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        },
+                                        "title_source": {
+                                            "type": "string",
+                                            "enum": [
+                                                "stored",
+                                                "derived"
+                                            ]
+                                        },
+                                        "url": {
+                                            "type": "string"
+                                        },
+                                        "image_id": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "post_id",
+                                        "date",
+                                        "kind",
+                                        "kind_label",
+                                        "title",
+                                        "title_source",
+                                        "url",
+                                        "image_id"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": [
+                            "year",
+                            "years_ago",
+                            "items"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "date",
+                "timezone",
+                "kinds",
+                "total",
+                "groups"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-post-meta": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "description": "Post ID."
+                },
+                "meta_keys": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Meta field keys without the _pkiw_ prefix. If omitted, returns all postkind meta."
+                }
+            },
+            "required": [
+                "post_id"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "meta": {
+                    "type": "object"
+                }
+            }
+        }
+    },
+    "post-kinds/get-public-location-fields": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "default": [],
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "visible": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": "boolean"
+                        },
+                        "locality": {
+                            "type": "boolean"
+                        },
+                        "region": {
+                            "type": "boolean"
+                        },
+                        "country": {
+                            "type": "boolean"
+                        },
+                        "street": {
+                            "type": "boolean"
+                        },
+                        "postal_code": {
+                            "type": "boolean"
+                        },
+                        "coordinates": {
+                            "type": "boolean"
+                        },
+                        "map": {
+                            "type": "boolean"
+                        },
+                        "url": {
+                            "type": "boolean"
+                        },
+                        "osm_id": {
+                            "type": "boolean"
+                        },
+                        "venue_id": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "locality",
+                        "region",
+                        "country",
+                        "street",
+                        "postal_code",
+                        "coordinates",
+                        "map",
+                        "url",
+                        "osm_id",
+                        "venue_id"
+                    ],
+                    "additionalProperties": false
+                },
+                "location": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "post_id",
+                "visible",
+                "location"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-quote-index": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {},
+            "default": []
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "authors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "initial": {
+                                "type": "string"
+                            },
+                            "count": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                },
+                "initials": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "letter": {
+                                "type": "string"
+                            },
+                            "count": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                },
+                "works": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "author": {
+                                "type": "string"
+                            },
+                            "count": {
+                                "type": "integer"
+                            }
+                        }
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        }
+    },
+    "post-kinds/get-rsvp-facts": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                },
+                "url_host": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "status_label": {
+                    "type": "string"
+                },
+                "start_iso": {
+                    "type": "string"
+                },
+                "start_day": {
+                    "type": "string"
+                },
+                "day_display": {
+                    "type": "string"
+                },
+                "time_display": {
+                    "type": "string"
+                },
+                "end_iso": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "image_alt": {
+                    "type": "string"
+                },
+                "group": {
+                    "type": "string",
+                    "enum": [
+                        "upcoming",
+                        "past"
+                    ]
+                },
+                "name_is_title": {
+                    "type": "boolean"
+                },
+                "all_day": {
+                    "type": "boolean"
+                },
+                "has_card": {
+                    "type": "boolean"
+                },
+                "image_local": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "post_id",
+                "name",
+                "url",
+                "url_host",
+                "status",
+                "status_label",
+                "start_iso",
+                "start_day",
+                "day_display",
+                "time_display",
+                "end_iso",
+                "location",
+                "description",
+                "image",
+                "image_alt",
+                "group",
+                "name_is_title",
+                "all_day",
+                "has_card",
+                "image_local"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-surface": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "default": [],
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "surface": {
+                    "type": "string",
+                    "enum": [
+                        "stream",
+                        "main"
+                    ]
+                },
+                "cached": {
+                    "type": "string"
+                },
+                "promoted": {
+                    "type": "boolean"
+                },
+                "kinds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "stream_kinds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "post_id",
+                "surface",
+                "cached",
+                "promoted",
+                "kinds",
+                "stream_kinds"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-tag-facts": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "target_type": {
+                    "type": "string",
+                    "enum": [
+                        "content",
+                        "person"
+                    ]
+                },
+                "labels": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title_is_target": {
+                    "type": "boolean"
+                },
+                "has_card": {
+                    "type": "boolean"
+                },
+                "url": {
+                    "type": "string"
+                },
+                "url_host": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "display_title": {
+                    "type": "string"
+                },
+                "label": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "image": {
+                    "type": "string"
+                },
+                "image_alt": {
+                    "type": "string"
+                },
+                "initial": {
+                    "type": "string"
+                },
+                "tagged_iso": {
+                    "type": "string"
+                },
+                "date_iso": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "post_id",
+                "target_type",
+                "labels",
+                "title_is_target",
+                "has_card",
+                "url",
+                "url_host",
+                "title",
+                "display_title",
+                "label",
+                "description",
+                "image",
+                "image_alt",
+                "initial",
+                "tagged_iso",
+                "date_iso"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/get-trip-facts": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "minimum": 1
+                }
+            },
+            "required": [
+                "post_id"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "mapped": {
+                    "type": "integer"
+                },
+                "range": {
+                    "type": "object",
+                    "properties": {
+                        "start": {
+                            "type": "string"
+                        },
+                        "end": {
+                            "type": "string"
+                        },
+                        "display": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "start",
+                        "end",
+                        "display"
+                    ],
+                    "additionalProperties": false
+                },
+                "origin": {
+                    "type": "string"
+                },
+                "destination": {
+                    "type": "string"
+                },
+                "stops": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "number": {
+                                "type": "integer"
+                            },
+                            "day": {
+                                "type": "string"
+                            },
+                            "day_display": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "place": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "locality": {
+                                        "type": "string"
+                                    },
+                                    "region": {
+                                        "type": "string"
+                                    },
+                                    "country": {
+                                        "type": "string"
+                                    },
+                                    "street": {
+                                        "type": "string"
+                                    },
+                                    "postal_code": {
+                                        "type": "string"
+                                    },
+                                    "url": {
+                                        "type": "string"
+                                    },
+                                    "osm_id": {
+                                        "type": "string"
+                                    },
+                                    "venue_id": {
+                                        "type": "string"
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            "lat": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "lng": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "number",
+                            "day",
+                            "day_display",
+                            "label",
+                            "place",
+                            "lat",
+                            "lng"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "post_id",
+                "count",
+                "mapped",
+                "range",
+                "origin",
+                "destination",
+                "stops"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/kind-year-stats": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer",
+                    "minimum": 2000
+                }
+            },
+            "required": [
+                "kind",
+                "year"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string"
+                },
+                "year": {
+                    "type": "integer"
+                },
+                "main": {
+                    "type": "string"
+                },
+                "metrics": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "value": {
+                                "type": "number"
+                            },
+                            "display": {
+                                "type": "string"
+                            },
+                            "basis": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "label",
+                            "value",
+                            "display",
+                            "basis"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "top": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "post_id": {
+                                "type": "integer"
+                            },
+                            "rating": {
+                                "type": "number"
+                            },
+                            "finished": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "permalink": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        },
+                        "required": [
+                            "post_id",
+                            "rating",
+                            "finished",
+                            "title",
+                            "permalink"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "kind",
+                "year",
+                "main",
+                "metrics",
+                "top"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/list-kind-fields": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "kind": {
+                    "type": "string",
+                    "description": "Kind slug to get fields for."
+                }
+            },
+            "required": [
+                "kind"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "fields": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "post-kinds/list-kinds": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {}
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "kinds": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "slug": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "description": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            }
+        }
+    },
+    "post-kinds/list-presentation-event-types": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {},
+            "default": [],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "slug": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "slug",
+                            "label"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "types"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/list-venues": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "default": [],
+            "properties": {}
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "venues": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "slug": {
+                                "type": "string"
+                            },
+                            "city": {
+                                "type": "string"
+                            },
+                            "country": {
+                                "type": "string"
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "count": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "slug",
+                            "city",
+                            "country",
+                            "latitude",
+                            "longitude",
+                            "count"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "total": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "venues",
+                "total"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/lookup-book": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Book title, author, or ISBN."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-comic": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Comic series name."
+                },
+                "number": {
+                    "type": "string",
+                    "description": "Issue number used with a series search."
+                },
+                "upc": {
+                    "type": "string",
+                    "description": "UPC for direct issue lookup."
+                },
+                "id": {
+                    "type": "string",
+                    "description": "Metron issue ID for direct lookup."
+                }
+            }
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-game": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Game title."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-music": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Search query (artist, track, or album)."
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "recording",
+                        "release",
+                        "artist"
+                    ],
+                    "default": "recording",
+                    "description": "Type of music entity to search for."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-podcast": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Podcast name."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-venue": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Venue or place name."
+                },
+                "ll": {
+                    "type": "string",
+                    "description": "Latitude,longitude for nearby search."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/lookup-video": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Movie or TV show title."
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "movie",
+                        "tv"
+                    ],
+                    "default": "movie",
+                    "description": "Type of video content to search for."
+                }
+            },
+            "required": [
+                "query"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "results": {
+                    "type": "array"
+                }
+            }
+        }
+    },
+    "post-kinds/reclassify-presentations": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "category": {
+                    "type": "string",
+                    "default": ""
+                },
+                "ids": {
+                    "type": "array",
+                    "default": [],
+                    "items": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "scanned": {
+                    "type": "integer"
+                },
+                "would_change": {
+                    "type": "integer"
+                },
+                "changed": {
+                    "type": "integer"
+                },
+                "protected": {
+                    "type": "integer"
+                },
+                "unchanged": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "integer"
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "post_id": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "kind": {
+                                "type": "string"
+                            },
+                            "auto_marker": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "signals": {
+                                "type": "object",
+                                "properties": {
+                                    "deck": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "talk_recording": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "recording": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "presentation_meta": {
+                                        "type": "boolean"
+                                    },
+                                    "listen": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "deck",
+                                    "talk_recording",
+                                    "recording",
+                                    "presentation_meta",
+                                    "listen"
+                                ],
+                                "additionalProperties": false
+                            }
+                        },
+                        "required": [
+                            "post_id",
+                            "title",
+                            "kind",
+                            "auto_marker",
+                            "status",
+                            "signals"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "dry_run",
+                "scanned",
+                "would_change",
+                "changed",
+                "protected",
+                "unchanged",
+                "failed",
+                "rows"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/retry-featured-artwork": {
+        "readonly": false,
+        "show_in_rest": false,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "default": {
+                "dry_run": true
+            },
+            "properties": {
+                "dry_run": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Report candidates without fetching."
+                },
+                "ids": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "integer",
+                        "minimum": 1
+                    }
+                }
+            },
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "dry_run": {
+                    "type": "boolean"
+                },
+                "candidates": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "state": {
+                                "type": "string"
+                            },
+                            "attempts": {
+                                "type": "integer"
+                            },
+                            "host": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "state",
+                            "attempts",
+                            "host"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "fetched": {
+                    "type": "integer"
+                },
+                "succeeded": {
+                    "type": "integer"
+                },
+                "failed": {
+                    "type": "integer"
+                },
+                "skipped": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "dry_run",
+                "candidates",
+                "fetched",
+                "succeeded",
+                "failed",
+                "skipped"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "post-kinds/set-kind": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "description": "Post ID."
+                },
+                "kind": {
+                    "type": "string",
+                    "description": "Kind slug to assign."
+                }
+            },
+            "required": [
+                "post_id",
+                "kind"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "success": {
+                    "type": "boolean"
+                },
+                "post_id": {
+                    "type": "integer"
+                },
+                "kind": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "post-kinds/update-post-meta": {
+        "readonly": null,
+        "show_in_rest": true,
+        "mcp_public": false,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "post_id": {
+                    "type": "integer",
+                    "description": "Post ID."
+                },
+                "meta_key": {
+                    "type": "string",
+                    "description": "Meta field key without the _pkiw_ prefix."
+                },
+                "meta_value": {
+                    "type": [
+                        "string",
+                        "number",
+                        "integer",
+                        "boolean"
+                    ],
+                    "description": "Value to set."
+                }
+            },
+            "required": [
+                "post_id",
+                "meta_key",
+                "meta_value"
+            ]
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "success": {
+                    "type": "boolean"
+                },
+                "post_id": {
+                    "type": "integer"
+                },
+                "meta_key": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "post-kinds/zine-manifest": {
+        "readonly": true,
+        "show_in_rest": true,
+        "mcp_public": true,
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "archive",
+                        "stream"
+                    ],
+                    "description": "Select a kind archive or a Stream page."
+                },
+                "kind": {
+                    "type": "string",
+                    "description": "Kind slug, required for an archive source."
+                },
+                "page_id": {
+                    "type": "integer",
+                    "description": "Stream page ID, required for a stream source."
+                },
+                "pages": {
+                    "type": "integer",
+                    "default": 8,
+                    "description": "Booklet page count: 8 or 16."
+                },
+                "from": {
+                    "type": "string",
+                    "description": "Optional first date in YYYY-MM-DD format."
+                },
+                "to": {
+                    "type": "string",
+                    "description": "Optional last date in YYYY-MM-DD format."
+                },
+                "orderby": {
+                    "type": "string",
+                    "default": "date",
+                    "description": "Order archive entries by date or title."
+                },
+                "order": {
+                    "type": "string",
+                    "default": "desc",
+                    "description": "Sort in asc or desc order."
+                }
+            },
+            "required": [
+                "source"
+            ],
+            "additionalProperties": false
+        },
+        "output_schema": {
+            "type": "object",
+            "properties": {
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "archive",
+                        "stream"
+                    ]
+                },
+                "kind": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "page_id": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                },
+                "pages": {
+                    "type": "integer"
+                },
+                "capacity": {
+                    "type": "integer"
+                },
+                "total": {
+                    "type": "integer"
+                },
+                "included": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    }
+                },
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                },
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "type": "string"
+                            },
+                            "permalink": {
+                                "type": "string"
+                            },
+                            "page": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "kind",
+                            "date",
+                            "permalink",
+                            "page"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "contents": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": "string"
+                            },
+                            "page": {
+                                "type": "integer"
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "page"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "span": {
+                    "oneOf": [
+                        {
+                            "type": "array",
+                            "maxItems": 0
+                        },
+                        {
+                            "type": "object",
+                            "properties": {
+                                "from": {
+                                    "type": "string"
+                                },
+                                "to": {
+                                    "type": "string"
+                                }
+                            },
+                            "required": [
+                                "from",
+                                "to"
+                            ],
+                            "additionalProperties": false
+                        }
+                    ]
+                },
+                "imposition": {
+                    "type": "object",
+                    "properties": {
+                        "pages": {
+                            "type": "integer"
+                        },
+                        "sides": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "side": {
+                                        "type": "integer"
+                                    },
+                                    "cells": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "page": {
+                                                    "type": "integer"
+                                                },
+                                                "row": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "top",
+                                                        "bottom"
+                                                    ]
+                                                },
+                                                "col": {
+                                                    "type": "integer"
+                                                },
+                                                "inverted": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "page",
+                                                "row",
+                                                "col",
+                                                "inverted"
+                                            ],
+                                            "additionalProperties": false
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "side",
+                                    "cells"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    },
+                    "required": [
+                        "pages",
+                        "sides"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "required": [
+                "source",
+                "kind",
+                "page_id",
+                "pages",
+                "capacity",
+                "total",
+                "included",
+                "from",
+                "to",
+                "entries",
+                "contents",
+                "span",
+                "imposition"
+            ],
+            "additionalProperties": false
+        }
+    }
+}
