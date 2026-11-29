@@ -16,18 +16,32 @@ use PKIW\Taxonomy;
  *
  * - The schema snapshot in tests/phpunit/fixtures/ability-surface.json fails on
  *   any added or removed ability and on any byte change to a schema or to the
- *   readonly, show_in_rest or mcp.public flags. After an intended change,
- *   regenerate it with PKIW_UPDATE_ABILITY_SURFACE=1 and review the diff.
+ *   readonly, show_in_rest or mcp.public flags. The file is generated, never
+ *   edited by hand. After an intended change, regenerate it and review the diff:
+ *
+ *       PKIW_UPDATE_ABILITY_SURFACE=1 vendor/bin/phpunit --filter test_surface_matches_committed_snapshot
+ *       git diff tests/phpunit/fixtures/ability-surface.json
+ *
  * - MATRIX is the expected permission result per role on the PHP channel and
  *   on the REST run endpoint, written out by hand from each ability's intent.
  *   It matched the WP 7.2-RC3 fixture run of 2026-11-28 cell for cell.
+ *   test_author_cannot_write_to_a_peer_post() adds the object-level cells the
+ *   matrix can't express: an author may write to their own post, not a peer's.
  * - The canary test seeds a random value into every secret the plugin stores
- *   plus an application password and a session token per role, runs every
- *   non-mutating ability as every role, and asserts no canary comes back.
- *   Failure messages name the canary's label, never its value.
+ *   plus an application password and a session token per role, then runs
+ *   every ability as every role on both channels, denied runs included, and
+ *   writes against throwaway posts. It scans every PHP result (each WP_Error
+ *   code's messages and data), every REST body and header, and asserts no
+ *   canary comes back. The canary set is read after the run, so canaries the
+ *   pre_option filter mints during it count, and it includes the session
+ *   verifiers WordPress stores (SHA-256 keys in the session_tokens user meta).
+ *   Every ability must answer with a success at least once, so a read can't
+ *   pass the scan by erroring on its fixture. Failure messages name the
+ *   canary's label, never its value.
  *
- * Writes go over REST only for roles PHP denies, so nothing mutates. Outbound
- * HTTP is answered locally for the whole class, so the lookup-* abilities stay offline.
+ * Outside the canary test, writes go over REST only for roles PHP denies.
+ * Outbound HTTP is answered locally for the whole class, so the lookup-*
+ * abilities stay offline.
  *
  * @group integration
  * @group abilities
@@ -109,6 +123,17 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	];
 
 	/**
+	 * Reads that answer only for a public post of one kind. Their input targets
+	 * a fixture post of that kind with the requested status.
+	 */
+	private const KIND_SCOPED_INPUT = [
+		'post-kinds/get-itinerary-facts' => 'itinerary',
+		'post-kinds/get-rsvp-facts'      => 'rsvp',
+		'post-kinds/get-tag-facts'       => 'tag',
+		'post-kinds/get-trip-facts'      => 'trip',
+	];
+
+	/**
 	 * Options that hold credentials, seeded with a canary each.
 	 */
 	private const SECRET_OPTIONS = [
@@ -152,6 +177,9 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	/** @var array<string, int> */
 	private array $posts = [];
 
+	/** @var array<string, array<string, int>> Kind => status => post ID. */
+	private array $kind_posts = [];
+
 	/** @var array<string, string> Label => canary value. Never printed. */
 	private array $canaries = [];
 
@@ -167,6 +195,7 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 		foreach ( array_slice( self::ROLES, 1 ) as $role ) {
 			$this->users[ $role ] = self::factory()->user->create( [ 'role' => $role ] );
 		}
+		( new Taxonomy() )->create_default_terms();
 		foreach ( [ 'publish', 'private' ] as $status ) {
 			$this->posts[ $status ] = self::factory()->post->create(
 				[
@@ -175,6 +204,10 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 					'post_title'  => 'Ability surface ' . $status,
 				]
 			);
+			wp_set_object_terms( $this->posts[ $status ], 'note', Taxonomy::TAXONOMY );
+			foreach ( array_unique( self::KIND_SCOPED_INPUT ) as $kind ) {
+				$this->kind_posts[ $kind ][ $status ] = $this->kind_post( $kind, $status, $this->users['author'] );
+			}
 		}
 
 		global $wp_rest_server;
@@ -345,41 +378,105 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 			);
 		}
 
-		foreach ( self::ROLES as $i => $role ) {
+		$succeeded = [];
+		foreach ( self::ROLES as $role ) {
 			wp_set_current_user( $this->users[ $role ] );
-			if ( 'administrator' === $role ) {
-				$list                                = rest_get_server()->dispatch( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities' ) );
-				$outputs['REST abilities list']      = wp_json_encode( $list->get_data() );
-			}
+			$list                                = $this->dispatch( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities' ) );
+			$outputs[ "REST abilities list {$role}" ] = wp_json_encode( [ $list->get_status(), $list->get_headers(), $list->get_data() ] );
 			foreach ( self::MATRIX as $name => $by_status ) {
-				if ( in_array( $name, self::WRITES, true ) ) {
-					continue;
-				}
 				$ability = wp_get_ability( $name );
-				foreach ( $by_status as $status => $expected ) {
-					if ( 1 !== $expected[ $i ] ) {
-						continue;
+				foreach ( array_keys( $by_status ) as $status ) {
+					$result = $ability->execute( $this->canary_input( $ability, $status, true ) );
+					$outputs[ "{$name} php {$status} {$role}" ] = wp_json_encode( $this->as_data( $result ) );
+					if ( ! is_wp_error( $result ) ) {
+						$succeeded[ "{$name} php" ] = true;
 					}
-					$outputs[ "{$name} php {$status} {$role}" ] = wp_json_encode( $this->as_data( $ability->execute( $this->prepared_input( $ability, $status ) ) ) );
-					if ( $ability->get_meta_item( 'show_in_rest' ) ) {
-						$response = $this->run_over_rest( $ability, $this->raw_input( $ability, $status ) );
-						$outputs[ "{$name} rest {$status} {$role}" ] = wp_json_encode( [ $response->get_status(), $response->get_headers(), $response->get_data() ] );
+
+					$response = $this->run_over_rest( $ability, $this->canary_input( $ability, $status, false ) );
+					$outputs[ "{$name} rest {$status} {$role}" ] = wp_json_encode( [ $response->get_status(), $response->get_headers(), $response->get_data() ] );
+					if ( 200 === $response->get_status() ) {
+						$succeeded[ "{$name} rest" ] = true;
 					}
 				}
 			}
 		}
 
-		$this->assertGreaterThan( 100, count( $outputs ) );
-		$this->assertGreaterThan( 200, count( $this->canaries ) );
+		$missing = [];
+		foreach ( self::MATRIX as $name => $by_status ) {
+			if ( empty( $succeeded[ "{$name} php" ] ) ) {
+				$missing[] = "{$name} php";
+			}
+			if ( wp_get_ability( $name )->get_meta_item( 'show_in_rest' ) && empty( $succeeded[ "{$name} rest" ] ) ) {
+				$missing[] = "{$name} rest";
+			}
+		}
+		$this->assertSame( [], $missing, 'These abilities never answered with a success, so the scan saw only their errors.' );
+
+		// Read the canary set only now: pre_option mints canaries during the run.
+		$canaries = $this->canaries + $this->stored_credentials();
+		// One definition per ability, one list per role, then PHP and REST for
+		// each ability, status and role.
+		$this->assertSame( count( self::MATRIX ) * ( 1 + 4 * count( self::ROLES ) ) + count( self::ROLES ), count( $outputs ) );
+		$this->assertGreaterThan( 200, count( $canaries ) );
 		$hits = [];
 		foreach ( $outputs as $where => $text ) {
-			foreach ( $this->canaries as $label => $value ) {
+			foreach ( $canaries as $label => $value ) {
 				if ( str_contains( (string) $text, $value ) ) {
 					$hits[] = "canary \"{$label}\" in {$where}";
 				}
 			}
 		}
 		$this->assertSame( [], $hits, 'Secret canaries reached ability output.' );
+	}
+
+	// ---------------------------------------------------------------------
+	// 3b. Object-level write checks.
+	// ---------------------------------------------------------------------
+
+	/**
+	 * set-kind and update-post-meta need edit_post on the target post. An
+	 * author runs both on their own posts and is refused on a peer author's
+	 * post on both channels, and the peer's post keeps its kind and meta.
+	 */
+	public function test_author_cannot_write_to_a_peer_post(): void {
+		$peer   = self::factory()->user->create( [ 'role' => 'author' ] );
+		$writes = [
+			'post-kinds/set-kind'         => [ 'kind' => 'article' ],
+			'post-kinds/update-post-meta' => [
+				'meta_key'   => 'cite_name', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value' => 'Changed by ability', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			],
+		];
+		wp_set_current_user( $this->users['author'] );
+
+		foreach ( $writes as $name => $fields ) {
+			$ability = wp_get_ability( $name );
+
+			$theirs = $this->kind_post( 'note', 'publish', $peer );
+			update_post_meta( $theirs, '_pkiw_cite_name', 'Peer value' );
+			$input = [ 'post_id' => $theirs ] + $fields;
+			$this->assertNotTrue( $ability->check_permissions( $input ), "{$name}: author passed the permission check on a peer's post." );
+			$this->assertWPError( $ability->execute( $input ), "{$name}: author ran it on a peer's post over PHP." );
+			$this->assertSame( 403, $this->run_over_rest( $ability, $input )->get_status(), "{$name}: REST did not refuse the author on a peer's post." );
+			$this->assertSame( [ 'note' ], wp_get_object_terms( $theirs, Taxonomy::TAXONOMY, [ 'fields' => 'slugs' ] ), "{$name} changed a peer's kind." );
+			$this->assertSame( 'Peer value', get_post_meta( $theirs, '_pkiw_cite_name', true ), "{$name} changed a peer's meta." );
+
+			foreach ( [ 'php', 'rest' ] as $channel ) {
+				$mine  = $this->kind_post( 'note', 'publish', $this->users['author'] );
+				$input = [ 'post_id' => $mine ] + $fields;
+				$this->assertTrue( $ability->check_permissions( $input ), "{$name}: author was refused on their own post." );
+				if ( 'php' === $channel ) {
+					$this->assertNotWPError( $ability->execute( $input ), "{$name}: PHP run failed on the author's own post." );
+				} else {
+					$this->assertSame( 200, $this->run_over_rest( $ability, $input )->get_status(), "{$name}: REST run failed on the author's own post." );
+				}
+				if ( 'post-kinds/set-kind' === $name ) {
+					$this->assertSame( [ 'article' ], wp_get_object_terms( $mine, Taxonomy::TAXONOMY, [ 'fields' => 'slugs' ] ), "{$name} over {$channel} did not set the author's own kind." );
+				} else {
+					$this->assertSame( 'Changed by ability', get_post_meta( $mine, '_pkiw_cite_name', true ), "{$name} over {$channel} did not write the author's own meta." );
+				}
+			}
+		}
 	}
 
 	// ---------------------------------------------------------------------
@@ -471,9 +568,101 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	 *
 	 * @return mixed
 	 */
-	private function raw_input( WP_Ability $ability, string $status ) {
+	private function raw_input( WP_Ability $ability, string $status, ?int $post_id = null ) {
 		$schema = $ability->get_input_schema();
-		return empty( $schema ) ? null : $this->synth( $schema, '', $this->posts[ $status ] );
+		if ( empty( $schema ) ) {
+			return null;
+		}
+		$name = $ability->get_name();
+		if ( null === $post_id ) {
+			$post_id = isset( self::KIND_SCOPED_INPUT[ $name ] ) ? $this->kind_posts[ self::KIND_SCOPED_INPUT[ $name ] ][ $status ] : $this->posts[ $status ];
+		}
+		$input = $this->synth( $schema, '', $post_id );
+		return is_array( $input ) ? array_merge( $input, $this->valid_fields( $name ) ) : $input;
+	}
+
+	/**
+	 * Field values the synthesized input can't guess: a real kind, a current
+	 * year, a registered meta key, a lookup query.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function valid_fields( string $name ): array {
+		$year = (int) wp_date( 'Y' );
+		switch ( $name ) {
+			case 'post-kinds/create-post':
+				return [
+					'kind'  => 'note',
+					'title' => 'Ability surface created',
+				];
+			case 'post-kinds/set-kind':
+				return [ 'kind' => 'note' ];
+			case 'post-kinds/list-kind-fields':
+				return [ 'kind' => 'reply' ];
+			case 'post-kinds/kind-year-stats':
+			case 'post-kinds/create-wrapped-draft':
+				return [
+					'kind' => 'note',
+					'year' => $year,
+				];
+			case 'post-kinds/zine-manifest':
+				return [
+					'source' => 'archive',
+					'kind'   => 'note',
+				];
+			case 'post-kinds/lookup-comic':
+				// The local HTTP stub answers 404, which get_by_id() reads as
+				// "no such issue" and the other modes read as a failure.
+				return [ 'id' => '1' ];
+			case 'post-kinds/update-post-meta':
+				return [ 'meta_key' => 'cite_name' ]; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+		}
+		return [];
+	}
+
+	/**
+	 * Input for one canary-run execution. A write that targets a post, or takes
+	 * an ids list, gets a fresh throwaway post with the requested status, and a
+	 * write with a dry_run switch runs for real.
+	 *
+	 * @param bool $prepare Normalize and validate the input as PHP execute does.
+	 * @return mixed
+	 */
+	private function canary_input( WP_Ability $ability, string $status, bool $prepare ) {
+		$name = $ability->get_name();
+		if ( ! in_array( $name, self::WRITES, true ) ) {
+			return $prepare ? $this->prepared_input( $ability, $status ) : $this->raw_input( $ability, $status );
+		}
+		$schema  = (array) $ability->get_input_schema();
+		$post_id = isset( $schema['properties']['post_id'] ) || isset( $schema['properties']['ids'] ) ? $this->kind_post( 'note', $status, $this->users['author'] ) : null;
+		$input   = $this->raw_input( $ability, $status, $post_id );
+		if ( is_array( $input ) && isset( $schema['properties']['dry_run'] ) ) {
+			$input['dry_run'] = false;
+		}
+		if ( is_array( $input ) && isset( $schema['properties']['ids'] ) ) {
+			$input['ids'] = [ $post_id ];
+		}
+		if ( $prepare && method_exists( $ability, 'prepare_input' ) ) {
+			$this->reset_rate_limiter();
+			$input = $ability->prepare_input( $input );
+			$this->assertNotWPError( $input, $name . ' rejected its canary-run input.' );
+		}
+		return $input;
+	}
+
+	/**
+	 * A post by the given user with one kind term.
+	 */
+	private function kind_post( string $kind, string $status, int $author ): int {
+		$id = self::factory()->post->create(
+			[
+				'post_status' => $status,
+				'post_author' => $author,
+				'post_title'  => 'Ability surface ' . $kind . ' ' . $status,
+			]
+		);
+		wp_set_object_terms( $id, $kind, Taxonomy::TAXONOMY );
+		return $id;
 	}
 
 	/**
@@ -543,7 +732,9 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Call the REST run endpoint with the method core expects for the ability.
+	 * Call the REST run endpoint with the method core expects for the ability,
+	 * and pass the result through rest_post_dispatch as serve_request() does,
+	 * so headers and bodies match what an HTTP client would receive.
 	 *
 	 * @param mixed $input Run input.
 	 */
@@ -565,7 +756,15 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 				$request->set_query_params( [ 'input' => $input ] );
 			}
 		}
-		return rest_get_server()->dispatch( $request );
+		return $this->dispatch( $request );
+	}
+
+	/**
+	 * Dispatch a request and apply rest_post_dispatch, as serve_request() does.
+	 */
+	private function dispatch( WP_REST_Request $request ): WP_REST_Response {
+		$server = rest_get_server();
+		return rest_ensure_response( apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request ) );
 	}
 
 	/**
@@ -575,10 +774,36 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	 * @return mixed
 	 */
 	private function as_data( $result ) {
-		if ( is_wp_error( $result ) ) {
-			return [ $result->get_error_codes(), $result->get_error_messages(), $result->get_all_error_data() ];
+		if ( ! is_wp_error( $result ) ) {
+			return $result;
 		}
-		return $result;
+		$flat = [];
+		foreach ( $result->get_error_codes() as $code ) {
+			$flat[] = [ $code, $result->get_error_messages( $code ), $result->get_all_error_data( $code ) ];
+		}
+		return $flat;
+	}
+
+	/**
+	 * What WordPress stores for each fixture user's credentials: the session
+	 * verifiers (WP_User_Meta_Session_Tokens keys sessions by the token's
+	 * SHA-256) and the application password records.
+	 *
+	 * @return array<string, string> Label => stored value.
+	 */
+	private function stored_credentials(): array {
+		$stored = [];
+		foreach ( array_slice( self::ROLES, 1 ) as $role ) {
+			$sessions = get_user_meta( $this->users[ $role ], 'session_tokens', true );
+			foreach ( array_keys( is_array( $sessions ) ? $sessions : [] ) as $i => $verifier ) {
+				$stored[ "stored session verifier {$role} #{$i}" ] = (string) $verifier;
+			}
+			foreach ( WP_Application_Passwords::get_user_application_passwords( $this->users[ $role ] ) as $i => $app ) {
+				$stored[ "stored application password hash {$role} #{$i}" ] = (string) $app['password'];
+			}
+		}
+		$this->assertNotEmpty( $stored, 'No stored session verifiers or application passwords to scan for.' );
+		return $stored;
 	}
 
 	private function canary( string $label ): string {
