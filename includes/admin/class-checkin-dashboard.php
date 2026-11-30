@@ -51,7 +51,10 @@ class Checkin_Dashboard {
 	 * @return void
 	 */
 	public function enqueue_assets( string $hook ): void {
-		if ( 'pkiw_page_post-kinds-indieweb-checkins' !== $hook ) {
+		// WordPress builds the hook from the translated parent menu title, so
+		// compare against the hook add_submenu_page() returned.
+		$page_hook = $this->admin->get_page_hook( 'checkin_dashboard' );
+		if ( null === $page_hook || $page_hook !== $hook ) {
 			return;
 		}
 

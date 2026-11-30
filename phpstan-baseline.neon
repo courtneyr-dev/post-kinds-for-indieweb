@@ -43,12 +43,6 @@ parameters:
 			path: includes/admin/class-admin.php
 
 		-
-			message: '#^Property PKIW\\Admin\\Checkin_Dashboard\:\:\$admin is never read, only written\.$#'
-			identifier: property.onlyWritten
-			count: 1
-			path: includes/admin/class-checkin-dashboard.php
-
-		-
 			message: '#^Call to an undefined method PKIW\\Import_Manager\:\:cancel_import\(\)\.$#'
 			identifier: method.notFound
 			count: 1

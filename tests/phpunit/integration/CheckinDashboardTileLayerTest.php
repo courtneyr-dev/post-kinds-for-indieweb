@@ -11,14 +11,15 @@
 
 declare(strict_types=1);
 
+use PKIW\Admin\Admin;
 use PKIW\Admin\Checkin_Dashboard;
+use PKIW\Plugin;
 
 /**
  * @group integration
  */
 final class CheckinDashboardTileLayerTest extends WP_UnitTestCase {
 
-	private const SCREEN = 'pkiw_page_post-kinds-indieweb-checkins';
 
 	/**
 	 * The registries the plugin filled at init, put back after each test so
@@ -41,6 +42,7 @@ final class CheckinDashboardTileLayerTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		$GLOBALS['wp_scripts'] = $this->registries['scripts'];
 		$GLOBALS['wp_styles']  = $this->registries['styles'];
+		unset( $GLOBALS['admin_page_hooks']['post-kinds-for-indieweb-in-block-themes'] );
 		parent::tear_down();
 	}
 
@@ -50,8 +52,11 @@ final class CheckinDashboardTileLayerTest extends WP_UnitTestCase {
 	 * @return array<string, mixed>
 	 */
 	private function localized(): array {
-		$dashboard = ( new ReflectionClass( Checkin_Dashboard::class ) )->newInstanceWithoutConstructor();
-		$dashboard->enqueue_assets( self::SCREEN );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$admin = new Admin( Plugin::get_instance() );
+		$admin->init();
+		$admin->register_menu();
+		( new Checkin_Dashboard( $admin ) )->enqueue_assets( (string) $admin->get_page_hook( 'checkin_dashboard' ) );
 
 		$data = (string) wp_scripts()->get_data( 'pkiw-checkin-dashboard', 'data' );
 		$this->assertMatchesRegularExpression( '/var pkiwCheckinDashboard = (\{.*\});/s', $data );
