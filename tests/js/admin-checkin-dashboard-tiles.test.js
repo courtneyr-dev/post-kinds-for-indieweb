@@ -2,7 +2,7 @@
  * The Reactions → Check-ins admin screen draws its map from the tile layer
  * the server localizes (Checkin_Map::tile_layer(), so pkiw_map_tile_url and
  * pkiw_map_tile_attribution apply), and falls back to OpenStreetMap when
- * the object is missing.
+ * the object has no tile settings.
  *
  * The script is a jQuery IIFE with a private Dashboard object, so the test
  * loads it against a small jQuery double and a fake Leaflet, then presses
@@ -62,7 +62,8 @@ function openMapView() {
 
 describe( 'admin Check-ins screen tile layer', () => {
 	beforeEach( () => {
-		global.reactionsCheckinDashboard = {
+		// The object Checkin_Dashboard::enqueue_assets() localizes.
+		window.pkiwCheckinDashboard = {
 			restUrl: '/wp-json/post-kinds/v1/',
 			nonce: 'nonce',
 			i18n: { loading: 'Loading', noCheckins: 'None' },
@@ -78,11 +79,11 @@ describe( 'admin Check-ins screen tile layer', () => {
 	} );
 
 	it( 'uses the localized tile URL and attribution', () => {
-		window.pkiwCheckinDashboard = {
+		Object.assign( window.pkiwCheckinDashboard, {
 			tileUrl: 'https://tiles.example.com/{z}/{x}/{y}.png',
 			tileAttribution:
 				'Tiles by <a href="https://example.com">Example</a>',
-		};
+		} );
 
 		const leaflet = openMapView();
 
@@ -96,7 +97,16 @@ describe( 'admin Check-ins screen tile layer', () => {
 		);
 	} );
 
-	it( 'falls back to OpenStreetMap without the localized object', () => {
+	it( 'reads its REST settings from the localized object', () => {
+		openMapView();
+
+		expect( global.fetch ).toHaveBeenCalledWith(
+			expect.stringMatching( /^\/wp-json\/post-kinds\/v1\/checkins\?/ ),
+			{ headers: { 'X-WP-Nonce': 'nonce' } }
+		);
+	} );
+
+	it( 'falls back to OpenStreetMap without localized tile settings', () => {
 		const leaflet = openMapView();
 
 		expect( leaflet.tileLayer ).toHaveBeenCalledWith(

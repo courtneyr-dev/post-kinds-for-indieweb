@@ -506,7 +506,24 @@
 				this.cancelImport
 			);
 
-			// Modal close
+			// Modal close; the dialog's own close event covers Escape.
+			// Escape fires `cancel` right away, but `close` is queued. Note which
+			// opening Escape closed, so a close that lands after a reopen leaves
+			// the new opening alone.
+			$( '.pkiw-dialog' ).on( 'cancel', () => {
+				PostKindsAdmin.closingOpening = PostKindsAdmin.previewOpening;
+			} );
+			$( '.pkiw-dialog' ).on( 'close', function () {
+				if (
+					this.open ||
+					PostKindsAdmin.closingOpening !==
+						PostKindsAdmin.previewOpening
+				) {
+					return;
+				}
+				PostKindsAdmin.startPreviewOpening();
+				PostKindsAdmin.restoreModalFocus();
+			} );
 			$( document ).on(
 				'click',
 				'.modal-close, .modal-cancel',
@@ -533,12 +550,23 @@
 			const source = $( this ).data( 'source' );
 			const options = PostKindsAdmin.getImportOptions( source );
 
-			$( '#import-preview-modal' ).show();
+			const dialog = document.getElementById( 'import-preview-modal' );
+			// Each opening gets its own id; a response or status update from an
+			// earlier opening is dropped, and its request is cancelled.
+			const opening = PostKindsAdmin.startPreviewOpening();
+			PostKindsAdmin.modalTrigger = this;
+			if ( ! dialog.open ) {
+				dialog.showModal();
+			}
 			$( '.preview-loading' ).show();
 			$( '.preview-content' ).hide();
 			$( '#import-preview-modal' ).data( 'source', source );
+			PostKindsAdmin.announcePreview(
+				pkiwAdmin.strings.previewLoading,
+				opening
+			);
 
-			$.ajax( {
+			PostKindsAdmin.previewRequest = $.ajax( {
 				url: pkiwAdmin.ajaxUrl,
 				type: 'POST',
 				data: {
@@ -548,22 +576,38 @@
 					options,
 				},
 				success( response ) {
+					if ( ! PostKindsAdmin.isCurrentOpening( opening ) ) {
+						return;
+					}
 					$( '.preview-loading' ).hide();
 					$( '.preview-content' ).show();
 
 					if ( response.success ) {
 						PostKindsAdmin.renderPreview( response.data );
+						PostKindsAdmin.announcePreview(
+							pkiwAdmin.strings.previewReady
+								.replace(
+									'%1$s',
+									response.data.source_name || ''
+								)
+								.replace( '%2$s', response.data.total_count ),
+							opening
+						);
 					} else {
+						const message =
+							response.data?.message || pkiwAdmin.strings.error;
 						$( '.preview-content' )
 							.empty()
 							.append(
-								$( '<p>' )
-									.addClass( 'error' )
-									.text( response.data.message )
+								$( '<p>' ).addClass( 'error' ).text( message )
 							);
+						PostKindsAdmin.announcePreview( message, opening );
 					}
 				},
 				error() {
+					if ( ! PostKindsAdmin.isCurrentOpening( opening ) ) {
+						return;
+					}
 					$( '.preview-loading' ).hide();
 					$( '.preview-content' )
 						.empty()
@@ -573,6 +617,10 @@
 								.text( pkiwAdmin.strings.error )
 						)
 						.show();
+					PostKindsAdmin.announcePreview(
+						pkiwAdmin.strings.error,
+						opening
+					);
 				},
 			} );
 		},
@@ -826,10 +874,89 @@
 		},
 
 		/**
+		 * Put a short preview status in the dialog's status region, so a
+		 * result or error that arrives later is spoken without moving focus.
+		 * @param {string} message Plain-text status.
+		 * @param {number} opening Preview opening the status belongs to.
+		 */
+		announcePreview( message, opening ) {
+			const region = document.querySelector( '.pkiw-preview-status' );
+			if ( ! region ) {
+				return;
+			}
+			region.textContent = '';
+			// A fresh text node after a tick reads as a change, even when the
+			// same message repeats. The tick is skipped if the dialog closed
+			// or reopened in between.
+			window.setTimeout( () => {
+				if ( PostKindsAdmin.isCurrentOpening( opening ) ) {
+					region.textContent = message;
+				}
+			}, 50 );
+		},
+
+		/**
+		 * Begin a new preview opening: cancel the previous request and
+		 * return the new opening's id.
+		 * @return {number} Opening id.
+		 */
+		startPreviewOpening() {
+			PostKindsAdmin.previewOpening =
+				( PostKindsAdmin.previewOpening || 0 ) + 1;
+			if ( PostKindsAdmin.previewRequest ) {
+				PostKindsAdmin.previewRequest.abort();
+				PostKindsAdmin.previewRequest = null;
+			}
+			return PostKindsAdmin.previewOpening;
+		},
+
+		/**
+		 * Whether a preview opening is still the one on screen.
+		 * @param {number} opening Opening id.
+		 * @return {boolean} True when nothing replaced or closed it.
+		 */
+		isCurrentOpening( opening ) {
+			return opening === PostKindsAdmin.previewOpening;
+		},
+
+		/**
 		 * Close modal
 		 */
 		closeModal() {
-			$( '.post-kinds-modal' ).hide();
+			document.querySelectorAll( '.pkiw-dialog' ).forEach( ( dialog ) => {
+				if ( dialog.open ) {
+					// The close handler ends this opening when the event lands.
+					PostKindsAdmin.closingOpening =
+						PostKindsAdmin.previewOpening;
+					dialog.close();
+				}
+			} );
+		},
+
+		/**
+		 * Return focus to the control that opened the dialog, however it
+		 * closed (Escape, Close, Cancel or Start Import).
+		 */
+		restoreModalFocus() {
+			const trigger = PostKindsAdmin.modalTrigger;
+			PostKindsAdmin.modalTrigger = null;
+			if ( trigger && document.contains( trigger ) ) {
+				trigger.focus();
+			}
+		},
+
+		/**
+		 * Show a failed Quick Post: announce it and move focus to it.
+		 * @param {jQuery} $feedback Feedback region.
+		 * @param {string} message   Plain-text message from the server.
+		 */
+		showQuickPostError( $feedback, message ) {
+			$feedback
+				.attr( 'role', 'alert' )
+				.addClass( 'error' )
+				.text( message )
+				.show()
+				.trigger( 'focus' );
 		},
 
 		/**
@@ -1623,7 +1750,10 @@
 			} );
 
 			$submit.prop( 'disabled', true );
-			$feedback.removeClass( 'success error' ).hide();
+			$feedback
+				.removeClass( 'success error' )
+				.removeAttr( 'role' )
+				.hide();
 
 			$.ajax( {
 				url: pkiwAdmin.ajaxUrl,
@@ -1637,6 +1767,7 @@
 				success( response ) {
 					if ( response.success ) {
 						$feedback
+							.attr( 'role', 'status' )
 							.addClass( 'success' )
 							.html(
 								response.data.message +
@@ -1652,17 +1783,18 @@
 						$form[ 0 ].reset();
 						$form.find( '.star' ).removeClass( 'filled' );
 					} else {
-						$feedback
-							.addClass( 'error' )
-							.text( response.data.message )
-							.show();
+						PostKindsAdmin.showQuickPostError(
+							$feedback,
+							response.data?.message || pkiwAdmin.strings.error
+						);
 					}
 				},
-				error() {
-					$feedback
-						.addClass( 'error' )
-						.text( pkiwAdmin.strings.error )
-						.show();
+				error( xhr ) {
+					PostKindsAdmin.showQuickPostError(
+						$feedback,
+						xhr.responseJSON?.data?.message ||
+							pkiwAdmin.strings.error
+					);
 				},
 				complete() {
 					$submit.prop( 'disabled', false );

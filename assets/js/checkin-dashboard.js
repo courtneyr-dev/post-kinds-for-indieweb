@@ -90,21 +90,21 @@
 			Promise.all( [
 				fetch(
 					`${
-						reactionsCheckinDashboard.restUrl
+						window.pkiwCheckinDashboard.restUrl
 					}checkins?${ params.toString() }`,
 					{
 						headers: {
-							'X-WP-Nonce': reactionsCheckinDashboard.nonce,
+							'X-WP-Nonce': window.pkiwCheckinDashboard.nonce,
 						},
 					}
 				).then( ( r ) => r.json() ),
 				fetch(
-					`${ reactionsCheckinDashboard.restUrl }checkins/stats${
+					`${ window.pkiwCheckinDashboard.restUrl }checkins/stats${
 						this.filters.year ? '?year=' + this.filters.year : ''
 					}`,
 					{
 						headers: {
-							'X-WP-Nonce': reactionsCheckinDashboard.nonce,
+							'X-WP-Nonce': window.pkiwCheckinDashboard.nonce,
 						},
 					}
 				).then( ( r ) => r.json() ),
@@ -129,7 +129,7 @@
 				'.checkin-grid-view, .checkin-map-view, .checkin-timeline-view'
 			).html(
 				'<div class="checkin-loading"><span class="spinner is-active"></span> ' +
-					reactionsCheckinDashboard.i18n.loading +
+					window.pkiwCheckinDashboard.i18n.loading +
 					'</div>'
 			);
 		},
@@ -193,7 +193,7 @@
 					'<div class="checkin-empty">' +
 						'<span class="dashicons dashicons-location"></span>' +
 						'<p>' +
-						reactionsCheckinDashboard.i18n.noCheckins +
+						window.pkiwCheckinDashboard.i18n.noCheckins +
 						'</p>' +
 						'</div>'
 				);
@@ -380,7 +380,7 @@
 					'<div class="checkin-empty">' +
 						'<span class="dashicons dashicons-location"></span>' +
 						'<p>' +
-						reactionsCheckinDashboard.i18n.noCheckins +
+						window.pkiwCheckinDashboard.i18n.noCheckins +
 						'</p>' +
 						'</div>'
 				);

@@ -441,13 +441,14 @@ class Import_Page {
 			</div>
 
 			<!-- Import preview modal -->
-			<div id="import-preview-modal" class="post-kinds-modal" style="display: none;">
+			<dialog id="import-preview-modal" class="pkiw-dialog" aria-labelledby="import-preview-title">
 				<div class="modal-content">
 					<div class="modal-header">
-						<h2><?php esc_html_e( 'Import Preview', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
-						<button type="button" class="modal-close">&times;</button>
+						<h2 id="import-preview-title"><?php esc_html_e( 'Import Preview', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+						<button type="button" class="modal-close" aria-label="<?php esc_attr_e( 'Close', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><span aria-hidden="true">&times;</span></button>
 					</div>
 					<div class="modal-body">
+						<p class="pkiw-preview-status screen-reader-text" role="status"></p>
 						<div class="preview-loading">
 							<span class="spinner is-active"></span>
 							<?php esc_html_e( 'Loading preview...', 'post-kinds-for-indieweb-in-block-themes' ); ?>
@@ -463,7 +464,7 @@ class Import_Page {
 						</button>
 					</div>
 				</div>
-			</div>
+			</dialog>
 
 			<hr>
 
