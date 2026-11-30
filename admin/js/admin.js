@@ -926,7 +926,8 @@
 			document.querySelectorAll( '.pkiw-dialog' ).forEach( ( dialog ) => {
 				if ( dialog.open ) {
 					// The close handler ends this opening when the event lands.
-					PostKindsAdmin.closingOpening = PostKindsAdmin.previewOpening;
+					PostKindsAdmin.closingOpening =
+						PostKindsAdmin.previewOpening;
 					dialog.close();
 				}
 			} );
