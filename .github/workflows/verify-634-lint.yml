@@ -1,0 +1,48 @@
+# Temporary: lints admin/js/admin.js for PR #634. `npm run lint:js` only
+# covers src/, so this file is otherwise never linted. Lives only on
+# verify/634-lint; delete the branch when done.
+name: Verify PR 634 admin.js lint (temporary)
+
+on:
+  push:
+    branches: [verify/634-lint]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ESLint admin/js/admin.js (head vs merge-base)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MERGE_BASE: 1523f15cebab8fb61fe4e2fbff08179bacea50df
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Lint admin/js/admin.js at the PR head
+        run: |
+          git log -1 --format='head commit: %H %s'
+          set +e
+          npx wp-scripts lint-js admin/js/admin.js
+          echo "head exit code: $?"
+
+      - name: Lint admin/js/admin.js at the merge-base
+        # Same path, so the repo's admin/js/** config block applies to both.
+        run: |
+          git show "$MERGE_BASE:admin/js/admin.js" > admin/js/admin.js
+          git log -1 --format='merge-base commit: %H %s' "$MERGE_BASE"
+          set +e
+          npx wp-scripts lint-js admin/js/admin.js
+          echo "merge-base exit code: $?"
