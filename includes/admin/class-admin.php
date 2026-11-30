@@ -354,11 +354,16 @@ class Admin {
 	 * @return void
 	 */
 	public function admin_notices(): void {
+		// The dependency warning and the save confirmation belong to this
+		// plugin's screens only; elsewhere they duplicate core's own notice.
+		$screen        = get_current_screen();
+		$is_our_screen = $screen && in_array( $screen->id, $this->page_hooks, true );
+
 		// Check for missing dependencies using active_plugins option (reliable at all times).
 		$active_plugins     = (array) get_option( 'active_plugins', [] );
 		$indieblocks_active = in_array( 'indieblocks/indieblocks.php', $active_plugins, true );
 
-		if ( ! $indieblocks_active ) {
+		if ( $is_our_screen && ! $indieblocks_active ) {
 			echo '<div class="notice notice-warning"><p>';
 			printf(
 				/* translators: %s: Plugin name wrapped in strong tags. */
@@ -369,7 +374,7 @@ class Admin {
 		}
 
 		// Show success message after settings save.
-		if ( isset( $_GET['settings-updated'] ) && 'true' === $_GET['settings-updated'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $is_our_screen && isset( $_GET['settings-updated'] ) && 'true' === $_GET['settings-updated'] ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>';
 			esc_html_e( 'Settings saved successfully.', 'post-kinds-for-indieweb-in-block-themes' );
 			echo '</p></div>';
