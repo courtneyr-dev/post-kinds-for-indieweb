@@ -612,3 +612,121 @@ test.describe( 'Import preview dialog with two sources', () => {
 		await expect.poll( () => started ).toEqual( [ 'lastfm' ] );
 	} );
 } );
+
+test.describe( 'Import preview dialog, rapid close and reopen', () => {
+	const KEY = 'pkiw_api_credentials[lastfm]';
+	let saved = null;
+
+	async function saveLastfm( page, enabled, apiKey ) {
+		await open( page, 'post-kinds-indieweb-apis' );
+		await page
+			.locator( `input[name="${ KEY }[enabled]"]` )
+			.setChecked( enabled, { force: true } );
+		await page
+			.locator( `input[name="${ KEY }[api_key]"]` )
+			.evaluate( ( el, value ) => {
+				el.value = value;
+			}, apiKey );
+		await Promise.all( [
+			page.waitForNavigation(),
+			page.locator( '#submit, input[type="submit"]' ).first().click(),
+		] );
+	}
+
+	test.beforeEach( async ( { page } ) => {
+		await login( page );
+		await open( page, 'post-kinds-indieweb-apis' );
+		saved = {
+			enabled: await page
+				.locator( `input[name="${ KEY }[enabled]"]` )
+				.isChecked(),
+			apiKey: await page
+				.locator( `input[name="${ KEY }[api_key]"]` )
+				.inputValue(),
+		};
+		await saveLastfm( page, true, saved.apiKey || 'e2e-placeholder-key' );
+	} );
+
+	test.afterEach( async ( { page } ) => {
+		if ( saved ) {
+			await saveLastfm( page, saved.enabled, saved.apiKey );
+		}
+	} );
+
+	test( 'Escape then Enter 20 times: every new opening finishes with its own status', async ( {
+		page,
+	} ) => {
+		test.setTimeout( 180000 );
+		await open( page, 'post-kinds-indieweb-import' );
+
+		// Hold every preview response until the test releases it.
+		const held = [];
+		await page.route( '**/admin-ajax.php', async ( route ) => {
+			const params = new URLSearchParams(
+				route.request().postData() || ''
+			);
+			if ( params.get( 'action' ) !== 'pkiw_get_import_preview' ) {
+				await route.continue();
+				return;
+			}
+			await new Promise( ( release ) => held.push( release ) );
+			await route
+				.fulfill( {
+					contentType: 'application/json',
+					body: JSON.stringify( {
+						success: true,
+						data: {
+							source_name: 'Last.fm',
+							total_count: 22,
+							post_kind: 'listen',
+							sample: [],
+						},
+					} ),
+				} )
+				.catch( () => {} );
+		} );
+
+		const trigger = page
+			.locator( '.import-preview-button[data-source="lastfm"]' )
+			.first();
+		const dialog = page.getByRole( 'dialog', { name: 'Import Preview' } );
+		const status = dialog.getByRole( 'status' );
+		const failures = [];
+
+		for ( let trial = 1; trial <= 20; trial++ ) {
+			await trigger.focus();
+			await page.keyboard.press( 'Enter' );
+			await expect( dialog ).toBeVisible();
+			await expect.poll( () => held.length ).toBeGreaterThan( 0 );
+
+			// Close and reopen in the same moment, with the first request
+			// still pending.
+			await page.keyboard.press( 'Escape' );
+			await page.keyboard.press( 'Enter' );
+			await page.waitForTimeout( 100 );
+			held.splice( 0 ).forEach( ( release ) => release() );
+
+			try {
+				await expect( dialog ).toBeVisible( { timeout: 3000 } );
+				await expect( status ).toHaveText(
+					/Last\.fm, about 22 items/,
+					{ timeout: 3000 }
+				);
+			} catch {
+				failures.push( trial );
+			}
+
+			// Leave the dialog closed and quiet before the next trial.
+			held.splice( 0 ).forEach( ( release ) => release() );
+			if ( await dialog.isVisible() ) {
+				await page.keyboard.press( 'Escape' );
+			}
+			await expect( dialog ).toBeHidden();
+			await page.waitForTimeout( 150 );
+		}
+
+		expect( failures, `trials that never finished: ${ failures }` ).toEqual(
+			[]
+		);
+	} );
+} );

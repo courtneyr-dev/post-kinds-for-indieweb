@@ -507,7 +507,20 @@
 			);
 
 			// Modal close; the dialog's own close event covers Escape.
-			$( '.pkiw-dialog' ).on( 'close', () => {
+			// Escape fires `cancel` right away, but `close` is queued. Note which
+			// opening Escape closed, so a close that lands after a reopen leaves
+			// the new opening alone.
+			$( '.pkiw-dialog' ).on( 'cancel', () => {
+				PostKindsAdmin.closingOpening = PostKindsAdmin.previewOpening;
+			} );
+			$( '.pkiw-dialog' ).on( 'close', function () {
+				if (
+					this.open ||
+					PostKindsAdmin.closingOpening !==
+						PostKindsAdmin.previewOpening
+				) {
+					return;
+				}
 				PostKindsAdmin.startPreviewOpening();
 				PostKindsAdmin.restoreModalFocus();
 			} );
@@ -910,9 +923,10 @@
 		 * Close modal
 		 */
 		closeModal() {
-			PostKindsAdmin.startPreviewOpening();
 			document.querySelectorAll( '.pkiw-dialog' ).forEach( ( dialog ) => {
 				if ( dialog.open ) {
+					// The close handler ends this opening when the event lands.
+					PostKindsAdmin.closingOpening = PostKindsAdmin.previewOpening;
 					dialog.close();
 				}
 			} );
