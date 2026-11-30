@@ -1146,7 +1146,7 @@ class Quick_Post {
 				</button>
 			</div>
 		</div>
-		<div class="form-feedback"></div>
+		<div class="form-feedback" tabindex="-1"></div>
 		<?php
 	}
 

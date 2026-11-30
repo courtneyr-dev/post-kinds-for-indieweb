@@ -481,7 +481,16 @@ class API_Settings {
 							value="1"
 							<?php checked( $is_enabled ); ?>
 							class="api-enable-toggle">
-					<span class="toggle-slider"></span>
+					<span class="toggle-slider" aria-hidden="true"></span>
+					<span class="toggle-label">
+						<?php
+						printf(
+							/* translators: %s: service name, read only by screen readers. */
+							esc_html__( 'Enable %s', 'post-kinds-for-indieweb-in-block-themes' ),
+							'<span class="screen-reader-text">' . esc_html( $config['name'] ) . '</span>'
+						);
+						?>
+					</span>
 				</label>
 			</div>
 

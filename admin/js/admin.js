@@ -506,7 +506,8 @@
 				this.cancelImport
 			);
 
-			// Modal close
+			// Modal close; the dialog's own close event covers Escape.
+			$( '.pkiw-dialog' ).on( 'close', this.restoreModalFocus );
 			$( document ).on(
 				'click',
 				'.modal-close, .modal-cancel',
@@ -533,7 +534,11 @@
 			const source = $( this ).data( 'source' );
 			const options = PostKindsAdmin.getImportOptions( source );
 
-			$( '#import-preview-modal' ).show();
+			const dialog = document.getElementById( 'import-preview-modal' );
+			PostKindsAdmin.modalTrigger = this;
+			if ( ! dialog.open ) {
+				dialog.showModal();
+			}
 			$( '.preview-loading' ).show();
 			$( '.preview-content' ).hide();
 			$( '#import-preview-modal' ).data( 'source', source );
@@ -829,7 +834,37 @@
 		 * Close modal
 		 */
 		closeModal() {
-			$( '.post-kinds-modal' ).hide();
+			document.querySelectorAll( '.pkiw-dialog' ).forEach( ( dialog ) => {
+				if ( dialog.open ) {
+					dialog.close();
+				}
+			} );
+		},
+
+		/**
+		 * Return focus to the control that opened the dialog, however it
+		 * closed (Escape, Close, Cancel or Start Import).
+		 */
+		restoreModalFocus() {
+			const trigger = PostKindsAdmin.modalTrigger;
+			PostKindsAdmin.modalTrigger = null;
+			if ( trigger && document.contains( trigger ) ) {
+				trigger.focus();
+			}
+		},
+
+		/**
+		 * Show a failed Quick Post: announce it and move focus to it.
+		 * @param {jQuery} $feedback Feedback region.
+		 * @param {string} message   Plain-text message from the server.
+		 */
+		showQuickPostError( $feedback, message ) {
+			$feedback
+				.attr( 'role', 'alert' )
+				.addClass( 'error' )
+				.text( message )
+				.show()
+				.trigger( 'focus' );
 		},
 
 		/**
@@ -1623,7 +1658,10 @@
 			} );
 
 			$submit.prop( 'disabled', true );
-			$feedback.removeClass( 'success error' ).hide();
+			$feedback
+				.removeClass( 'success error' )
+				.removeAttr( 'role' )
+				.hide();
 
 			$.ajax( {
 				url: pkiwAdmin.ajaxUrl,
@@ -1637,6 +1675,7 @@
 				success( response ) {
 					if ( response.success ) {
 						$feedback
+							.attr( 'role', 'status' )
 							.addClass( 'success' )
 							.html(
 								response.data.message +
@@ -1652,17 +1691,18 @@
 						$form[ 0 ].reset();
 						$form.find( '.star' ).removeClass( 'filled' );
 					} else {
-						$feedback
-							.addClass( 'error' )
-							.text( response.data.message )
-							.show();
+						PostKindsAdmin.showQuickPostError(
+							$feedback,
+							response.data?.message || pkiwAdmin.strings.error
+						);
 					}
 				},
-				error() {
-					$feedback
-						.addClass( 'error' )
-						.text( pkiwAdmin.strings.error )
-						.show();
+				error( xhr ) {
+					PostKindsAdmin.showQuickPostError(
+						$feedback,
+						xhr.responseJSON?.data?.message ||
+							pkiwAdmin.strings.error
+					);
 				},
 				complete() {
 					$submit.prop( 'disabled', false );
