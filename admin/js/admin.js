@@ -507,7 +507,10 @@
 			);
 
 			// Modal close; the dialog's own close event covers Escape.
-			$( '.pkiw-dialog' ).on( 'close', this.restoreModalFocus );
+			$( '.pkiw-dialog' ).on( 'close', () => {
+				PostKindsAdmin.startPreviewOpening();
+				PostKindsAdmin.restoreModalFocus();
+			} );
 			$( document ).on(
 				'click',
 				'.modal-close, .modal-cancel',
@@ -535,6 +538,9 @@
 			const options = PostKindsAdmin.getImportOptions( source );
 
 			const dialog = document.getElementById( 'import-preview-modal' );
+			// Each opening gets its own id; a response or status update from an
+			// earlier opening is dropped, and its request is cancelled.
+			const opening = PostKindsAdmin.startPreviewOpening();
 			PostKindsAdmin.modalTrigger = this;
 			if ( ! dialog.open ) {
 				dialog.showModal();
@@ -542,9 +548,12 @@
 			$( '.preview-loading' ).show();
 			$( '.preview-content' ).hide();
 			$( '#import-preview-modal' ).data( 'source', source );
-			PostKindsAdmin.announcePreview( pkiwAdmin.strings.previewLoading );
+			PostKindsAdmin.announcePreview(
+				pkiwAdmin.strings.previewLoading,
+				opening
+			);
 
-			$.ajax( {
+			PostKindsAdmin.previewRequest = $.ajax( {
 				url: pkiwAdmin.ajaxUrl,
 				type: 'POST',
 				data: {
@@ -554,6 +563,9 @@
 					options,
 				},
 				success( response ) {
+					if ( ! PostKindsAdmin.isCurrentOpening( opening ) ) {
+						return;
+					}
 					$( '.preview-loading' ).hide();
 					$( '.preview-content' ).show();
 
@@ -565,7 +577,8 @@
 									'%1$s',
 									response.data.source_name || ''
 								)
-								.replace( '%2$s', response.data.total_count )
+								.replace( '%2$s', response.data.total_count ),
+							opening
 						);
 					} else {
 						const message =
@@ -575,10 +588,13 @@
 							.append(
 								$( '<p>' ).addClass( 'error' ).text( message )
 							);
-						PostKindsAdmin.announcePreview( message );
+						PostKindsAdmin.announcePreview( message, opening );
 					}
 				},
 				error() {
+					if ( ! PostKindsAdmin.isCurrentOpening( opening ) ) {
+						return;
+					}
 					$( '.preview-loading' ).hide();
 					$( '.preview-content' )
 						.empty()
@@ -588,7 +604,10 @@
 								.text( pkiwAdmin.strings.error )
 						)
 						.show();
-					PostKindsAdmin.announcePreview( pkiwAdmin.strings.error );
+					PostKindsAdmin.announcePreview(
+						pkiwAdmin.strings.error,
+						opening
+					);
 				},
 			} );
 		},
@@ -845,24 +864,53 @@
 		 * Put a short preview status in the dialog's status region, so a
 		 * result or error that arrives later is spoken without moving focus.
 		 * @param {string} message Plain-text status.
+		 * @param {number} opening Preview opening the status belongs to.
 		 */
-		announcePreview( message ) {
+		announcePreview( message, opening ) {
 			const region = document.querySelector( '.pkiw-preview-status' );
 			if ( ! region ) {
 				return;
 			}
 			region.textContent = '';
 			// A fresh text node after a tick reads as a change, even when the
-			// same message repeats.
+			// same message repeats. The tick is skipped if the dialog closed
+			// or reopened in between.
 			window.setTimeout( () => {
-				region.textContent = message;
+				if ( PostKindsAdmin.isCurrentOpening( opening ) ) {
+					region.textContent = message;
+				}
 			}, 50 );
+		},
+
+		/**
+		 * Begin a new preview opening: cancel the previous request and
+		 * return the new opening's id.
+		 * @return {number} Opening id.
+		 */
+		startPreviewOpening() {
+			PostKindsAdmin.previewOpening =
+				( PostKindsAdmin.previewOpening || 0 ) + 1;
+			if ( PostKindsAdmin.previewRequest ) {
+				PostKindsAdmin.previewRequest.abort();
+				PostKindsAdmin.previewRequest = null;
+			}
+			return PostKindsAdmin.previewOpening;
+		},
+
+		/**
+		 * Whether a preview opening is still the one on screen.
+		 * @param {number} opening Opening id.
+		 * @return {boolean} True when nothing replaced or closed it.
+		 */
+		isCurrentOpening( opening ) {
+			return opening === PostKindsAdmin.previewOpening;
 		},
 
 		/**
 		 * Close modal
 		 */
 		closeModal() {
+			PostKindsAdmin.startPreviewOpening();
 			document.querySelectorAll( '.pkiw-dialog' ).forEach( ( dialog ) => {
 				if ( dialog.open ) {
 					dialog.close();

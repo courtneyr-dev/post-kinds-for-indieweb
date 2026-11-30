@@ -472,3 +472,143 @@ test.describe( 'Import preview dialog', () => {
 		await expect( trigger ).toBeFocused();
 	} );
 } );
+
+test.describe( 'Import preview dialog with two sources', () => {
+	// Last.fm and Hardcover each need a credential before Preview renders.
+	const FIELDS = {
+		lastfm: [ 'api_key', 'e2e-placeholder-key' ],
+		hardcover: [ 'api_token', 'e2e-placeholder-token' ],
+	};
+	let saved = null;
+
+	async function saveSources( page, values ) {
+		await open( page, 'post-kinds-indieweb-apis' );
+		for ( const [ id, [ field ] ] of Object.entries( FIELDS ) ) {
+			const key = `pkiw_api_credentials[${ id }]`;
+			await page
+				.locator( `input[name="${ key }[enabled]"]` )
+				.setChecked( values[ id ].enabled, { force: true } );
+			await page
+				.locator( `input[name="${ key }[${ field }]"]` )
+				.evaluate( ( el, value ) => {
+					el.value = value;
+				}, values[ id ].secret );
+		}
+		await Promise.all( [
+			page.waitForNavigation(),
+			page.locator( '#submit, input[type="submit"]' ).first().click(),
+		] );
+	}
+
+	test.beforeEach( async ( { page } ) => {
+		await login( page );
+		await open( page, 'post-kinds-indieweb-apis' );
+		saved = {};
+		const wanted = {};
+		for ( const [ id, [ field, placeholder ] ] of Object.entries(
+			FIELDS
+		) ) {
+			const key = `pkiw_api_credentials[${ id }]`;
+			saved[ id ] = {
+				enabled: await page
+					.locator( `input[name="${ key }[enabled]"]` )
+					.isChecked(),
+				secret: await page
+					.locator( `input[name="${ key }[${ field }]"]` )
+					.inputValue(),
+			};
+			wanted[ id ] = {
+				enabled: true,
+				secret: saved[ id ].secret || placeholder,
+			};
+		}
+		await saveSources( page, wanted );
+	} );
+
+	test.afterEach( async ( { page } ) => {
+		if ( saved ) {
+			await saveSources( page, saved );
+		}
+	} );
+
+	test( 'a late response from an earlier opening changes nothing', async ( {
+		page,
+	} ) => {
+		await open( page, 'post-kinds-indieweb-import' );
+		const started = [];
+		let releaseHardcover;
+		const hardcoverHeld = new Promise( ( r ) => ( releaseHardcover = r ) );
+		await page.route( '**/admin-ajax.php', async ( route ) => {
+			const body = route.request().postData() || '';
+			const params = new URLSearchParams( body );
+			if ( params.get( 'action' ) === 'pkiw_get_import_preview' ) {
+				const source = params.get( 'source' );
+				if ( source === 'hardcover' ) {
+					await hardcoverHeld;
+				}
+				// The page may have cancelled this request already.
+				await route
+					.fulfill( {
+						contentType: 'application/json',
+						body: JSON.stringify( {
+							success: true,
+							data:
+								source === 'hardcover'
+									? {
+											source_name: 'Hardcover',
+											total_count: 91,
+											post_kind: 'read',
+											sample: [],
+										}
+									: {
+											source_name: 'Last.fm',
+											total_count: 22,
+											post_kind: 'listen',
+											sample: [],
+										},
+						} ),
+					} )
+					.catch( () => {} );
+				return;
+			}
+			if ( params.get( 'action' ) === 'pkiw_start_import' ) {
+				started.push( params.get( 'source' ) );
+				await route.fulfill( {
+					contentType: 'application/json',
+					body: JSON.stringify( {
+						success: false,
+						data: { message: 'Not in tests.' },
+					} ),
+				} );
+				return;
+			}
+			await route.continue();
+		} );
+
+		const dialog = page.getByRole( 'dialog', { name: 'Import Preview' } );
+		const status = dialog.getByRole( 'status' );
+
+		// Open Hardcover, leave while its response is pending, open Last.fm.
+		await page
+			.locator( '.import-preview-button[data-source="hardcover"]' )
+			.click();
+		await expect( dialog ).toBeVisible();
+		await page.keyboard.press( 'Escape' );
+		await expect( dialog ).toBeHidden();
+		await page
+			.locator( '.import-preview-button[data-source="lastfm"]' )
+			.click();
+		await expect( dialog ).toContainText( 'Last.fm' );
+		await expect( status ).toHaveText( /Last\.fm, about 22 items/ );
+
+		// Now the Hardcover response arrives.
+		releaseHardcover();
+		await page.waitForTimeout( 1000 );
+		await expect( dialog ).not.toContainText( 'Hardcover' );
+		await expect( dialog ).toContainText( 'Last.fm' );
+		await expect( status ).toHaveText( /Last\.fm, about 22 items/ );
+
+		await dialog.getByRole( 'button', { name: 'Start Import' } ).click();
+		await expect.poll( () => started ).toEqual( [ 'lastfm' ] );
+	} );
+} );
