@@ -542,6 +542,7 @@
 			$( '.preview-loading' ).show();
 			$( '.preview-content' ).hide();
 			$( '#import-preview-modal' ).data( 'source', source );
+			PostKindsAdmin.announcePreview( pkiwAdmin.strings.previewLoading );
 
 			$.ajax( {
 				url: pkiwAdmin.ajaxUrl,
@@ -558,14 +559,23 @@
 
 					if ( response.success ) {
 						PostKindsAdmin.renderPreview( response.data );
+						PostKindsAdmin.announcePreview(
+							pkiwAdmin.strings.previewReady
+								.replace(
+									'%1$s',
+									response.data.source_name || ''
+								)
+								.replace( '%2$s', response.data.total_count )
+						);
 					} else {
+						const message =
+							response.data?.message || pkiwAdmin.strings.error;
 						$( '.preview-content' )
 							.empty()
 							.append(
-								$( '<p>' )
-									.addClass( 'error' )
-									.text( response.data.message )
+								$( '<p>' ).addClass( 'error' ).text( message )
 							);
+						PostKindsAdmin.announcePreview( message );
 					}
 				},
 				error() {
@@ -578,6 +588,7 @@
 								.text( pkiwAdmin.strings.error )
 						)
 						.show();
+					PostKindsAdmin.announcePreview( pkiwAdmin.strings.error );
 				},
 			} );
 		},
@@ -828,6 +839,24 @@
 					}
 				},
 			} );
+		},
+
+		/**
+		 * Put a short preview status in the dialog's status region, so a
+		 * result or error that arrives later is spoken without moving focus.
+		 * @param {string} message Plain-text status.
+		 */
+		announcePreview( message ) {
+			const region = document.querySelector( '.pkiw-preview-status' );
+			if ( ! region ) {
+				return;
+			}
+			region.textContent = '';
+			// A fresh text node after a tick reads as a change, even when the
+			// same message repeats.
+			window.setTimeout( () => {
+				region.textContent = message;
+			}, 50 );
 		},
 
 		/**

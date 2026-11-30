@@ -129,6 +129,21 @@ test.describe( 'Admin screens', () => {
 		await login( page );
 	} );
 
+	test( 'changed admin assets load under a content-hash cache key', async ( {
+		page,
+	} ) => {
+		await open( page, 'post-kinds-indieweb-import' );
+		for ( const file of [ 'admin/js/admin.js', 'admin/css/admin.css' ] ) {
+			const url = await page
+				.locator( `[src*="${ file }"], [href*="${ file }"]` )
+				.first()
+				.evaluate( ( el ) => el.src || el.href );
+			expect( new URL( url ).searchParams.get( 'ver' ), file ).toMatch(
+				/^\d+\.\d+\.\d+-[0-9a-f]{8}$/
+			);
+		}
+	} );
+
 	test( 'Check-ins dashboard loads its script and leaves the loading state', async ( {
 		page,
 	} ) => {
@@ -345,6 +360,61 @@ test.describe( 'Import preview dialog', () => {
 			await saveLastfm( page, saved.enabled, saved.apiKey );
 		}
 	} );
+
+	for ( const [ label, response, expected ] of [
+		[
+			'a delayed result',
+			{
+				success: true,
+				data: {
+					source_name: 'Last.fm',
+					total_count: 42,
+					post_kind: 'listen',
+					sample: [],
+				},
+			},
+			/42/,
+		],
+		[
+			'a delayed error',
+			{ success: false, data: { message: 'Last.fm is rate limiting.' } },
+			/Last\.fm is rate limiting\./,
+		],
+	] ) {
+		test( `announces ${ label } without moving focus`, async ( {
+			page,
+		} ) => {
+			await open( page, 'post-kinds-indieweb-import' );
+			await page.route( '**/admin-ajax.php', async ( route ) => {
+				if (
+					( route.request().postData() || '' ).includes(
+						'action=pkiw_get_import_preview'
+					)
+				) {
+					await new Promise( ( r ) => setTimeout( r, 800 ) );
+					await route.fulfill( {
+						contentType: 'application/json',
+						body: JSON.stringify( response ),
+					} );
+					return;
+				}
+				await route.continue();
+			} );
+
+			await page.locator( '.import-preview-button' ).first().focus();
+			await page.keyboard.press( 'Enter' );
+			const dialog = page.getByRole( 'dialog', {
+				name: 'Import Preview',
+			} );
+			const close = dialog.getByRole( 'button', { name: 'Close' } );
+			await expect( close ).toBeFocused();
+
+			const status = dialog.getByRole( 'status' );
+			await expect( status ).toHaveCount( 1 );
+			await expect( status ).toHaveText( expected, { timeout: 5000 } );
+			await expect( close ).toBeFocused();
+		} );
+	}
 
 	test( 'is a named modal dialog that traps focus, closes on Escape and returns focus', async ( {
 		page,

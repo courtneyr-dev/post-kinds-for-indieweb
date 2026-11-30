@@ -293,7 +293,7 @@ class Admin {
 			'pkiw-admin',
 			\PKIW_PLUGIN_URL . 'admin/css/admin.css',
 			[],
-			\PKIW_VERSION
+			self::asset_version( 'admin/css/admin.css' )
 		);
 
 		// Lookup/search result rendering — loaded before admin.js, which
@@ -311,7 +311,7 @@ class Admin {
 			'pkiw-admin',
 			\PKIW_PLUGIN_URL . 'admin/js/admin.js',
 			[ 'jquery', 'wp-util', 'wp-api-fetch', 'pkiw-lookup-render' ],
-			\PKIW_VERSION,
+			self::asset_version( 'admin/js/admin.js' ),
 			true
 		);
 
@@ -337,6 +337,9 @@ class Admin {
 					'error'          => __( 'An error occurred.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'saved'          => __( 'Settings saved.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'copied'         => __( 'Copied to clipboard!', 'post-kinds-for-indieweb-in-block-themes' ),
+					/* translators: 1: import source name, 2: approximate item count. */
+					'previewReady'   => __( 'Preview ready: %1$s, about %2$s items.', 'post-kinds-for-indieweb-in-block-themes' ),
+					'previewLoading' => __( 'Loading preview…', 'post-kinds-for-indieweb-in-block-themes' ),
 				],
 				'postKinds' => $this->get_post_kinds(),
 			]
@@ -1303,6 +1306,20 @@ class Admin {
 	public function get_setting( string $key, $default = null ) {
 		$settings = get_option( 'pkiw_settings', $this->get_default_settings() );
 		return $settings[ $key ] ?? $default;
+	}
+
+	/**
+	 * Cache key for a plugin asset: the plugin version plus a short hash
+	 * of the file, so a changed file never loads from an old cached copy
+	 * under the same URL.
+	 *
+	 * @param string $relative Path from the plugin root.
+	 * @return string Version string.
+	 */
+	public static function asset_version( string $relative ): string {
+		$file = \PKIW_PATH . ltrim( $relative, '/' );
+		$hash = is_readable( $file ) ? md5_file( $file ) : false;
+		return false === $hash ? \PKIW_VERSION : \PKIW_VERSION . '-' . substr( $hash, 0, 8 );
 	}
 
 	/**

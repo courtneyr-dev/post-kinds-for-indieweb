@@ -110,7 +110,7 @@ class Checkin_Dashboard {
 			'pkiw-checkin-dashboard',
 			PKIW_URL . 'assets/js/checkin-dashboard.js',
 			[ 'jquery', 'leaflet', 'leaflet-markercluster', 'wp-api-fetch' ],
-			PKIW_VERSION,
+			Admin::asset_version( 'assets/js/checkin-dashboard.js' ),
 			true
 		);
 

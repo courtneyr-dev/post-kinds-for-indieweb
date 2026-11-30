@@ -448,6 +448,7 @@ class Import_Page {
 						<button type="button" class="modal-close" aria-label="<?php esc_attr_e( 'Close', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><span aria-hidden="true">&times;</span></button>
 					</div>
 					<div class="modal-body">
+						<p class="pkiw-preview-status screen-reader-text" role="status"></p>
 						<div class="preview-loading">
 							<span class="spinner is-active"></span>
 							<?php esc_html_e( 'Loading preview...', 'post-kinds-for-indieweb-in-block-themes' ); ?>
