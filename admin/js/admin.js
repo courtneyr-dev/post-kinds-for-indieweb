@@ -278,7 +278,7 @@
 							.find( '.api-status-badge' )
 							.removeClass( 'error disabled' )
 							.addClass( 'connected' )
-							.text( 'Connected' );
+							.text( pkiwAdmin.strings.connected );
 						alert( pkiwAdmin.strings.testSuccess );
 					} else {
 						$card.removeClass( 'connected' ).addClass( 'error' );
@@ -286,7 +286,7 @@
 							.find( '.api-status-badge' )
 							.removeClass( 'connected disabled' )
 							.addClass( 'error' )
-							.text( 'Not connected' );
+							.text( pkiwAdmin.strings.notConnected );
 						alert(
 							pkiwAdmin.strings.testFailed +
 								( response.data?.message || 'Unknown error' )

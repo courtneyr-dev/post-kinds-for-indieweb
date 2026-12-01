@@ -143,7 +143,7 @@ class Quick_Post {
 	private function render_listen_form(): void {
 		?>
 		<div class="quick-form" data-kind="listen" style="display: none;">
-			<h2><span class="dashicons dashicons-format-audio"></span> <?php esc_html_e( 'Quick Listen', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-format-audio"></span> <?php esc_html_e( 'Quick listen', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<div class="search-section">
 				<div class="search-input-group">
@@ -204,7 +204,7 @@ class Quick_Post {
 	private function render_watch_form(): void {
 		?>
 		<div class="quick-form" data-kind="watch" style="display: none;">
-			<h2><span class="dashicons dashicons-video-alt2"></span> <?php esc_html_e( 'Quick Watch', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-video-alt2"></span> <?php esc_html_e( 'Quick watch', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<div class="media-type-toggle">
 				<button type="button" class="toggle-button active" aria-pressed="true" data-subtype="movie">
@@ -294,7 +294,7 @@ class Quick_Post {
 	private function render_read_form(): void {
 		?>
 		<div class="quick-form" data-kind="read" style="display: none;">
-			<h2><span class="dashicons dashicons-book"></span> <?php esc_html_e( 'Quick Read', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-book"></span> <?php esc_html_e( 'Quick read', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<div class="search-section">
 				<div class="search-input-group">
@@ -434,7 +434,7 @@ class Quick_Post {
 	private function render_bookmark_form(): void {
 		?>
 		<div class="quick-form" data-kind="bookmark" style="display: none;">
-			<h2><span class="dashicons dashicons-bookmark"></span> <?php esc_html_e( 'Quick Bookmark', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-bookmark"></span> <?php esc_html_e( 'Quick bookmark', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="bookmark">
 				<div class="form-row">
@@ -487,7 +487,7 @@ class Quick_Post {
 	private function render_like_form(): void {
 		?>
 		<div class="quick-form" data-kind="like" style="display: none;">
-			<h2><span class="dashicons dashicons-heart"></span> <?php esc_html_e( 'Quick Like', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-heart"></span> <?php esc_html_e( 'Quick like', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="like">
 				<div class="form-row">
@@ -533,7 +533,7 @@ class Quick_Post {
 	private function render_reply_form(): void {
 		?>
 		<div class="quick-form" data-kind="reply" style="display: none;">
-			<h2><span class="dashicons dashicons-format-chat"></span> <?php esc_html_e( 'Quick Reply', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-format-chat"></span> <?php esc_html_e( 'Quick reply', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="reply">
 				<div class="form-row">
@@ -638,7 +638,7 @@ class Quick_Post {
 	private function render_play_form(): void {
 		?>
 		<div class="quick-form" data-kind="play" style="display: none;">
-			<h2><span class="dashicons dashicons-games"></span> <?php esc_html_e( 'Quick Play', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-games"></span> <?php esc_html_e( 'Quick play', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="play">
 				<div class="form-row">
@@ -706,7 +706,7 @@ class Quick_Post {
 	private function render_eat_form(): void {
 		?>
 		<div class="quick-form" data-kind="eat" style="display: none;">
-			<h2><span class="dashicons dashicons-carrot"></span> <?php esc_html_e( 'Quick Eat', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-carrot"></span> <?php esc_html_e( 'Quick eat', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="eat">
 				<div class="form-row">
@@ -759,7 +759,7 @@ class Quick_Post {
 	private function render_drink_form(): void {
 		?>
 		<div class="quick-form" data-kind="drink" style="display: none;">
-			<h2><span class="dashicons dashicons-coffee"></span> <?php esc_html_e( 'Quick Drink', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-coffee"></span> <?php esc_html_e( 'Quick drink', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="drink">
 				<div class="form-row">
@@ -817,7 +817,7 @@ class Quick_Post {
 	private function render_favorite_form(): void {
 		?>
 		<div class="quick-form" data-kind="favorite" style="display: none;">
-			<h2><span class="dashicons dashicons-star-filled"></span> <?php esc_html_e( 'Quick Favorite', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-star-filled"></span> <?php esc_html_e( 'Quick favorite', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="favorite">
 				<div class="form-row">
@@ -863,7 +863,7 @@ class Quick_Post {
 	private function render_jam_form(): void {
 		?>
 		<div class="quick-form" data-kind="jam" style="display: none;">
-			<h2><span class="dashicons dashicons-playlist-audio"></span> <?php esc_html_e( 'Quick Jam', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-playlist-audio"></span> <?php esc_html_e( 'Quick jam', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="jam">
 				<div class="form-row">
@@ -909,7 +909,7 @@ class Quick_Post {
 	private function render_wish_form(): void {
 		?>
 		<div class="quick-form" data-kind="wish" style="display: none;">
-			<h2><span class="dashicons dashicons-pressthis"></span> <?php esc_html_e( 'Quick Wish', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-pressthis"></span> <?php esc_html_e( 'Quick wish', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="wish">
 				<div class="form-row">
@@ -968,7 +968,7 @@ class Quick_Post {
 	private function render_mood_form(): void {
 		?>
 		<div class="quick-form" data-kind="mood" style="display: none;">
-			<h2><span class="dashicons dashicons-smiley"></span> <?php esc_html_e( 'Quick Mood', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-smiley"></span> <?php esc_html_e( 'Quick mood', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="mood">
 				<div class="form-row">
@@ -1014,7 +1014,7 @@ class Quick_Post {
 	private function render_acquisition_form(): void {
 		?>
 		<div class="quick-form" data-kind="acquisition" style="display: none;">
-			<h2><span class="dashicons dashicons-cart"></span> <?php esc_html_e( 'Quick Acquisition', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-cart"></span> <?php esc_html_e( 'Quick acquisition', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="acquisition">
 				<div class="form-row">
@@ -1064,7 +1064,7 @@ class Quick_Post {
 	private function render_recipe_form(): void {
 		?>
 		<div class="quick-form" data-kind="recipe" style="display: none;">
-			<h2><span class="dashicons dashicons-clipboard"></span> <?php esc_html_e( 'Quick Recipe', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-clipboard"></span> <?php esc_html_e( 'Quick recipe', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<form class="quick-post-form" data-kind="recipe">
 				<p class="description">
