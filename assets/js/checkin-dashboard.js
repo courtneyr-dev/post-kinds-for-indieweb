@@ -255,7 +255,7 @@
 				<div class="checkin-card">
 					<div class="checkin-card-photo">${ photoHtml }</div>
 					<div class="checkin-card-content">
-						<h4 class="checkin-card-venue">${ this.escapeHtml( checkin.venue_name ) }</h4>
+						<h3 class="checkin-card-venue">${ this.escapeHtml( checkin.venue_name ) }</h3>
 						<p class="checkin-card-address">${ this.escapeHtml(
 							checkin.address || ''
 						) }</p>

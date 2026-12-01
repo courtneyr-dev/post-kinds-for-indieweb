@@ -782,7 +782,7 @@ class Settings_Page {
 			'listen'       => __( 'Listen', 'post-kinds-for-indieweb-in-block-themes' ),
 			'watch'        => __( 'Watch', 'post-kinds-for-indieweb-in-block-themes' ),
 			'read'         => __( 'Read', 'post-kinds-for-indieweb-in-block-themes' ),
-			'checkin'      => __( 'Checkin', 'post-kinds-for-indieweb-in-block-themes' ),
+			'checkin'      => __( 'Check-in', 'post-kinds-for-indieweb-in-block-themes' ),
 			'integrations' => __( 'Integrations', 'post-kinds-for-indieweb-in-block-themes' ),
 			'performance'  => __( 'Performance', 'post-kinds-for-indieweb-in-block-themes' ),
 			'tools'        => __( 'Tools', 'post-kinds-for-indieweb-in-block-themes' ),

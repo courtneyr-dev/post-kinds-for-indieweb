@@ -278,7 +278,7 @@
 							.find( '.api-status-badge' )
 							.removeClass( 'error disabled' )
 							.addClass( 'connected' )
-							.text( 'Connected' );
+							.text( pkiwAdmin.strings.connected );
 						alert( pkiwAdmin.strings.testSuccess );
 					} else {
 						$card.removeClass( 'connected' ).addClass( 'error' );
@@ -286,7 +286,7 @@
 							.find( '.api-status-badge' )
 							.removeClass( 'connected disabled' )
 							.addClass( 'error' )
-							.text( 'Not Connected' );
+							.text( pkiwAdmin.strings.notConnected );
 						alert(
 							pkiwAdmin.strings.testFailed +
 								( response.data?.message || 'Unknown error' )
@@ -1490,8 +1490,10 @@
 			const kind = $( this ).data( 'kind' );
 
 			// Update tabs
-			$( '.kind-tab' ).removeClass( 'active' );
-			$( this ).addClass( 'active' );
+			$( '.kind-tab' )
+				.removeClass( 'active' )
+				.attr( 'aria-pressed', 'false' );
+			$( this ).addClass( 'active' ).attr( 'aria-pressed', 'true' );
 
 			// Show/hide forms
 			$( '.quick-form' ).hide();
@@ -1506,8 +1508,11 @@
 			const $form = $( this ).closest( '.quick-form' );
 
 			// Update buttons
-			$form.find( '.toggle-button' ).removeClass( 'active' );
-			$( this ).addClass( 'active' );
+			$form
+				.find( '.toggle-button' )
+				.removeClass( 'active' )
+				.attr( 'aria-pressed', 'false' );
+			$( this ).addClass( 'active' ).attr( 'aria-pressed', 'true' );
 
 			// Update hidden field
 			$form.find( '[name="media_type"]' ).val( subtype );

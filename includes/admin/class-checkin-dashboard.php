@@ -169,6 +169,7 @@ class Checkin_Dashboard {
 			</div>
 
 			<div class="checkin-filters">
+				<label class="screen-reader-text" for="checkin-year-filter"><?php esc_html_e( 'Filter by year', 'post-kinds-for-indieweb-in-block-themes' ); ?></label>
 				<select id="checkin-year-filter">
 					<option value=""><?php esc_html_e( 'All Years', 'post-kinds-for-indieweb-in-block-themes' ); ?></option>
 					<?php
@@ -179,6 +180,7 @@ class Checkin_Dashboard {
 					?>
 				</select>
 
+				<label class="screen-reader-text" for="checkin-type-filter"><?php esc_html_e( 'Filter by venue type', 'post-kinds-for-indieweb-in-block-themes' ); ?></label>
 				<select id="checkin-type-filter">
 					<option value=""><?php esc_html_e( 'All Venue Types', 'post-kinds-for-indieweb-in-block-themes' ); ?></option>
 					<option value="restaurant"><?php esc_html_e( 'Restaurants', 'post-kinds-for-indieweb-in-block-themes' ); ?></option>
@@ -191,11 +193,13 @@ class Checkin_Dashboard {
 					<option value="store"><?php esc_html_e( 'Stores', 'post-kinds-for-indieweb-in-block-themes' ); ?></option>
 				</select>
 
+				<label class="screen-reader-text" for="checkin-search"><?php esc_html_e( 'Search venues', 'post-kinds-for-indieweb-in-block-themes' ); ?></label>
 				<input type="search" id="checkin-search" placeholder="<?php esc_attr_e( 'Search venues...', 'post-kinds-for-indieweb-in-block-themes' ); ?>">
 			</div>
 
 			<div class="checkin-dashboard-content">
 				<div class="checkin-views">
+					<h2 class="screen-reader-text"><?php esc_html_e( 'Check-ins', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 					<!-- Grid view -->
 					<div class="checkin-grid-view active">
 						<div class="checkin-loading">
@@ -216,7 +220,7 @@ class Checkin_Dashboard {
 				<div class="checkin-stats-sidebar">
 					<!-- Overview Stats -->
 					<div class="stats-card">
-						<h3><span class="dashicons dashicons-chart-bar"></span> <?php esc_html_e( 'Overview', 'post-kinds-for-indieweb-in-block-themes' ); ?></h3>
+						<h2><span class="dashicons dashicons-chart-bar"></span> <?php esc_html_e( 'Overview', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 						<div class="stats-numbers">
 							<div class="stat-item">
 								<span class="stat-value" id="stat-total-checkins">-</span>
@@ -239,7 +243,7 @@ class Checkin_Dashboard {
 
 					<!-- Top Venues -->
 					<div class="stats-card">
-						<h3><span class="dashicons dashicons-star-filled"></span> <?php esc_html_e( 'Most Visited', 'post-kinds-for-indieweb-in-block-themes' ); ?></h3>
+						<h2><span class="dashicons dashicons-star-filled"></span> <?php esc_html_e( 'Most visited', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 						<ul class="top-venues-list" id="top-venues-list">
 							<li><?php esc_html_e( 'Loading...', 'post-kinds-for-indieweb-in-block-themes' ); ?></li>
 						</ul>
@@ -247,7 +251,7 @@ class Checkin_Dashboard {
 
 					<!-- Countries Visited -->
 					<div class="stats-card">
-						<h3><span class="dashicons dashicons-admin-site"></span> <?php esc_html_e( 'Countries', 'post-kinds-for-indieweb-in-block-themes' ); ?></h3>
+						<h2><span class="dashicons dashicons-admin-site"></span> <?php esc_html_e( 'Countries', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 						<div class="places-list" id="countries-list">
 							<span class="place-tag"><?php esc_html_e( 'Loading...', 'post-kinds-for-indieweb-in-block-themes' ); ?></span>
 						</div>
@@ -255,7 +259,7 @@ class Checkin_Dashboard {
 
 					<!-- Cities Visited -->
 					<div class="stats-card">
-						<h3><span class="dashicons dashicons-location"></span> <?php esc_html_e( 'Cities', 'post-kinds-for-indieweb-in-block-themes' ); ?></h3>
+						<h2><span class="dashicons dashicons-location"></span> <?php esc_html_e( 'Cities', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 						<div class="places-list" id="cities-list">
 							<span class="place-tag"><?php esc_html_e( 'Loading...', 'post-kinds-for-indieweb-in-block-themes' ); ?></span>
 						</div>

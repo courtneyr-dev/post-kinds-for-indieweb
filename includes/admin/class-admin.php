@@ -340,6 +340,8 @@ class Admin {
 					/* translators: 1: import source name, 2: approximate item count. */
 					'previewReady'   => __( 'Preview ready: %1$s, about %2$s items.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'previewLoading' => __( 'Loading preview…', 'post-kinds-for-indieweb-in-block-themes' ),
+					'connected'      => __( 'Connected', 'post-kinds-for-indieweb-in-block-themes' ),
+					'notConnected'   => __( 'Not connected', 'post-kinds-for-indieweb-in-block-themes' ),
 				],
 				'postKinds' => $this->get_post_kinds(),
 			]
@@ -850,12 +852,47 @@ class Admin {
 			// Type-specific settings.
 			if ( 'plex' === $type || 'jellyfin' === $type ) {
 				$sanitized[ $type ]['min_watch_percent'] = isset( $input[ $type ]['min_watch_percent'] )
-					? min( 100, max( 0, absint( $input[ $type ]['min_watch_percent'] ) ) )
+					? $this->clamp_watch_percent( $type, $input[ $type ]['min_watch_percent'] )
 					: 80;
 			}
 		}
 
 		return $sanitized;
+	}
+
+	/**
+	 * Clamp a minimum watch percentage to 0–100, and say so when the
+	 * submitted value had to change.
+	 *
+	 * @param string $type  Webhook type, plex or jellyfin.
+	 * @param mixed  $value Submitted value.
+	 * @return int Stored value.
+	 */
+	private function clamp_watch_percent( string $type, $value ): int {
+		$submitted = is_scalar( $value ) ? trim( (string) $value ) : '';
+		// Clamp the float before converting: (int) of a value past PHP_INT_MAX,
+		// such as 1e100, isn't 100.
+		$stored = is_numeric( $submitted )
+			? (int) round( min( 100.0, max( 0.0, (float) $submitted ) ) )
+			: 80;
+
+		if ( (string) $stored !== $submitted ) {
+			add_settings_error(
+				'pkiw_webhook_settings',
+				'pkiw_' . $type . '_min_watch_percent',
+				// settings_errors() prints the message as given, so escape here.
+				sprintf(
+					/* translators: 1: Service name, 2: submitted value, 3: saved value. */
+					esc_html__( '%1$s minimum watch percentage was %2$s. It was saved as %3$d, because it must be a whole number from 0 to 100.', 'post-kinds-for-indieweb-in-block-themes' ),
+					'plex' === $type ? 'Plex' : 'Jellyfin',
+					'' === $submitted ? esc_html__( 'empty', 'post-kinds-for-indieweb-in-block-themes' ) : esc_html( $submitted ),
+					$stored
+				),
+				'warning'
+			);
+		}
+
+		return $stored;
 	}
 
 	/**
@@ -882,7 +919,7 @@ class Admin {
 				'icon'  => 'dashicons-games',
 			],
 			'checkin'     => [
-				'label' => __( 'Checkin', 'post-kinds-for-indieweb-in-block-themes' ),
+				'label' => __( 'Check-in', 'post-kinds-for-indieweb-in-block-themes' ),
 				'icon'  => 'dashicons-location',
 			],
 			'eat'         => [

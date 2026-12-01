@@ -383,7 +383,7 @@ class Import_Page {
 				<hr>
 			<?php endif; ?>
 
-			<h2><?php esc_html_e( 'Start New Import', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><?php esc_html_e( 'Start new import', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 			<p class="description">
 				<?php esc_html_e( 'Import your media history from connected services. Imports run in the background and may take a while for large collections.', 'post-kinds-for-indieweb-in-block-themes' ); ?>
 			</p>
@@ -403,7 +403,7 @@ class Import_Page {
 							<h3><?php echo esc_html( $source['name'] ); ?></h3>
 							<?php if ( ! $is_connected ) : ?>
 								<span class="status-badge not-connected">
-									<?php esc_html_e( 'Not Connected', 'post-kinds-for-indieweb-in-block-themes' ); ?>
+									<?php esc_html_e( 'Not connected', 'post-kinds-for-indieweb-in-block-themes' ); ?>
 								</span>
 							<?php endif; ?>
 						</div>
@@ -468,7 +468,7 @@ class Import_Page {
 
 			<hr>
 
-			<h2><?php esc_html_e( 'Import History', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><?php esc_html_e( 'Import history', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 			<?php $this->render_import_history(); ?>
 		</div>
 		<?php
