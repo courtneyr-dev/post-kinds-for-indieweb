@@ -472,7 +472,50 @@ class AdminTest extends WP_UnitTestCase {
 		$result = $this->admin->sanitize_webhook_settings( $input );
 
 		$this->assertSame( 100, $result['plex']['min_watch_percent'] );
-		$this->assertSame( 10, $result['jellyfin']['min_watch_percent'] ); // absint(-10) = 10.
+		$this->assertSame( 0, $result['jellyfin']['min_watch_percent'] );
+	}
+
+	/**
+	 * PKIW-12: a clamped minimum watch percentage says what was saved.
+	 */
+	public function test_sanitize_webhook_settings_reports_a_clamped_watch_percent(): void {
+		global $wp_settings_errors;
+		$wp_settings_errors = [];
+
+		$this->admin->sanitize_webhook_settings(
+			[
+				'plex'     => [ 'min_watch_percent' => '150' ],
+				'jellyfin' => [ 'min_watch_percent' => '-10' ],
+			]
+		);
+
+		$errors = get_settings_errors( 'pkiw_webhook_settings' );
+		$this->assertCount( 2, $errors, 'one notice per clamped field' );
+		$by_code = array_column( $errors, null, 'code' );
+		$this->assertSame( 'warning', $by_code['pkiw_plex_min_watch_percent']['type'] );
+		$this->assertStringContainsString( 'Plex minimum watch percentage was 150', $by_code['pkiw_plex_min_watch_percent']['message'] );
+		$this->assertStringContainsString( 'saved as 100', $by_code['pkiw_plex_min_watch_percent']['message'] );
+		$this->assertStringContainsString( 'Jellyfin minimum watch percentage was -10', $by_code['pkiw_jellyfin_min_watch_percent']['message'] );
+		$this->assertStringContainsString( 'saved as 0', $by_code['pkiw_jellyfin_min_watch_percent']['message'] );
+	}
+
+	/**
+	 * PKIW-12: an in-range value saves without a notice, including the edges.
+	 */
+	public function test_sanitize_webhook_settings_in_range_watch_percent_is_silent(): void {
+		global $wp_settings_errors;
+		$wp_settings_errors = [];
+
+		$result = $this->admin->sanitize_webhook_settings(
+			[
+				'plex'     => [ 'min_watch_percent' => '100' ],
+				'jellyfin' => [ 'min_watch_percent' => '0' ],
+			]
+		);
+
+		$this->assertSame( 100, $result['plex']['min_watch_percent'] );
+		$this->assertSame( 0, $result['jellyfin']['min_watch_percent'] );
+		$this->assertSame( [], get_settings_errors( 'pkiw_webhook_settings' ) );
 	}
 
 	/**
