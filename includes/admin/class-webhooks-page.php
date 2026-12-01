@@ -169,6 +169,7 @@ class Webhooks_Page {
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 
 			<?php $this->render_token_rotated_notice(); ?>
+			<?php settings_errors( 'pkiw_webhook_settings' ); ?>
 
 			<p class="description">
 				<?php esc_html_e( 'Configure webhooks to automatically create posts when you watch, listen, or check in using external apps.', 'post-kinds-for-indieweb-in-block-themes' ); ?>
@@ -231,7 +232,7 @@ class Webhooks_Page {
 			<div class="webhook-header">
 				<div class="webhook-title">
 					<span class="dashicons <?php echo esc_attr( $config['icon'] ); ?>"></span>
-					<h3><?php echo esc_html( $config['name'] ); ?></h3>
+					<h2><?php echo esc_html( $config['name'] ); ?></h2>
 				</div>
 				<label class="webhook-toggle">
 					<input type="checkbox"

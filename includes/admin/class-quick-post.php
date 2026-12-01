@@ -93,6 +93,7 @@ class Quick_Post {
 							?>
 							<button type="button"
 									class="kind-tab"
+									aria-pressed="false"
 									data-kind="<?php echo esc_attr( $kind ); ?>">
 								<span class="dashicons <?php echo esc_attr( $config['icon'] ); ?>"></span>
 								<?php echo esc_html( $config['label'] ); ?>
@@ -206,10 +207,10 @@ class Quick_Post {
 			<h2><span class="dashicons dashicons-video-alt2"></span> <?php esc_html_e( 'Quick Watch', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<div class="media-type-toggle">
-				<button type="button" class="toggle-button active" data-subtype="movie">
+				<button type="button" class="toggle-button active" aria-pressed="true" data-subtype="movie">
 					<?php esc_html_e( 'Movie', 'post-kinds-for-indieweb-in-block-themes' ); ?>
 				</button>
-				<button type="button" class="toggle-button" data-subtype="tv">
+				<button type="button" class="toggle-button" aria-pressed="false" data-subtype="tv">
 					<?php esc_html_e( 'TV Show', 'post-kinds-for-indieweb-in-block-themes' ); ?>
 				</button>
 			</div>
@@ -364,7 +365,7 @@ class Quick_Post {
 	private function render_checkin_form(): void {
 		?>
 		<div class="quick-form" data-kind="checkin" style="display: none;">
-			<h2><span class="dashicons dashicons-location"></span> <?php esc_html_e( 'Quick Checkin', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
+			<h2><span class="dashicons dashicons-location"></span> <?php esc_html_e( 'Quick check-in', 'post-kinds-for-indieweb-in-block-themes' ); ?></h2>
 
 			<div class="search-section">
 				<div class="search-input-group">

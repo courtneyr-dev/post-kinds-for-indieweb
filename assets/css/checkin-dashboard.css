@@ -340,7 +340,7 @@
 	padding: 15px;
 }
 
-.stats-card h3 {
+.stats-card h2 {
 	margin: 0 0 15px;
 	font-size: 14px;
 	color: #1d2327;
@@ -350,7 +350,7 @@
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
-.stats-card h3 .dashicons {
+.stats-card h2 .dashicons {
 	color: #2271b1;
 }
 

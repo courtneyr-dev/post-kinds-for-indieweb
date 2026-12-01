@@ -470,7 +470,7 @@ class API_Settings {
 						} elseif ( $is_connected ) {
 							esc_html_e( 'Connected', 'post-kinds-for-indieweb-in-block-themes' );
 						} else {
-							esc_html_e( 'Not Connected', 'post-kinds-for-indieweb-in-block-themes' );
+							esc_html_e( 'Not connected', 'post-kinds-for-indieweb-in-block-themes' );
 						}
 						?>
 					</span>
