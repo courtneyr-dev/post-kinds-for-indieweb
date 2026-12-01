@@ -500,6 +500,70 @@ class AdminTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * PKIW-12: the notice escapes the submitted value, since settings_errors()
+	 * prints messages without escaping them.
+	 */
+	public function test_sanitize_webhook_settings_escapes_the_submitted_value_in_the_notice(): void {
+		global $wp_settings_errors;
+		$wp_settings_errors = [];
+
+		$result = $this->admin->sanitize_webhook_settings(
+			[
+				'plex' => [ 'min_watch_percent' => '<img src=x onerror=alert(1)>"&' ],
+			]
+		);
+
+		$this->assertSame( 80, $result['plex']['min_watch_percent'], 'a non-numeric value keeps the default' );
+		$errors = get_settings_errors( 'pkiw_webhook_settings' );
+		$this->assertCount( 1, $errors );
+		$message = $errors[0]['message'];
+		$this->assertStringNotContainsString( '<img', $message );
+		$this->assertStringContainsString( '&lt;img src=x onerror=alert(1)&gt;', $message );
+		$this->assertStringNotContainsString( '"&', $message, 'quotes and ampersands are escaped too' );
+	}
+
+	/**
+	 * PKIW-12: values clamp before the integer conversion, so a huge number
+	 * stores 100 rather than overflowing, and text keeps the default.
+	 *
+	 * @dataProvider out_of_range_watch_percents
+	 *
+	 * @param string $submitted Submitted value.
+	 * @param int    $stored    Expected stored value.
+	 */
+	public function test_sanitize_webhook_settings_clamps_before_converting( string $submitted, int $stored ): void {
+		global $wp_settings_errors;
+		$wp_settings_errors = [];
+
+		$result = $this->admin->sanitize_webhook_settings(
+			[
+				'plex' => [ 'min_watch_percent' => $submitted ],
+			]
+		);
+
+		$this->assertSame( $stored, $result['plex']['min_watch_percent'] );
+		$errors = get_settings_errors( 'pkiw_webhook_settings' );
+		$this->assertCount( 1, $errors, 'the change is reported' );
+		$this->assertStringContainsString( 'saved as ' . $stored, $errors[0]['message'] );
+	}
+
+	/**
+	 * Out-of-range and non-numeric watch percentages.
+	 *
+	 * @return array<string, array{0: string, 1: int}>
+	 */
+	public static function out_of_range_watch_percents(): array {
+		return [
+			'1e100'        => [ '1e100', 100 ],
+			'-1e100'       => [ '-1e100', 0 ],
+			'just over'    => [ '100.4', 100 ],
+			'just under'   => [ '-0.6', 0 ],
+			'non-numeric'  => [ 'eighty', 80 ],
+			'empty string' => [ '', 80 ],
+		];
+	}
+
+	/**
 	 * PKIW-12: an in-range value saves without a notice, including the edges.
 	 */
 	public function test_sanitize_webhook_settings_in_range_watch_percent_is_silent(): void {

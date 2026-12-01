@@ -143,6 +143,10 @@ test.describe( 'Admin screens, remaining wave 9 findings', () => {
 		);
 
 		const read = page.locator( '.kind-tab[data-kind="read"]' );
+		await expect( read ).toHaveAttribute( 'aria-pressed', 'false' );
+		await expect( page.locator( '.kind-tab[aria-pressed="true"]' ) ).toHaveCount(
+			0
+		);
 		await read.click();
 		await expect( read ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect(
