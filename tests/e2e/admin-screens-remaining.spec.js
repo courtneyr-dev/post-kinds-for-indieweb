@@ -117,9 +117,7 @@ test.describe( 'Admin screens, remaining wave 9 findings', () => {
 			el.value = '150';
 		} );
 		await page
-			.locator(
-				'#wpbody-content form[action="options.php"] [type="submit"]'
-			)
+			.locator( '#wpbody-content form[action="options.php"] #submit' )
 			.click();
 		await page.waitForURL( /settings-updated=true/ );
 
@@ -144,7 +142,7 @@ test.describe( 'Admin screens, remaining wave 9 findings', () => {
 			1
 		);
 
-		const read = page.getByRole( 'button', { name: 'Read', exact: true } );
+		const read = page.locator( '.kind-tab[data-kind="read"]' );
 		await read.click();
 		await expect( read ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect(
@@ -154,10 +152,7 @@ test.describe( 'Admin screens, remaining wave 9 findings', () => {
 			page.locator( '.kind-tab:not([aria-pressed])' )
 		).toHaveCount( 0 );
 
-		const watch = page.getByRole( 'button', {
-			name: 'Watch',
-			exact: true,
-		} );
+		const watch = page.locator( '.kind-tab[data-kind="watch"]' );
 		await watch.click();
 		await expect( watch ).toHaveAttribute( 'aria-pressed', 'true' );
 		await expect( read ).toHaveAttribute( 'aria-pressed', 'false' );
