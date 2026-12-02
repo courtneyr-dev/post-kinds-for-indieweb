@@ -156,6 +156,7 @@ class Card_Meta_Sync {
 			'seasonNumber'  => 'watch_season',
 			'episodeNumber' => 'watch_episode',
 			'episodeTitle'  => 'watch_episode_title',
+			'watchedAt'     => 'watch_watched_at',
 		],
 		'post-kinds-indieweb/jam-card'     => [
 			'title'  => 'jam_track',

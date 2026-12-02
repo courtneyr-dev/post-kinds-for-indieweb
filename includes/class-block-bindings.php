@@ -261,6 +261,89 @@ class Block_Bindings {
 				'type'     => 'computed',
 				'compute'  => 'watch_display',
 			],
+			'watch_director'         => [
+				'label'    => __( 'Director', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_director',
+				'type'     => 'string',
+			],
+			'watch_media_type'       => [
+				'label'    => __( 'Media Type', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_media_type',
+				'type'     => 'string',
+				'format'   => 'watch_media_type',
+			],
+			'watch_show_title'       => [
+				'label'    => __( 'Show Title', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_show_title',
+				'type'     => 'string',
+			],
+			'watch_season'           => [
+				'label'    => __( 'Season', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_season',
+				'type'     => 'string',
+			],
+			'watch_episode'          => [
+				'label'    => __( 'Episode', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_episode',
+				'type'     => 'string',
+			],
+			'watch_episode_title'    => [
+				'label'    => __( 'Episode Title', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_episode_title',
+				'type'     => 'string',
+			],
+			'watch_is_rewatch'       => [
+				'label'    => __( 'Rewatch', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_is_rewatch',
+			],
+			'watch_watched_at'       => [
+				'label'    => __( 'Watched At', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_watched_at',
+			],
+			'watch_service_label'    => [
+				'label'    => __( 'Watch Service', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_service_label',
+			],
+			'watch_imdb_id'          => [
+				'label'    => __( 'IMDb ID', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_imdb_id',
+				'type'     => 'string',
+			],
+			'watch_tmdb_id'          => [
+				'label'    => __( 'TMDB ID', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => 'watch_tmdb_id',
+				'type'     => 'string',
+			],
+			'watch_imdb_url'         => [
+				'label'    => __( 'IMDb Link', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_imdb_url',
+			],
+			'watch_tmdb_url'         => [
+				'label'    => __( 'TMDB Link', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_tmdb_url',
+			],
+			'watch_facts'            => [
+				'label'    => __( 'Year, Type and Director', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_facts',
+			],
+			'watch_stars'            => [
+				'label'    => __( 'Watch Stars', 'post-kinds-for-indieweb-in-block-themes' ),
+				'meta_key' => null, // Computed field.
+				'type'     => 'computed',
+				'compute'  => 'watch_stars',
+			],
 
 			// Read bindings.
 			'read_title'             => [
@@ -886,6 +969,64 @@ class Block_Bindings {
 				}
 				return $title ?: null;
 
+			case 'watch_is_rewatch':
+				return get_post_meta( $post_id, $prefix . 'watch_is_rewatch', true )
+					? __( 'Rewatch', 'post-kinds-for-indieweb-in-block-themes' )
+					: null;
+
+			case 'watch_watched_at':
+				$display = card_wall_clock( (string) get_post_meta( $post_id, $prefix . 'watch_watched_at', true ) )[1];
+				return '' !== $display ? $display : null;
+
+			case 'watch_service_label':
+				$url = (string) get_post_meta( $post_id, $prefix . 'watch_url', true );
+				return '' !== $url ? self::watch_service_label( $url ) : null;
+
+			case 'watch_imdb_url':
+				$imdb = (string) get_post_meta( $post_id, $prefix . 'watch_imdb_id', true );
+				return '' !== $imdb ? 'https://www.imdb.com/title/' . rawurlencode( $imdb ) : null;
+
+			case 'watch_tmdb_url':
+				$tmdb = (string) get_post_meta( $post_id, $prefix . 'watch_tmdb_id', true );
+				if ( '' === $tmdb ) {
+					return null;
+				}
+				$type = 'movie' === (string) get_post_meta( $post_id, $prefix . 'watch_media_type', true ) ? 'movie' : 'tv';
+				return 'https://www.themoviedb.org/' . $type . '/' . rawurlencode( $tmdb );
+
+			case 'watch_facts':
+				$parts = [];
+				$year  = (int) get_post_meta( $post_id, $prefix . 'watch_year', true );
+				if ( $year > 0 ) {
+					$parts[] = (string) $year;
+				}
+				if ( 'movie' === (string) get_post_meta( $post_id, $prefix . 'watch_media_type', true ) ) {
+					$parts[] = __( 'Film', 'post-kinds-for-indieweb-in-block-themes' );
+				} else {
+					$season  = (int) get_post_meta( $post_id, $prefix . 'watch_season', true );
+					$episode = (int) get_post_meta( $post_id, $prefix . 'watch_episode', true );
+					if ( $season > 0 && $episode > 0 ) {
+						$parts[] = sprintf( 'S%dE%d', $season, $episode );
+					} elseif ( $season > 0 ) {
+						/* translators: %d: season number */
+						$parts[] = sprintf( __( 'Season %d', 'post-kinds-for-indieweb-in-block-themes' ), $season );
+					} elseif ( $episode > 0 ) {
+						/* translators: %d: episode number */
+						$parts[] = sprintf( __( 'Episode %d', 'post-kinds-for-indieweb-in-block-themes' ), $episode );
+					} else {
+						$parts[] = __( 'TV', 'post-kinds-for-indieweb-in-block-themes' );
+					}
+				}
+				$director = trim( (string) get_post_meta( $post_id, $prefix . 'watch_director', true ) );
+				if ( '' !== $director ) {
+					$parts[] = $director;
+				}
+				return implode( ' · ', $parts );
+
+			case 'watch_stars':
+				$stars = $this->generate_star_rating( (float) get_post_meta( $post_id, $prefix . 'watch_rating', true ), 5 );
+				return '' !== $stars ? $stars : null;
+
 			case 'read_progress':
 				$progress = (int) get_post_meta( $post_id, $prefix . 'read_progress', true );
 				$pages    = (int) get_post_meta( $post_id, $prefix . 'read_pages', true );
@@ -987,12 +1128,56 @@ class Block_Bindings {
 					'abandoned'  => __( 'Abandoned', 'post-kinds-for-indieweb-in-block-themes' ),
 				];
 
+			case 'watch_media_type':
+				return [
+					'movie'   => __( 'Movie', 'post-kinds-for-indieweb-in-block-themes' ),
+					'tv'      => __( 'TV Show', 'post-kinds-for-indieweb-in-block-themes' ),
+					'episode' => __( 'TV Episode', 'post-kinds-for-indieweb-in-block-themes' ),
+				];
+
 			case 'read_status':
 				return read_status_labels();
 
 			default:
 				return [];
 		}
+	}
+
+	/**
+	 * The service a watch URL points at, by host. An unknown host reads "Watch".
+	 *
+	 * @param string $url Watch URL.
+	 * @return string
+	 */
+	public static function watch_service_label( string $url ): string {
+		$services = [
+			'netflix.com'          => 'Netflix',
+			'hulu.com'             => 'Hulu',
+			'disneyplus.com'       => 'Disney+',
+			'max.com'              => 'Max',
+			'hbomax.com'           => 'Max',
+			'primevideo.com'       => 'Prime Video',
+			'amazon.com'           => 'Prime Video',
+			'tv.apple.com'         => 'Apple TV',
+			'peacocktv.com'        => 'Peacock',
+			'paramountplus.com'    => 'Paramount+',
+			'crunchyroll.com'      => 'Crunchyroll',
+			'kanopy.com'           => 'Kanopy',
+			'criterionchannel.com' => 'Criterion Channel',
+			'youtube.com'          => 'YouTube',
+			'youtu.be'             => 'YouTube',
+			'vimeo.com'            => 'Vimeo',
+			'imdb.com'             => 'IMDb',
+			'themoviedb.org'       => 'TMDB',
+			'letterboxd.com'       => 'Letterboxd',
+		];
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		foreach ( $services as $needle => $label ) {
+			if ( $host === $needle || str_ends_with( $host, '.' . $needle ) ) {
+				return $label;
+			}
+		}
+		return __( 'Watch', 'post-kinds-for-indieweb-in-block-themes' );
 	}
 
 	/**

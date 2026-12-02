@@ -41,6 +41,9 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 			'imdb url'       => [ 'watch_imdb_url', [ 'watch_imdb_id' => 'tt2543164' ], 'https://www.imdb.com/title/tt2543164' ],
 			'tmdb url, film' => [ 'watch_tmdb_url', [ 'watch_tmdb_id' => '329865', 'watch_media_type' => 'movie' ], 'https://www.themoviedb.org/movie/329865' ],
 			'tmdb url, tv'   => [ 'watch_tmdb_url', [ 'watch_tmdb_id' => '95396', 'watch_media_type' => 'episode' ], 'https://www.themoviedb.org/tv/95396' ],
+			'facts, film'    => [ 'watch_facts', [ 'watch_year' => '2016', 'watch_media_type' => 'movie', 'watch_director' => 'Denis Villeneuve' ], '2016 · Film · Denis Villeneuve' ],
+			'facts, episode' => [ 'watch_facts', [ 'watch_media_type' => 'episode', 'watch_season' => '2', 'watch_episode' => '7' ], 'S2E7' ],
+			'facts, season'  => [ 'watch_facts', [ 'watch_media_type' => 'tv', 'watch_season' => '3' ], 'Season 3' ],
 			'stars'          => [ 'watch_stars', [ 'watch_rating' => '3.5' ], '★★★½☆' ],
 		];
 	}
@@ -77,6 +80,10 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		// The registered default type is 'movie', and the card reads an unset type as a movie too.
 		if ( 'watch_media_type' === $key ) {
 			$this->assertSame( 'Movie', $this->binding( $key, $post_id ) );
+			return;
+		}
+		if ( 'watch_facts' === $key ) {
+			$this->assertSame( 'Film', $this->binding( $key, $post_id ) );
 			return;
 		}
 		$this->assertContains( $this->binding( $key, $post_id ), [ null, '' ], $key );

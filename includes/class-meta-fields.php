@@ -380,6 +380,12 @@ class Meta_Fields {
 				'sanitize'    => 'sanitize_text_field',
 				'default'     => '',
 			],
+			'watch_watched_at'               => [
+				'type'        => 'string',
+				'description' => __( 'When it was watched, as the card stores it.', 'post-kinds-for-indieweb-in-block-themes' ),
+				'sanitize'    => 'sanitize_text_field',
+				'default'     => '',
+			],
 
 			// Read Fields.
 			'read_title'                     => [
