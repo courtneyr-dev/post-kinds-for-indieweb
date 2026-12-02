@@ -50,6 +50,7 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+		( new Meta_Fields() )->register_meta_fields();
 		update_option( 'date_format', 'F j, Y' );
 		update_option( 'time_format', 'g:i a' );
 	}
@@ -142,7 +143,7 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 	}
 
 	public function test_watched_at_is_registered_meta(): void {
-		$this->assertTrue( registered_meta_key_exists( 'post', Meta_Fields::PREFIX . 'watch_watched_at' ) );
+		$this->assertTrue( registered_meta_key_exists( 'post', Meta_Fields::PREFIX . 'watch_watched_at', 'post' ) );
 	}
 
 	/**
@@ -210,9 +211,9 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 			[
 				'blockName' => 'core/paragraph',
 				'attrs'     => [],
-			],
-			[ 'postId' => $post_id ]
+			]
 		);
+		$block->context['postId'] = $post_id;
 		return ( new Block_Bindings() )->get_binding_value( [ 'key' => $key ], $block, 'content' );
 	}
 }
