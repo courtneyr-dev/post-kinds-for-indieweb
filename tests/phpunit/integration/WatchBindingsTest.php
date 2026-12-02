@@ -74,6 +74,11 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		unset( $meta );
 		$post_id = $this->watch_post( [] );
 
+		// The registered default type is 'movie', and the card reads an unset type as a movie too.
+		if ( 'watch_media_type' === $key ) {
+			$this->assertSame( 'Movie', $this->binding( $key, $post_id ) );
+			return;
+		}
 		$this->assertContains( $this->binding( $key, $post_id ), [ null, '' ], $key );
 	}
 
@@ -155,6 +160,18 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		foreach ( [ 'pk-badge', 'pk-body', 'pk-kindlabel', 'pk-caption', 'pk-title', 'pk-sub', 'pk-rewatch', 'pk-stars', 'pk-note', 'pk-meta', 'pk-link', 'pk-dot', 'dt-published' ] as $part ) {
 			$this->assertMatchesRegularExpression( '/class="[^"]*\b' . preg_quote( $part, '/' ) . '\b/', $html, "The card prints a .{$part} part." );
 		}
+	}
+
+	/**
+	 * The Watch Log pattern paints with no theme palette slug, px size or radius, so it reads
+	 * the same on any theme (plugin acceptance on default themes).
+	 */
+	public function test_watch_log_pattern_carries_no_theme_paint(): void {
+		$source = (string) file_get_contents( dirname( __DIR__, 3 ) . '/patterns/watch-log.php' );
+
+		$this->assertDoesNotMatchRegularExpression( '/"(backgroundColor|textColor)"|has-[a-z-]+-(background-)?color/', $source );
+		$this->assertDoesNotMatchRegularExpression( '/\\d+px/', $source );
+		$this->assertStringNotContainsString( 'radius', $source );
 	}
 
 	/**
