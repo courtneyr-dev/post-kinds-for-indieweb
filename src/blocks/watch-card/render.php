@@ -149,7 +149,7 @@ ob_start();
 						<span class="p-author h-card"><span class="p-name"><?php echo esc_html( $pkiw_director ); ?></span></span>
 					<?php endif; ?>
 					<?php if ( $pkiw_is_rewatch ) : ?>
-						<span class="pk-rewatch"><?php esc_html_e( 'Rewatch', 'post-kinds-for-indieweb-in-block-themes' ); ?></span>
+						<span class="pk-rewatch-control"><?php esc_html_e( 'Rewatch', 'post-kinds-for-indieweb-in-block-themes' ); ?></span>
 					<?php endif; ?>
 				</p>
 			<?php endif; ?>
