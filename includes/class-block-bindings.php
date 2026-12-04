@@ -42,19 +42,31 @@ class Block_Bindings {
 	public const EDITOR_HANDLE = 'post-kinds-indieweb-bindings';
 
 	/**
-	 * REST field listing the summary fields a post has stored.
+	 * REST field listing summary and legacy-compatible Watch fields a post has stored.
 	 *
 	 * @var string
 	 */
 	public const STORED_FIELDS = 'pkiw_stored_kind_fields';
 
 	/**
-	 * REST request field naming the status meta keys the editor left
+	 * REST request field naming the meta keys the editor left
 	 * untouched, so a save drops only those defaults.
 	 *
 	 * @var string
 	 */
 	public const UNTOUCHED_STATUS_KEYS = 'pkiw_untouched_status_keys';
+
+	/**
+	 * Current Watch fields with values stored under an older key.
+	 *
+	 * @var array<string, string>
+	 */
+	private const LEGACY_WATCH_FIELDS = [
+		'watch_media_type' => 'watch_type',
+		'watch_show_title' => 'watch_show',
+		'watch_imdb_id'    => 'watch_imdb',
+		'watch_tmdb_id'    => 'watch_tmdb',
+	];
 
 	/**
 	 * Fields the editor's field picker offers, in picker order.
@@ -576,7 +588,8 @@ class Block_Bindings {
 		wp_enqueue_script( self::EDITOR_HANDLE, \PKIW_URL . 'build/bindings.js', $asset['dependencies'], $asset['version'], true );
 		wp_add_inline_script(
 			self::EDITOR_HANDLE,
-			'window.pkiwKindMetaFields = ' . wp_json_encode( self::get_editor_fields(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
+			'window.pkiwKindMetaFields = ' . wp_json_encode( self::get_editor_fields(), JSON_HEX_TAG | JSON_HEX_AMP ) . ';' .
+			'window.pkiwLegacyWatchFields = ' . wp_json_encode( array_keys( self::LEGACY_WATCH_FIELDS ), JSON_HEX_TAG | JSON_HEX_AMP ) . ';',
 			'before'
 		);
 	}
@@ -604,7 +617,7 @@ class Block_Bindings {
 					? self::stored_list_fields( (int) $post['id'] )
 					: [],
 				'schema'       => [
-					'description' => __( 'Summary fields with a stored value.', 'post-kinds-for-indieweb-in-block-themes' ),
+					'description' => __( 'Kind fields with a stored value.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'type'        => 'array',
 					'items'       => [ 'type' => 'string' ],
 					'context'     => [ 'edit' ],
@@ -619,11 +632,11 @@ class Block_Bindings {
 			self::UNTOUCHED_STATUS_KEYS,
 			[
 				'schema' => [
-					'description' => __( 'Status meta keys the editor left untouched; a save drops their defaults.', 'post-kinds-for-indieweb-in-block-themes' ),
+					'description' => __( 'Meta keys the editor left untouched; a save can drop their defaults.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'type'        => 'array',
 					'items'       => [
 						'type' => 'string',
-						'enum' => self::status_meta_keys(),
+						'enum' => array_merge( self::status_meta_keys(), array_keys( self::legacy_watch_meta_keys() ) ),
 					],
 					'context'     => [ 'edit' ],
 				],
@@ -647,7 +660,20 @@ class Block_Bindings {
 	}
 
 	/**
-	 * Filter REST saves of every kind post type for untouched status defaults.
+	 * Map the prefixed Watch meta keys sent by REST to their legacy keys.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function legacy_watch_meta_keys(): array {
+		$keys = [];
+		foreach ( self::LEGACY_WATCH_FIELDS as $current => $legacy ) {
+			$keys[ Meta_Fields::PREFIX . $current ] = Meta_Fields::PREFIX . $legacy;
+		}
+		return $keys;
+	}
+
+	/**
+	 * Filter REST saves of every kind post type for untouched meta defaults.
 	 *
 	 * Runs on init, after the kind taxonomy registers, so the filters exist
 	 * before any REST route runs.
@@ -670,12 +696,12 @@ class Block_Bindings {
 	}
 
 	/**
-	 * Keep an untouched status default out of a REST save.
+	 * Keep untouched defaults from hiding legacy Watch values or filling summary rows.
 	 *
 	 * Any meta edit makes the block editor send the whole meta object, and
 	 * core stores a value equal to the registered default when no row
-	 * exists. The editor names the statuses the author neither stored nor
-	 * chose in UNTOUCHED_STATUS_KEYS; a listed status still at its default
+	 * exists. The editor names the fields the author neither stored nor
+	 * chose in UNTOUCHED_STATUS_KEYS; a listed field still at its default
 	 * on a post with no stored row is dropped before core writes meta. A
 	 * request without the field, such as another REST client's explicit
 	 * write, is stored as sent.
@@ -692,10 +718,15 @@ class Block_Bindings {
 			return $prepared_post;
 		}
 
-		$post_id    = (int) ( $prepared_post->ID ?? 0 );
-		$registered = get_registered_meta_keys( 'post', $post_type );
-		foreach ( array_intersect( self::status_meta_keys(), $untouched ) as $meta_key ) {
+		$post_id      = (int) ( $prepared_post->ID ?? 0 );
+		$registered   = get_registered_meta_keys( 'post', $post_type );
+		$legacy_watch = self::legacy_watch_meta_keys();
+		$guarded      = array_merge( self::status_meta_keys(), array_keys( $legacy_watch ) );
+		foreach ( array_intersect( $guarded, $untouched ) as $meta_key ) {
 			if ( ! array_key_exists( $meta_key, $meta ) || ! isset( $registered[ $meta_key ]['default'] ) ) {
+				continue;
+			}
+			if ( isset( $legacy_watch[ $meta_key ] ) && ( ! $post_id || '' === (string) get_post_meta( $post_id, $legacy_watch[ $meta_key ], true ) ) ) {
 				continue;
 			}
 			if ( $meta[ $meta_key ] === $registered[ $meta_key ]['default'] && ( ! $post_id || ! metadata_exists( 'post', $post_id, $meta_key ) ) ) {
@@ -708,7 +739,7 @@ class Block_Bindings {
 	}
 
 	/**
-	 * Summary field keys the post has a stored value for.
+	 * Tracked field keys the post has a stored value for.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return array<int, string>
@@ -716,7 +747,7 @@ class Block_Bindings {
 	public static function stored_list_fields( int $post_id ): array {
 		return array_values(
 			array_filter(
-				array_keys( self::LIST_FIELDS ),
+				array_keys( self::LIST_FIELDS + self::LEGACY_WATCH_FIELDS ),
 				static fn( string $key ): bool => metadata_exists( 'post', $post_id, Meta_Fields::PREFIX . $key )
 			)
 		);
@@ -1161,15 +1192,9 @@ class Block_Bindings {
 	 */
 	private static function watch_meta( int $post_id, string $key ): string {
 		$prefix = Meta_Fields::PREFIX;
-		$legacy = [
-			'watch_media_type' => 'watch_type',
-			'watch_show_title' => 'watch_show',
-			'watch_imdb_id'    => 'watch_imdb',
-			'watch_tmdb_id'    => 'watch_tmdb',
-		];
 		// A registered default reads like stored meta, so check whether the row exists first.
 		if ( ! metadata_exists( 'post', $post_id, $prefix . $key ) ) {
-			$value = (string) get_post_meta( $post_id, $prefix . $legacy[ $key ], true );
+			$value = (string) get_post_meta( $post_id, $prefix . self::LEGACY_WATCH_FIELDS[ $key ], true );
 			if ( '' !== $value ) {
 				return $value;
 			}

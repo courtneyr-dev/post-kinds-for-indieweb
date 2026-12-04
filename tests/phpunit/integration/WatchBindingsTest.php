@@ -214,6 +214,44 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://www.themoviedb.org/movie/329865', $this->binding( 'watch_tmdb_url', $post_id ) );
 	}
 
+	public function test_rating_save_keeps_legacy_watch_identity_until_explicitly_changed(): void {
+		$post_id = $this->watch_post(
+			[
+				'watch_type' => 'episode',
+				'watch_show' => 'Severance',
+				'watch_imdb' => 'tt11280740',
+			]
+		);
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$defaults = [
+			'_pkiw_watch_media_type' => 'movie',
+			'_pkiw_watch_show_title' => '',
+			'_pkiw_watch_imdb_id'    => '',
+		];
+
+		$request = new WP_REST_Request( 'POST', "/wp/v2/posts/{$post_id}" );
+		$request->set_body_params(
+			[
+				'meta'                               => $defaults + [ '_pkiw_watch_rating' => 4 ],
+				Block_Bindings::UNTOUCHED_STATUS_KEYS => array_keys( $defaults ),
+			]
+		);
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		foreach ( array_keys( $defaults ) as $key ) {
+			$this->assertFalse( metadata_exists( 'post', $post_id, $key ), $key );
+		}
+		$this->assertSame( '★★★★☆', $this->binding( 'watch_stars', $post_id ) );
+		$this->assertSame( 'TV Episode', $this->binding( 'watch_media_type', $post_id ) );
+		$this->assertSame( 'Severance', $this->binding( 'watch_show_title', $post_id ) );
+		$this->assertSame( 'https://www.imdb.com/title/tt11280740', $this->binding( 'watch_imdb_url', $post_id ) );
+
+		$request = new WP_REST_Request( 'POST', "/wp/v2/posts/{$post_id}" );
+		$request->set_body_params( [ 'meta' => $defaults ] );
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		$this->assertSame( 'Movie', $this->binding( 'watch_media_type', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_imdb_url', $post_id ) );
+	}
+
 	public function test_episode_import_uses_the_series_tmdb_id(): void {
 		$class   = new ReflectionClass( \PKIW\Import_Manager::class );
 		$manager = $class->newInstanceWithoutConstructor();
