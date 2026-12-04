@@ -19,17 +19,32 @@ export const UNTOUCHED_STATUS_KEYS = 'pkiw_untouched_status_keys';
  * Status meta keys a save sends that the author neither stored nor set.
  *
  * @param {Object}        args
- * @param {Array<Object>} args.fields   Summary fields from PHP (window.pkiwKindMetaFields).
- * @param {Object}        args.sentMeta Meta the save sends.
- * @param {Object|null}   args.saved    Saved post record.
- * @param {Array<string>} args.touched  Field keys the author set in this session.
+ * @param {Array<Object>} args.fields            Summary fields from PHP (window.pkiwKindMetaFields).
+ * @param {Array<string>} args.legacyWatchFields Legacy-compatible Watch keys from PHP.
+ * @param {Object}        args.sentMeta          Meta the save sends.
+ * @param {Object|null}   args.saved             Saved post record.
+ * @param {Array<string>} args.touched           Field keys the author set in this session.
  * @return {Array<string>} Meta keys.
  */
-export function untouchedStatusKeys( { fields, sentMeta, saved, touched } ) {
-	return fields
+export function untouchedStatusKeys( {
+	fields,
+	legacyWatchFields = [],
+	sentMeta,
+	saved,
+	touched,
+} ) {
+	const candidates = [
+		...fields.filter(
+			( field ) => Object.keys( field.labels ?? {} ).length
+		),
+		...legacyWatchFields.map( ( key ) => ( {
+			key,
+			metaKey: '_pkiw_' + key,
+		} ) ),
+	];
+	return candidates
 		.filter(
 			( field ) =>
-				Object.keys( field.labels ?? {} ).length &&
 				Object.hasOwn( sentMeta, field.metaKey ) &&
 				! isFieldPresent( field, {
 					stored: saved?.pkiw_stored_kind_fields,
@@ -81,6 +96,9 @@ export function createUntouchedStatusMiddleware( select ) {
 
 		const keys = untouchedStatusKeys( {
 			fields,
+			legacyWatchFields: Array.isArray( window.pkiwLegacyWatchFields )
+				? window.pkiwLegacyWatchFields
+				: [],
 			sentMeta: meta,
 			saved: select( coreStore ).getEntityRecord(
 				'postType',

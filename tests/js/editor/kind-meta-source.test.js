@@ -36,7 +36,11 @@ const KIND_TERMS = [
 ];
 
 // Block client IDs the mocked block-editor store knows.
-const BLOCK_NAMES = { row: 'core/list-item', para: 'core/paragraph' };
+const BLOCK_NAMES = {
+	row: 'core/list-item',
+	para: 'core/paragraph',
+	button: 'core/button',
+};
 
 function selectWithMeta(
 	meta,
@@ -103,7 +107,7 @@ describe( 'kind-meta bindings source', () => {
 		expect( values ).toEqual( { content: 'Kindred', title: 'Finished' } );
 	} );
 
-	it( 'returns empty strings for missing data, unknown keys and missing context', () => {
+	it( 'returns empty strings for missing data and skips unknown non-summary keys', () => {
 		const source = createKindMetaSource( FIELDS );
 		const { select } = selectWithMeta( {} );
 		expect(
@@ -115,7 +119,7 @@ describe( 'kind-meta bindings source', () => {
 					other: { args: { key: 'checkin_address' } },
 				},
 			} )
-		).toEqual( { content: '', other: '' } );
+		).toEqual( { content: '' } );
 		expect(
 			source.getValues( {
 				select,
@@ -123,6 +127,22 @@ describe( 'kind-meta bindings source', () => {
 				bindings: { content: { args: { key: 'read_title' } } },
 			} )
 		).toEqual( { content: '' } );
+	} );
+
+	it( 'preserves saved Watch button text and URL for server-resolved keys', () => {
+		const source = createKindMetaSource( FIELDS );
+		const { select } = selectWithMeta( {}, [] );
+		const fallback = { text: 'TMDb', url: 'https://www.themoviedb.org/' };
+		const values = source.getValues( {
+			select,
+			clientId: 'button',
+			context: { postId: 3, postType: 'post' },
+			bindings: {
+				text: { args: { key: 'watch_service_label' } },
+				url: { args: { key: 'watch_tmdb_url' } },
+			},
+		} );
+		expect( { ...fallback, ...values } ).toEqual( fallback );
 	} );
 
 	it( 'shows nothing in a summary row on a post of another kind, even with a meta default', () => {
@@ -254,11 +274,11 @@ describe( 'kind-meta bindings source', () => {
 			} );
 		expect( values( 'para' ) ).toEqual( { content: 'Kindred' } );
 		expect( values( 'row' ) ).toEqual( { content: '' } );
-		// Keys the client source doesn't know still resolve to empty.
+		// Unknown keys still resolve to empty on summary rows.
 		expect(
 			source.getValues( {
 				select,
-				clientId: 'para',
+				clientId: 'row',
 				context: { postId: 11, postType: 'post' },
 				bindings: { content: { args: { key: 'checkin_address' } } },
 			} )

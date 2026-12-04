@@ -991,14 +991,14 @@ final class CardMetaSyncTest extends WP_UnitTestCase {
 	}
 
 	/**
-	 * W5 replays the listen media type and wish maps and adds the question
-	 * backfill hooks, so its pass needs the next number.
+	 * Version 11 must run on sites that already received version 10.
 	 */
-	public function test_the_backfill_version_is_10_with_the_w7_maps(): void {
-		$this->assertSame( '10', \PKIW\Card_Meta_Sync::BACKFILL_VERSION );
+	public function test_the_backfill_version_is_11_with_the_watch_date(): void {
+		$this->assertSame( '11', \PKIW\Card_Meta_Sync::BACKFILL_VERSION );
 
 		$doc = (string) ( new ReflectionClassConstant( \PKIW\Card_Meta_Sync::class, 'BACKFILL_HOOK' ) )->getDocComment();
 		$this->assertMatchesRegularExpression( '/Version 10\b[^.]*RSVP map[^.]*Metron ID/s', $doc );
+		$this->assertMatchesRegularExpression( '/Version 11\b[^.]*watched date[^.]*Watch cards/s', $doc );
 	}
 
 	/**

@@ -33,6 +33,9 @@ const SAVED_META = {
 	_pkiw_read_title: 'Kindred',
 	_pkiw_read_status: 'reading',
 	_pkiw_watch_status: 'to-watch',
+	_pkiw_watch_media_type: 'movie',
+	_pkiw_watch_show_title: '',
+	_pkiw_watch_imdb_id: '',
 };
 
 function run( options, { stored = [ 'read_title' ], touched = [] } = {} ) {
@@ -73,6 +76,7 @@ describe( 'untouched status middleware', () => {
 	} );
 	afterEach( () => {
 		delete window.pkiwKindMetaFields;
+		delete window.pkiwLegacyWatchFields;
 	} );
 
 	it( 'lists the defaults a title-only save carries, and no other field', () => {
@@ -110,6 +114,23 @@ describe( 'untouched status middleware', () => {
 		] );
 	} );
 
+	it( 'marks only untouched, unstored legacy-compatible Watch fields', () => {
+		window.pkiwLegacyWatchFields = [
+			'watch_media_type',
+			'watch_show_title',
+			'watch_imdb_id',
+		];
+		const sent = run( save( { ...SAVED_META, _pkiw_watch_rating: 4 } ), {
+			stored: [ 'watch_show_title' ],
+			touched: [ 'watch_imdb_id' ],
+		} );
+		expect( sent.data.pkiw_untouched_status_keys ).toEqual( [
+			'_pkiw_read_status',
+			'_pkiw_watch_status',
+			'_pkiw_watch_media_type',
+		] );
+	} );
+
 	it( 'touches only saves of the post open in the editor', () => {
 		const query = run( save( SAVED_META, '/wp/v2/posts/9?_locale=user' ) );
 		expect( query.data.pkiw_untouched_status_keys ).toHaveLength( 2 );
@@ -127,6 +148,7 @@ describe( 'untouched status middleware', () => {
 
 	it( 'passes every request through when PHP sent no fields', () => {
 		delete window.pkiwKindMetaFields;
+		delete window.pkiwLegacyWatchFields;
 		const options = save( SAVED_META );
 		expect( run( options ) ).toBe( options );
 	} );
