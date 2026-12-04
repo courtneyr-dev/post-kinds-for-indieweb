@@ -202,13 +202,34 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'TV Episode', $this->binding( 'watch_media_type', $post_id ) );
 		$this->assertSame( 'Severance', $this->binding( 'watch_show_title', $post_id ) );
 		$this->assertSame( 'S2E7', $this->binding( 'watch_facts', $post_id ) );
-		$this->assertSame( 'https://www.themoviedb.org/tv/95396', $this->binding( 'watch_tmdb_url', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_tmdb_url', $post_id ) );
+
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_tmdb_id', '111111' );
+		$this->assertSame( 'https://www.themoviedb.org/tv/111111', $this->binding( 'watch_tmdb_url', $post_id ) );
 		$this->assertSame( 'https://www.imdb.com/title/tt11280740', $this->binding( 'watch_imdb_url', $post_id ) );
 
 		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_media_type', 'movie' );
 		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_tmdb_id', '329865' );
 		$this->assertSame( 'Film', $this->binding( 'watch_facts', $post_id ) );
 		$this->assertSame( 'https://www.themoviedb.org/movie/329865', $this->binding( 'watch_tmdb_url', $post_id ) );
+	}
+
+	public function test_episode_import_uses_the_series_tmdb_id(): void {
+		$class   = new ReflectionClass( \PKIW\Import_Manager::class );
+		$manager = $class->newInstanceWithoutConstructor();
+		$build   = $class->getMethod( 'build_watch_payload' );
+		$item    = [
+			'type'    => 'episode',
+			'tmdb_id' => 222222,
+			'show'    => [ 'tmdb_id' => 111111 ],
+		];
+		[, $meta] = $build->invoke( $manager, $item );
+		$this->assertSame( '111111', $meta['_pkiw_watch_tmdb_id'] );
+		$this->assertSame( 222222, $meta['_pkiw_watch_tmdb'] );
+
+		unset( $item['show'] );
+		[, $meta] = $build->invoke( $manager, $item );
+		$this->assertSame( '', $meta['_pkiw_watch_tmdb_id'] );
 	}
 
 	public function test_watch_stars_stop_at_five(): void {

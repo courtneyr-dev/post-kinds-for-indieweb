@@ -990,12 +990,17 @@ class Block_Bindings {
 				return '' !== $imdb ? 'https://www.imdb.com/title/' . rawurlencode( $imdb ) : null;
 
 			case 'watch_tmdb_url':
-				$tmdb = self::watch_meta( $post_id, 'watch_tmdb_id' );
-				if ( '' === $tmdb ) {
+				$media_type = self::watch_meta( $post_id, 'watch_media_type' );
+				$tmdb       = self::watch_meta( $post_id, 'watch_tmdb_id' );
+				// Old episode imports copied the episode ID into both TMDB fields.
+				$legacy_type = get_post_meta( $post_id, $prefix . 'watch_type', true );
+				$legacy_id   = (string) get_post_meta( $post_id, $prefix . 'watch_tmdb', true );
+				if ( ! ctype_digit( $tmdb ) || ! in_array( $media_type, [ 'movie', 'tv', 'episode' ], true ) ||
+					( 'episode' === $media_type && 'episode' === $legacy_type && $tmdb === $legacy_id ) ) {
 					return null;
 				}
-				$type = 'movie' === self::watch_meta( $post_id, 'watch_media_type' ) ? 'movie' : 'tv';
-				return 'https://www.themoviedb.org/' . $type . '/' . rawurlencode( $tmdb );
+				$type = 'movie' === $media_type ? 'movie' : 'tv';
+				return 'https://www.themoviedb.org/' . $type . '/' . $tmdb;
 
 			case 'watch_facts':
 				$parts = [];

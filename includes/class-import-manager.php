@@ -1095,7 +1095,7 @@ class Import_Manager {
 				$meta['_pkiw_watch_title']   = $title;
 				$meta['_pkiw_watch_year']    = $year;
 				$meta['_pkiw_watch_poster']  = $item['poster'] ?? '';
-				$meta['_pkiw_watch_tmdb_id'] = $item['tmdb_id'] ?? '';
+				$meta['_pkiw_watch_tmdb_id'] = self::watch_tmdb_id( $item );
 				$meta['_pkiw_watch_status']  = 'watched';
 				break;
 
@@ -1498,7 +1498,7 @@ class Import_Manager {
 			'_pkiw_watch_title'   => $title,
 			'_pkiw_watch_year'    => $year,
 			'_pkiw_watch_poster'  => $item['poster'] ?? '',
-			'_pkiw_watch_tmdb_id' => $item['tmdb_id'] ?? '',
+			'_pkiw_watch_tmdb_id' => self::watch_tmdb_id( $item ),
 			'_pkiw_watch_status'  => 'watched',
 			// Legacy field names for compatibility.
 			'_pkiw_watch_type'  => $type,
@@ -1515,6 +1515,18 @@ class Import_Manager {
 		}
 
 		return [ $post_data, $meta, 'video' ];
+	}
+
+	/**
+	 * Read the film or series ID for a Watch import.
+	 *
+	 * @param array<string, mixed> $item Imported item data.
+	 * @return string
+	 */
+	private static function watch_tmdb_id( array $item ): string {
+		return (string) ( 'episode' === ( $item['type'] ?? '' )
+			? ( $item['show']['tmdb_id'] ?? '' )
+			: ( $item['tmdb_id'] ?? '' ) );
 	}
 
 	/**
