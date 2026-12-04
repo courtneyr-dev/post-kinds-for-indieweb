@@ -208,10 +208,30 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://www.themoviedb.org/tv/111111', $this->binding( 'watch_tmdb_url', $post_id ) );
 		$this->assertSame( 'https://www.imdb.com/title/tt11280740', $this->binding( 'watch_imdb_url', $post_id ) );
 
-		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_media_type', 'movie' );
-		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_tmdb_id', '329865' );
+		wp_update_post(
+			[
+				'ID'           => $post_id,
+				'post_content' => '<!-- wp:group --><div class="wp-block-group"><!-- wp:post-kinds-indieweb/watch-card {"tmdbId":"329865"} /--></div><!-- /wp:group -->',
+			]
+		);
 		$this->assertSame( 'Film', $this->binding( 'watch_facts', $post_id ) );
 		$this->assertSame( 'https://www.themoviedb.org/movie/329865', $this->binding( 'watch_tmdb_url', $post_id ) );
+	}
+
+	public function test_legacy_episode_with_stored_movie_default_has_no_tmdb_movie_link(): void {
+		$post_id = $this->watch_post(
+			[
+				'watch_type'       => 'episode',
+				'watch_media_type' => 'movie',
+				'watch_tmdb'       => '222222',
+				'watch_tmdb_id'    => '222222',
+			]
+		);
+
+		$this->assertNull( $this->binding( 'watch_tmdb_url', $post_id ) );
+
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_tmdb_id', '111111' );
+		$this->assertNull( $this->binding( 'watch_tmdb_url', $post_id ) );
 	}
 
 	public function test_rating_save_keeps_legacy_watch_identity_until_explicitly_changed(): void {
