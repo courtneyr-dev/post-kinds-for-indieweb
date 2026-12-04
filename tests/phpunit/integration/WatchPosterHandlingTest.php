@@ -174,7 +174,11 @@ final class WatchPosterHandlingTest extends WP_UnitTestCase {
 	public function test_hotlink_is_the_only_remote_card_mode_and_none_hides_local_copy(): void {
 		$post_id = $this->watch_post();
 		update_option( 'pkiw_settings', [ 'image_handling' => 'hotlink' ] );
-		$this->assertStringContainsString( self::POSTER, $this->render_card( $post_id ) );
+		$html = $this->render_card( $post_id );
+		$this->assertStringContainsString( self::POSTER, $html );
+		$tags = new WP_HTML_Tag_Processor( $html );
+		$this->assertTrue( $tags->next_tag( [ 'class_name' => 'pk-media' ] ) );
+		$this->assertTrue( $tags->next_tag( [ 'tag_name' => 'img', 'class_name' => 'pk-thumb--poster' ] ) );
 
 		$attachment_id = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		update_post_meta( $post_id, Featured_Artwork::SOURCE_META, self::POSTER );

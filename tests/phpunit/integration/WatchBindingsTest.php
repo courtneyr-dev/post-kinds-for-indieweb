@@ -12,6 +12,7 @@
 declare(strict_types=1);
 
 use PKIW\Block_Bindings;
+use PKIW\Card_Meta_Sync;
 use PKIW\Meta_Fields;
 use PKIW\Taxonomy;
 
@@ -140,6 +141,93 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		wp_update_post( [ 'ID' => $post_id, 'post_content' => $content ] );
 
 		$this->assertSame( '2026-11-27 01:00:00', get_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_watched_at', true ) );
+	}
+
+	public function test_upgrade_schedules_backfill_for_a_saved_watch_date(): void {
+		$content = '<!-- wp:post-kinds-indieweb/watch-card {"mediaTitle":"Arrival","watchedAt":"2026-11-27 01:00:00"} /-->';
+		$post_id = self::factory()->post->create( [ 'post_content' => $content ] );
+		delete_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_watched_at' );
+		update_option( Card_Meta_Sync::BACKFILL_OPTION, '10' );
+		wp_clear_scheduled_hook( Card_Meta_Sync::BACKFILL_HOOK );
+
+		Card_Meta_Sync::maybe_schedule_backfill();
+		$this->assertIsInt( wp_next_scheduled( Card_Meta_Sync::BACKFILL_HOOK ) );
+		Card_Meta_Sync::run_backfill_event();
+
+		$this->assertSame( 'November 27, 2026 1:00 am', $this->binding( 'watch_watched_at', $post_id ) );
+		$this->assertSame( $content, get_post_field( 'post_content', $post_id ) );
+	}
+
+	public function test_saving_the_watch_defaults_replaces_stale_metadata(): void {
+		$episode = '<!-- wp:post-kinds-indieweb/watch-card {"mediaType":"episode","seasonNumber":2,"episodeNumber":7,"isRewatch":true,"rating":4,"tmdbId":"329865","watchedAt":"2026-11-27 01:00:00"} /-->';
+		$post_id = self::factory()->post->create( [ 'post_content' => $episode ] );
+		$this->assertSame( 'S2E7', $this->binding( 'watch_facts', $post_id ) );
+		$this->assertSame( 'Rewatch', $this->binding( 'watch_is_rewatch', $post_id ) );
+		$this->assertSame( '★★★★☆', $this->binding( 'watch_stars', $post_id ) );
+
+		// The editor omits the Movie and Rewatch-off defaults from the block comment.
+		$movie = '<!-- wp:post-kinds-indieweb/watch-card {"tmdbId":"329865","watchedAt":""} /-->';
+		wp_update_post( [ 'ID' => $post_id, 'post_content' => $movie ] );
+		$this->assertSame( 'Film', $this->binding( 'watch_facts', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_is_rewatch', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_watched_at', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_stars', $post_id ) );
+		$this->assertSame( 'https://www.themoviedb.org/movie/329865', $this->binding( 'watch_tmdb_url', $post_id ) );
+
+		// The REST controller can replay the previous metadata after save_post.
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_media_type', 'episode' );
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_is_rewatch', true );
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_rating', 4 );
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_watched_at', '2026-11-27 01:00:00' );
+		do_action( 'wp_after_insert_post', $post_id, get_post( $post_id ), true, null );
+
+		$this->assertSame( 'Film', $this->binding( 'watch_facts', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_is_rewatch', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_watched_at', $post_id ) );
+		$this->assertNull( $this->binding( 'watch_stars', $post_id ) );
+	}
+
+	public function test_imported_episodes_keep_their_type_show_and_provider_links(): void {
+		$post_id = $this->watch_post(
+			[
+				'watch_type'    => 'episode',
+				'watch_show'    => 'Severance',
+				'watch_season'  => '2',
+				'watch_episode' => '7',
+				'watch_tmdb'    => '95396',
+				'watch_imdb'    => 'tt11280740',
+			]
+		);
+
+		$this->assertSame( 'TV Episode', $this->binding( 'watch_media_type', $post_id ) );
+		$this->assertSame( 'Severance', $this->binding( 'watch_show_title', $post_id ) );
+		$this->assertSame( 'S2E7', $this->binding( 'watch_facts', $post_id ) );
+		$this->assertSame( 'https://www.themoviedb.org/tv/95396', $this->binding( 'watch_tmdb_url', $post_id ) );
+		$this->assertSame( 'https://www.imdb.com/title/tt11280740', $this->binding( 'watch_imdb_url', $post_id ) );
+
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_media_type', 'movie' );
+		update_post_meta( $post_id, Meta_Fields::PREFIX . 'watch_tmdb_id', '329865' );
+		$this->assertSame( 'Film', $this->binding( 'watch_facts', $post_id ) );
+		$this->assertSame( 'https://www.themoviedb.org/movie/329865', $this->binding( 'watch_tmdb_url', $post_id ) );
+	}
+
+	public function test_watch_stars_stop_at_five(): void {
+		$post_id = $this->watch_post( [ 'watch_rating' => '8' ] );
+		$this->assertSame( '★★★★★', $this->binding( 'watch_stars', $post_id ) );
+	}
+
+	public function test_watch_card_keeps_its_embed_classes(): void {
+		$embed = static fn() => '<iframe src="https://example.invalid/embed/film"></iframe>';
+		add_filter( 'pkiw_card_embed_html', $embed );
+		try {
+			$html = do_blocks( '<!-- wp:post-kinds-indieweb/watch-card {"mediaTitle":"Arrival","watchUrl":"https://example.invalid/film"} /-->' );
+		} finally {
+			remove_filter( 'pkiw_card_embed_html', $embed );
+		}
+
+		$tags = new WP_HTML_Tag_Processor( $html );
+		$this->assertTrue( $tags->next_tag( [ 'class_name' => 'pk-embed' ] ) );
+		$this->assertTrue( $tags->has_class( 'pk-embed--video' ) );
 	}
 
 	public function test_watched_at_is_registered_meta(): void {
