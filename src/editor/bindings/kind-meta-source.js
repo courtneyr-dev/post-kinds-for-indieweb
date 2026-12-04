@@ -94,6 +94,10 @@ export function createKindMetaSource( fields ) {
 				// stored value, so a registered meta default never fills a
 				// row. Other blocks keep the plain meta value.
 				const summary = isListItem && 'content' === attribute;
+				// Keep saved block attributes when only the server resolves the key.
+				if ( ! field && ! summary ) {
+					continue;
+				}
 				const raw =
 					field &&
 					( ! summary ||

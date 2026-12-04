@@ -4,5 +4,5 @@
 		'wp-blocks',
 		'wp-core-data'
 	),
-	'version' => '3011a2053092b789bb91'
+	'version' => '18bf33b4dbdbb5fa35fa'
 );
