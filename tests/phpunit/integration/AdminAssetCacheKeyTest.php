@@ -2,7 +2,7 @@
 /**
  * Changed admin assets get a cache key from their content.
  *
- * admin.js, admin.css and checkin-dashboard.js were enqueued with only
+ * Admin and Check-ins dashboard assets were enqueued with only
  * PKIW_VERSION, so a site that updated the PHP and markup kept serving the
  * old cached script under the same URL. The old admin.js opens the new
  * <dialog> with jQuery .show(), which never enters the modal state.
@@ -61,15 +61,17 @@ final class AdminAssetCacheKeyTest extends WP_UnitTestCase {
 		return [
 			'admin.css'             => wp_styles()->registered['pkiw-admin']->ver ?? false,
 			'admin.js'              => wp_scripts()->registered['pkiw-admin']->ver ?? false,
-			'checkin-dashboard.js' => wp_scripts()->registered['pkiw-checkin-dashboard']->ver ?? false,
+			'checkin-dashboard.css' => wp_styles()->registered['pkiw-checkin-dashboard']->ver ?? false,
+			'checkin-dashboard.js'  => wp_scripts()->registered['pkiw-checkin-dashboard']->ver ?? false,
 		];
 	}
 
 	public function test_changed_assets_carry_a_content_hash(): void {
 		$files = [
-			'admin.css'            => 'admin/css/admin.css',
-			'admin.js'             => 'admin/js/admin.js',
-			'checkin-dashboard.js' => 'assets/js/checkin-dashboard.js',
+			'admin.css'             => 'admin/css/admin.css',
+			'admin.js'              => 'admin/js/admin.js',
+			'checkin-dashboard.css' => 'assets/css/checkin-dashboard.css',
+			'checkin-dashboard.js'  => 'assets/js/checkin-dashboard.js',
 		];
 		foreach ( $this->enqueued_versions() as $asset => $version ) {
 			$this->assertIsString( $version, "{$asset} is enqueued" );
