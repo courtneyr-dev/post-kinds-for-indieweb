@@ -166,7 +166,8 @@ final class WatchBindingsTest extends WP_UnitTestCase {
 		}
 
 		foreach ( [ 'pk-badge', 'pk-body', 'pk-kindlabel', 'pk-caption', 'pk-title', 'pk-sub', 'pk-rewatch', 'pk-stars', 'pk-note', 'pk-meta', 'pk-link', 'pk-dot', 'dt-published' ] as $part ) {
-			$this->assertMatchesRegularExpression( '/class="[^"]*\b' . preg_quote( $part, '/' ) . '\b/', $html, "The card prints a .{$part} part." );
+			$tags = new WP_HTML_Tag_Processor( $html );
+			$this->assertTrue( $tags->next_tag( [ 'class_name' => $part ] ), "The card prints a .{$part} part." );
 		}
 	}
 
