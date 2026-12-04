@@ -13,6 +13,7 @@
 import { createReduxStore, createRegistrySelector } from '@wordpress/data';
 import apiFetch from '@wordpress/api-fetch';
 import { store as editorStore } from '@wordpress/editor';
+import { store as blockEditorStore } from '@wordpress/block-editor';
 import { coerceMetaValue } from './coerce-meta-value';
 
 /**
@@ -28,6 +29,12 @@ export const STORE_NAME = 'post-kinds-indieweb/post-kinds';
  * @type {string}
  */
 const META_PREFIX = '_pkiw_';
+
+const WATCH_CARD_ATTRIBUTES = new Map( [
+	[ 'watch_media_type', 'mediaType' ],
+	[ 'watch_rating', 'rating' ],
+	[ 'watch_is_rewatch', 'isRewatch' ],
+] );
 
 /**
  * Default state shape.
@@ -232,11 +239,27 @@ const actions = {
 		return async ( { registry, dispatch } ) => {
 			const { editPost } = registry.dispatch( editorStore );
 			const metaKey = META_PREFIX + key;
+			const metaValue = coerceMetaValue( key, value );
+			const watchAttribute = WATCH_CARD_ATTRIBUTES.get( key );
+
+			// The first Watch card projects its attributes back into meta on save.
+			if ( watchAttribute ) {
+				const [ clientId ] = registry
+					.select( blockEditorStore )
+					.getBlocksByName( 'post-kinds-indieweb/watch-card' );
+				if ( clientId ) {
+					registry
+						.dispatch( blockEditorStore )
+						.updateBlockAttributes( clientId, {
+							[ watchAttribute ]: metaValue,
+						} );
+				}
+			}
 
 			dispatch( { type: ACTION_TYPES.TOUCH_KIND_META, key } );
 			await editPost( {
 				meta: {
-					[ metaKey ]: coerceMetaValue( key, value ),
+					[ metaKey ]: metaValue,
 				},
 			} );
 		};
