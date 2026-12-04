@@ -8,10 +8,14 @@
 
 import { render, screen, waitFor } from '@testing-library/react';
 import apiFetch from '@wordpress/api-fetch';
+import ServerSideRender from '@wordpress/server-side-render';
 import Edit from '../../../src/blocks/venue-detail/edit';
+
+jest.mock( '@wordpress/server-side-render', () => jest.fn( () => null ) );
 
 jest.mock( '@wordpress/components', () => ( {
 	PanelBody: ( { children } ) => children,
+	Disabled: ( { children } ) => children,
 	RangeControl: () => null,
 	ToggleControl: () => null,
 	SelectControl: ( { label, options } ) => (
@@ -46,12 +50,10 @@ const ATTRIBUTES = {
 
 beforeEach( () => {
 	apiFetch.mockReset();
+	ServerSideRender.mockClear();
 	apiFetch.mockImplementation( ( { path } ) => {
 		if ( path === '/wp/v2/pkiw_venue?per_page=100' ) {
 			return Promise.resolve( VENUES );
-		}
-		if ( path === '/wp/v2/pkiw_venue/7' ) {
-			return Promise.resolve( VENUES[ 0 ] );
 		}
 		return Promise.reject( new Error( `No route: ${ path }` ) );
 	} );
@@ -75,26 +77,30 @@ describe( 'Venue Detail editor', () => {
 		expect(
 			paths.filter( ( path ) => path.startsWith( '/wp/v2/venue' ) )
 		).toEqual( [] );
+		expect( ServerSideRender ).not.toHaveBeenCalled();
 	} );
 
-	it( 'previews the chosen venue from its term, address from meta', async () => {
-		render(
-			<Edit
-				attributes={ { ...ATTRIBUTES, venueId: 7 } }
-				setAttributes={ jest.fn() }
-			/>
-		);
+	it( 'previews public venue details and check-ins without loading the map', async () => {
+		const attributes = {
+			...ATTRIBUTES,
+			venueId: 7,
+			showMap: true,
+			showCheckins: true,
+			checkinCount: 3,
+		};
+		render( <Edit attributes={ attributes } setAttributes={ jest.fn() } /> );
 
-		await waitFor( () =>
-			expect(
-				screen.getByRole( 'heading', { name: 'Ritual Coffee' } )
-			).toBeInTheDocument()
+		await waitFor( () => expect( ServerSideRender ).toHaveBeenCalled() );
+		expect( ServerSideRender.mock.calls.at( -1 )[ 0 ] ).toEqual(
+			expect.objectContaining( {
+				block: 'post-kinds-indieweb/venue-detail',
+				attributes: { ...attributes, showMap: false },
+				skipBlockSupportAttributes: true,
+			} )
 		);
-		expect( apiFetch ).toHaveBeenCalledWith( {
-			path: '/wp/v2/pkiw_venue/7',
-		} );
+		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
 		expect(
-			screen.getByText( '1026 Valencia St, San Francisco' )
+			screen.getByText( 'Map will display here on the frontend' )
 		).toBeInTheDocument();
 	} );
 } );

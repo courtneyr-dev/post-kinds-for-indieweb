@@ -13,9 +13,11 @@ import {
 	SelectControl,
 	Spinner,
 	Placeholder,
+	Disabled,
 } from '@wordpress/components';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
+import ServerSideRender from '@wordpress/server-side-render';
 
 /**
  * Edit component for the Venue Detail block.
@@ -30,12 +32,9 @@ export default function Edit( { attributes, setAttributes } ) {
 		attributes;
 
 	const [ venues, setVenues ] = useState( [] );
-	const [ selectedVenue, setSelectedVenue ] = useState( null );
 	const [ isLoading, setIsLoading ] = useState( true );
 
-	const blockProps = useBlockProps( {
-		className: 'venue-detail',
-	} );
+	const blockProps = useBlockProps();
 
 	// Fetch all venues.
 	useEffect( () => {
@@ -49,21 +48,6 @@ export default function Edit( { attributes, setAttributes } ) {
 				setIsLoading( false );
 			} );
 	}, [] );
-
-	// Fetch selected venue details.
-	useEffect( () => {
-		if ( venueId > 0 ) {
-			apiFetch( { path: `/wp/v2/pkiw_venue/${ venueId }` } )
-				.then( ( data ) => {
-					setSelectedVenue( data );
-				} )
-				.catch( () => {
-					setSelectedVenue( null );
-				} );
-		} else {
-			setSelectedVenue( null );
-		}
-	}, [ venueId ] );
 
 	// Build venue options for dropdown.
 	const venueOptions = [
@@ -198,12 +182,15 @@ export default function Edit( { attributes, setAttributes } ) {
 						/>
 					</Placeholder>
 				) }
-				{ ! isLoading && venueId > 0 && selectedVenue && (
-					<div className="venue-detail__preview">
+				{ ! isLoading && venueId > 0 && (
+					<>
 						{ showMap && (
 							<div className="venue-detail__map-placeholder">
 								<div className="venue-detail__map-preview">
-									<span className="dashicons dashicons-location-alt"></span>
+									<span
+										className="dashicons dashicons-location-alt"
+										aria-hidden="true"
+									/>
 									<span>
 										{ __(
 											'Map will display here on the frontend',
@@ -213,59 +200,27 @@ export default function Edit( { attributes, setAttributes } ) {
 								</div>
 							</div>
 						) }
-
-						<div className="venue-detail__info">
-							<h2 className="venue-detail__name">
-								{ selectedVenue.name }
-							</h2>
-
-							{ showAddress && selectedVenue.meta && (
-								<div className="venue-detail__address">
-									{ [
-										selectedVenue.meta.address,
-										selectedVenue.meta.city,
-										selectedVenue.meta.country,
-									]
-										.filter( Boolean )
-										.join( ', ' ) ||
-										__(
-											'No address available',
+						<Disabled>
+							<ServerSideRender
+								block="post-kinds-indieweb/venue-detail"
+								attributes={ { ...attributes, showMap: false } }
+								skipBlockSupportAttributes
+								EmptyResponsePlaceholder={ () => (
+									<Placeholder
+										icon="store"
+										label={ __(
+											'Venue Detail',
 											'post-kinds-for-indieweb-in-block-themes'
 										) }
-								</div>
-							) }
-
-							{ showCheckins && (
-								<div className="venue-detail__checkins-preview">
-									<h3>
-										{ __(
-											'Recent Check-ins',
+										instructions={ __(
+											'Venue not found. Please select a different venue.',
 											'post-kinds-for-indieweb-in-block-themes'
 										) }
-									</h3>
-									<p className="description">
-										{ __(
-											'Check-ins will be displayed here on the frontend.',
-											'post-kinds-for-indieweb-in-block-themes'
-										) }
-									</p>
-								</div>
-							) }
-						</div>
-					</div>
-				) }
-				{ ! isLoading && venueId > 0 && ! selectedVenue && (
-					<Placeholder
-						icon="store"
-						label={ __(
-							'Venue Detail',
-							'post-kinds-for-indieweb-in-block-themes'
-						) }
-						instructions={ __(
-							'Venue not found. Please select a different venue.',
-							'post-kinds-for-indieweb-in-block-themes'
-						) }
-					/>
+									/>
+								) }
+							/>
+						</Disabled>
+					</>
 				) }
 			</div>
 		</>
