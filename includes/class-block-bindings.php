@@ -1205,8 +1205,9 @@ class Block_Bindings {
 		}
 		foreach ( flatten_blocks( parse_blocks( $post->post_content ) ) as $block ) {
 			if ( 'post-kinds-indieweb/watch-card' === ( $block['blockName'] ?? '' ) ) {
-				$attrs = $block['attrs'] ?? [];
-				return 'movie' === ( $attrs['mediaType'] ?? 'movie' ) && $tmdb === (string) ( $attrs['tmdbId'] ?? '' );
+				$attrs     = $block['attrs'] ?? [];
+				$card_tmdb = (string) ( $attrs['tmdbId'] ?? '' );
+				return 'movie' === ( $attrs['mediaType'] ?? 'movie' ) && $tmdb === $card_tmdb;
 			}
 		}
 		return false;
