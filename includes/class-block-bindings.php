@@ -1023,12 +1023,20 @@ class Block_Bindings {
 			case 'watch_tmdb_url':
 				$media_type = self::watch_meta( $post_id, 'watch_media_type' );
 				$tmdb       = self::watch_meta( $post_id, 'watch_tmdb_id' );
-				// Old episode imports copied the episode ID into both TMDB fields.
-				$legacy_type = get_post_meta( $post_id, $prefix . 'watch_type', true );
-				$legacy_id   = (string) get_post_meta( $post_id, $prefix . 'watch_tmdb', true );
-				if ( ! ctype_digit( $tmdb ) || ! in_array( $media_type, [ 'movie', 'tv', 'episode' ], true ) ||
-					( 'episode' === $media_type && 'episode' === $legacy_type && $tmdb === $legacy_id ) ) {
+				if ( ! ctype_digit( $tmdb ) || ! in_array( $media_type, [ 'movie', 'tv', 'episode' ], true ) ) {
 					return null;
+				}
+				if ( 'episode' === get_post_meta( $post_id, $prefix . 'watch_type', true ) ) {
+					$legacy_id = (string) get_post_meta( $post_id, $prefix . 'watch_tmdb', true );
+					if ( 'movie' === $media_type ) {
+						// Older editor saves could store a default movie type on imported episodes.
+						if ( ! self::watch_card_confirms_movie( $post_id, $tmdb ) ) {
+							return null;
+						}
+					} elseif ( $tmdb === $legacy_id ) {
+						// Old episode imports copied the episode ID into both TMDB fields.
+						return null;
+					}
 				}
 				$type = 'movie' === $media_type ? 'movie' : 'tv';
 				return 'https://www.themoviedb.org/' . $type . '/' . $tmdb;
@@ -1181,6 +1189,27 @@ class Block_Bindings {
 			default:
 				return [];
 		}
+	}
+
+	/**
+	 * Confirm a movie destination against the first saved Watch card.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $tmdb    TMDB ID from Watch metadata.
+	 * @return bool Whether the card records the same movie destination.
+	 */
+	private static function watch_card_confirms_movie( int $post_id, string $tmdb ): bool {
+		$post = get_post( $post_id );
+		if ( ! $post ) {
+			return false;
+		}
+		foreach ( flatten_blocks( parse_blocks( $post->post_content ) ) as $block ) {
+			if ( 'post-kinds-indieweb/watch-card' === ( $block['blockName'] ?? '' ) ) {
+				$attrs = $block['attrs'] ?? [];
+				return 'movie' === ( $attrs['mediaType'] ?? 'movie' ) && $tmdb === (string) ( $attrs['tmdbId'] ?? '' );
+			}
+		}
+		return false;
 	}
 
 	/**
