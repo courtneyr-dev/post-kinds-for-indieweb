@@ -102,7 +102,7 @@ class Checkin_Dashboard {
 			'pkiw-checkin-dashboard',
 			PKIW_URL . 'assets/css/checkin-dashboard.css',
 			[ 'leaflet', 'leaflet-markercluster' ],
-			PKIW_VERSION
+			Admin::asset_version( 'assets/css/checkin-dashboard.css' )
 		);
 
 		// Enqueue dashboard script.

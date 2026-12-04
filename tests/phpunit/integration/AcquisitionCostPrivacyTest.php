@@ -940,7 +940,17 @@ final class AcquisitionCostPrivacyTest extends WP_UnitTestCase {
 		);
 		wp_set_object_terms( $id, 'acquisition', 'kind' );
 
-		$record = $this->atmosphere_document( $id, 'at.markpub.markdown' );
+		// Trunk parses rendered blocks. Suppress the default Purchase label so
+		// the card has no public text on either the static or rendered path.
+		$hide_label = static function ( string $label, string $kind ): string {
+			return 'acquisition' === $kind ? '' : $label;
+		};
+		add_filter( 'pkiw_kind_label', $hide_label, 10, 2 );
+		try {
+			$record = $this->atmosphere_document( $id, 'at.markpub.markdown' );
+		} finally {
+			remove_filter( 'pkiw_kind_label', $hide_label, 10 );
+		}
 
 		$this->assertArrayNotHasKey( 'content', $record );
 		$this->assertStringNotContainsString( self::COST_TEXT, (string) wp_json_encode( $record ) );
