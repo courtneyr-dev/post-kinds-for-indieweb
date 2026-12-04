@@ -898,7 +898,10 @@ class Block_Bindings {
 
 		// Get the meta value.
 		$meta_key = Meta_Fields::PREFIX . $binding['meta_key'];
-		$value    = get_post_meta( $post_id, $meta_key, true );
+		$value    = match ( $key ) {
+			'watch_media_type', 'watch_show_title', 'watch_imdb_id', 'watch_tmdb_id' => self::watch_meta( $post_id, $key ),
+			default => get_post_meta( $post_id, $meta_key, true ),
+		};
 		if ( 'watch_poster' === $key ) {
 			return is_string( $value ) && '' !== $value
 				? watch_poster_display( (int) $post_id, $value )['url']
@@ -983,15 +986,15 @@ class Block_Bindings {
 				return '' !== $url ? self::watch_service_label( $url ) : null;
 
 			case 'watch_imdb_url':
-				$imdb = (string) get_post_meta( $post_id, $prefix . 'watch_imdb_id', true );
+				$imdb = self::watch_meta( $post_id, 'watch_imdb_id' );
 				return '' !== $imdb ? 'https://www.imdb.com/title/' . rawurlencode( $imdb ) : null;
 
 			case 'watch_tmdb_url':
-				$tmdb = (string) get_post_meta( $post_id, $prefix . 'watch_tmdb_id', true );
+				$tmdb = self::watch_meta( $post_id, 'watch_tmdb_id' );
 				if ( '' === $tmdb ) {
 					return null;
 				}
-				$type = 'movie' === (string) get_post_meta( $post_id, $prefix . 'watch_media_type', true ) ? 'movie' : 'tv';
+				$type = 'movie' === self::watch_meta( $post_id, 'watch_media_type' ) ? 'movie' : 'tv';
 				return 'https://www.themoviedb.org/' . $type . '/' . rawurlencode( $tmdb );
 
 			case 'watch_facts':
@@ -1000,7 +1003,7 @@ class Block_Bindings {
 				if ( $year > 0 ) {
 					$parts[] = (string) $year;
 				}
-				if ( 'movie' === (string) get_post_meta( $post_id, $prefix . 'watch_media_type', true ) ) {
+				if ( 'movie' === self::watch_meta( $post_id, 'watch_media_type' ) ) {
 					$parts[] = __( 'Film', 'post-kinds-for-indieweb-in-block-themes' );
 				} else {
 					$season  = (int) get_post_meta( $post_id, $prefix . 'watch_season', true );
@@ -1024,7 +1027,8 @@ class Block_Bindings {
 				return implode( ' · ', $parts );
 
 			case 'watch_stars':
-				$stars = $this->generate_star_rating( (float) get_post_meta( $post_id, $prefix . 'watch_rating', true ), 5 );
+				$rating = min( 5, (float) get_post_meta( $post_id, $prefix . 'watch_rating', true ) );
+				$stars  = $this->generate_star_rating( $rating, 5 );
 				return '' !== $stars ? $stars : null;
 
 			case 'read_progress':
@@ -1141,6 +1145,32 @@ class Block_Bindings {
 			default:
 				return [];
 		}
+	}
+
+	/**
+	 * Read a Watch binding field with the legacy import field as a fallback.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $key     Current Watch meta suffix.
+	 * @return string
+	 */
+	private static function watch_meta( int $post_id, string $key ): string {
+		$prefix = Meta_Fields::PREFIX;
+		$legacy = [
+			'watch_media_type' => 'watch_type',
+			'watch_show_title' => 'watch_show',
+			'watch_imdb_id'    => 'watch_imdb',
+			'watch_tmdb_id'    => 'watch_tmdb',
+		];
+		// A registered default reads like stored meta, so check whether the row exists first.
+		if ( ! metadata_exists( 'post', $post_id, $prefix . $key ) ) {
+			$value = (string) get_post_meta( $post_id, $prefix . $legacy[ $key ], true );
+			if ( '' !== $value ) {
+				return $value;
+			}
+		}
+
+		return (string) get_post_meta( $post_id, $prefix . $key, true );
 	}
 
 	/**

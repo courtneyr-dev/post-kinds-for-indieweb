@@ -238,12 +238,17 @@ class Card_Meta_Sync {
 	 * @var array<string, array<string, string>>
 	 */
 	public const SAVE_DEFAULTS = [
-		'post-kinds-indieweb/read-card' => [
+		'post-kinds-indieweb/read-card'  => [
 			'readStatus' => 'reading',
 		],
-		'post-kinds-indieweb/wish-card' => [
+		'post-kinds-indieweb/wish-card'  => [
 			'wishType' => 'item',
 			'priority' => 'medium',
+		],
+		'post-kinds-indieweb/watch-card' => [
+			'mediaType' => 'movie',
+			'isRewatch' => '0',
+			'rating'    => '0',
 		],
 	];
 
@@ -278,9 +283,10 @@ class Card_Meta_Sync {
 	 * @var array<string, string[]>
 	 */
 	public const AFTER_INSERT_ATTRS = [
-		'post-kinds-indieweb/read-card' => [ 'readStatus' ],
-		'post-kinds-indieweb/play-card' => [ 'bggId', 'rawgId', 'steamId' ],
-		'post-kinds-indieweb/wish-card' => [ 'wishType', 'priority', 'url', 'title', 'image' ],
+		'post-kinds-indieweb/read-card'  => [ 'readStatus' ],
+		'post-kinds-indieweb/play-card'  => [ 'bggId', 'rawgId', 'steamId' ],
+		'post-kinds-indieweb/wish-card'  => [ 'wishType', 'priority', 'url', 'title', 'image' ],
+		'post-kinds-indieweb/watch-card' => [ 'mediaType', 'isRewatch', 'rating', 'watchedAt' ],
 	];
 
 	/**
@@ -462,11 +468,12 @@ class Card_Meta_Sync {
 	 * and adds the card-less question hooks. Issues 235, 242 and 243 add no map.
 	 * Version 10 (issues 251 and 331) replays every map with the RSVP map and
 	 * the comic card's Metron ID and ISBN; issues 262, 244 and 231 add no map.
+	 * Version 11 fills the watched date from existing Watch cards.
 	 */
 	public const BACKFILL_HOOK    = 'pkiw_card_meta_backfill';
 	public const BACKFILL_OPTION  = 'pkiw_card_meta_backfill';
 	public const BACKFILL_CURSOR  = 'pkiw_card_meta_backfill_cursor';
-	public const BACKFILL_VERSION = '10';
+	public const BACKFILL_VERSION = '11';
 	public const BACKFILL_BATCH   = 50;
 
 	/**
@@ -977,6 +984,10 @@ class Card_Meta_Sync {
 		$value = self::attr_value( $post_id, $block, $attr, $suffix, $on_save );
 
 		if ( null === $value || '' === $value ) {
+			if ( $on_save && 'watch_watched_at' === $suffix ) {
+				delete_post_meta( $post_id, Meta_Fields::PREFIX . $suffix );
+				return;
+			}
 			self::clear_provider_id( $post_id, $block, $attr, $suffix );
 			return;
 		}
