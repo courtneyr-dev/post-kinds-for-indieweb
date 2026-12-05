@@ -36,8 +36,15 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
-		// The test library unregisters meta between tests; MoodFactsTest re-registers the same way.
+		// Daymark isn't loaded here: stand in for it, then register what init would have.
+		add_filter( 'pkiw_daymark_marks_active', '__return_true' );
 		if ( class_exists( self::INTEGRATION ) ) {
+			if ( false === has_action( 'pre_get_posts', [ self::INTEGRATION, 'flag_kind_archive_query' ] ) ) {
+				$integration = self::INTEGRATION;
+				( new $integration() )->register();
+			}
+			call_user_func( [ self::INTEGRATION, 'register_setting' ] );
+			// The test library unregisters meta between tests; MoodFactsTest re-registers the same way.
 			call_user_func( [ self::INTEGRATION, 'register_post_meta' ] );
 		}
 		if ( ! post_type_exists( 'daymark_like' ) ) {
@@ -59,6 +66,9 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
+		unregister_setting( 'pkiw_settings', self::OPTION );
+		unregister_post_meta( 'post', self::POST_META );
+		$GLOBALS['wp_rest_server'] = null;
 		parent::tear_down();
 	}
 
@@ -162,6 +172,61 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 			],
 			get_option( self::OPTION )
 		);
+	}
+
+	public function test_partial_rest_settings_write_keeps_the_other_choices(): void {
+		update_option(
+			self::OPTION,
+			[
+				'classification' => 'none',
+				'archives'       => 'exclude',
+				'semantics'      => 'daymark',
+			]
+		);
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		$GLOBALS['wp_rest_server'] = null;
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/settings' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( (string) wp_json_encode( [ self::OPTION => [ 'archives' => 'include' ] ] ) );
+		$response = rest_do_request( $request );
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+
+		$this->assertSame(
+			[
+				'classification' => 'none',
+				'archives'       => 'include',
+				'semantics'      => 'daymark',
+			],
+			get_option( self::OPTION ),
+			'Only the sent choice changes'
+		);
+		$this->assertFalse( apply_filters( 'daymark_set_post_kind', true ), 'Daymark kind writer stays off' );
+	}
+
+	public function test_default_archive_runs_the_opt_out_lookup_once_until_meta_changes(): void {
+		$mark = $this->mark( 'mixed', 'photo' );
+		$post = $this->ordinary( 'photo' );
+		$link = get_term_link( 'photo', Taxonomy::TAXONOMY );
+
+		$lookups = 0;
+		$count   = static function ( $sql ) use ( &$lookups ) {
+			if ( str_contains( (string) $sql, self::POST_META ) && str_contains( (string) $sql, 'LIMIT 1' ) ) {
+				++$lookups;
+			}
+			return $sql;
+		};
+		add_filter( 'query', $count );
+
+		$expected = [ $mark, $post ];
+		sort( $expected );
+		$this->assertSame( $expected, $this->archive_ids( $link ) );
+		$this->assertSame( $expected, $this->archive_ids( $link ) );
+		$this->assertLessThanOrEqual( 1, $lookups, 'Two archive requests share one opt-out lookup' );
+
+		update_post_meta( $mark, self::POST_META, 'exclude' );
+		$this->assertSame( [ $post ], $this->archive_ids( $link ), 'A new per-post exclude takes effect on the next request' );
+		remove_filter( 'query', $count );
 	}
 
 	public function test_archive_exclusion_keeps_terms_and_removes_marks_from_kind_archive(): void {

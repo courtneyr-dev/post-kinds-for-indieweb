@@ -343,6 +343,73 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$this->assertSame( [ 'note' ], $this->kinds( $ordinary ), 'Ordinary posts keep the default Note' );
 	}
 
+	public function test_no_classification_holds_when_the_first_block_sync_finds_a_kind(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+
+		$card = $this->create( [ 'caption' => 'Synthetic card-led Mark' ] );
+		// Daymark leads a Reblog with a core/embed of the reblogged URL; a WordPress.tv URL reads as a talk recording.
+		$talk = $this->create(
+			[
+				'caption'   => 'Synthetic talk repost',
+				'repost_of' => 'https://wordpress.tv/2026/01/01/synthetic-talk/',
+			]
+		);
+		$this->assertSame( [], $this->kinds( $card ), 'Card Mark has no kind after create' );
+		$this->assertSame( [], $this->kinds( $talk ), 'Embed Mark has no kind after create' );
+		$this->assertSame( 'presentation', Taxonomy::resolve_auto_kind( get_post( $talk ) ), 'The sync reads the embed-led Mark as a presentation' );
+
+		wp_update_post(
+			[
+				'ID'           => $card,
+				'post_content' => "<!-- wp:post-kinds-indieweb/checkin-card /-->\n<!-- wp:paragraph --><p>Edited card-led Mark</p><!-- /wp:paragraph -->",
+			]
+		);
+		$this->assertSame( 'checkin', Taxonomy::resolve_auto_kind( get_post( $card ) ), 'The sync reads the card-led Mark as a check-in' );
+		$this->assertSame( [], $this->kinds( $card ), 'Card-led Mark stays kindless after a later wp_update_post' );
+
+		wp_update_post(
+			[
+				'ID'         => $talk,
+				'post_title' => 'Edited talk repost',
+			]
+		);
+		$this->assertSame( [], $this->kinds( $talk ), 'Embed-led Mark stays kindless after a later wp_update_post' );
+
+		// Authored talk fields survive Daymark's content rebuild, so the sync still reads a presentation.
+		foreach ( [ $card, $talk ] as $id ) {
+			update_post_meta( $id, '_pkiw_presentation_event_name', 'Synthetic Camp' );
+			$this->request(
+				'/daymark/v1/marks/' . $id,
+				[
+					'status'  => 'publish',
+					'caption' => 'Edited in Daymark',
+				]
+			);
+			$this->assertSame( 'presentation', Taxonomy::resolve_auto_kind( get_post( $id ) ), "Mark $id still reads as a presentation" );
+			$this->assertSame( [], $this->kinds( $id ), "Mark $id stays kindless after a Daymark update request" );
+		}
+	}
+
+	public function test_defaults_add_no_target_markup_beyond_daymarks_own(): void {
+		$reply = $this->create(
+			[
+				'caption'     => 'Synthetic reply',
+				'in_reply_to' => 'https://reply-target.example/post/1',
+			]
+		);
+
+		$this->go_to( get_permalink( $reply ) );
+		the_post();
+		$html = apply_filters( 'the_content', get_the_content() );
+		$this->assertStringContainsString( 'class="u-in-reply-to"', $html, 'Main-loop render: Daymark names the target' );
+		$this->assertStringNotContainsString( '<data class="u-', $html, 'Main-loop render: nothing added' );
+
+		// Outside the loop Daymark prints nothing, and neither did this plugin before the Mark controls.
+		$GLOBALS['wp_query']->in_the_loop = false;
+		$this->assertStringNotContainsString( 'u-in-reply-to', apply_filters( 'the_content', 'BODY' ), 'Outside the loop: no target markup' );
+		wp_reset_postdata();
+	}
+
 	public function test_archive_membership_changes_without_touching_terms(): void {
 		$ids = static function (): array {
 			$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
