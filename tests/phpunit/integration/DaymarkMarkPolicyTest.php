@@ -59,7 +59,6 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
-		$this->set_permalink_structure( '' );
 		parent::tear_down();
 	}
 
@@ -203,19 +202,18 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 	}
 
 	public function test_kind_archive_feed_follows_archive_policy(): void {
-		// Plain permalinks give an `&amp;` feed link that go_to() can't read; the repo's other kind feed tests use pretty ones.
-		$this->set_permalink_structure( '/%postname%/' );
 		$mark = $this->mark( 'mixed', 'photo' );
 		$post = $this->ordinary( 'photo' );
-		$feed = get_term_feed_link( (int) get_term_by( 'slug', 'photo', Taxonomy::TAXONOMY )->term_id, Taxonomy::TAXONOMY );
+		// Under plain permalinks the feed link carries `&amp;`, which go_to() would read as a variable name.
+		$feed = html_entity_decode( get_term_feed_link( (int) get_term_by( 'slug', 'photo', Taxonomy::TAXONOMY )->term_id, Taxonomy::TAXONOMY ) );
 
 		$this->go_to( $feed );
-		$this->assertTrue( is_feed(), 'Kind feed request' );
+		$this->assertTrue( is_feed() && is_tax( Taxonomy::TAXONOMY ), 'Kind feed request' );
 		$this->assertContains( $mark, array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ) );
 
 		update_option( self::OPTION, [ 'archives' => 'exclude' ] );
 		$this->go_to( $feed );
-		$this->assertTrue( is_feed(), 'Kind feed request' );
+		$this->assertTrue( is_feed() && is_tax( Taxonomy::TAXONOMY ), 'Kind feed request' );
 		$this->assertSame( [ $post ], array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ), 'Kind feed leaves Marks out' );
 	}
 
