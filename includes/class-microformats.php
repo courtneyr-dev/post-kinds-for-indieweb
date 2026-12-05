@@ -441,10 +441,6 @@ class Microformats {
 	public function add_post_classes( array $classes, array $class, int $post_id ): array {
 		$this->post_class_seen[ $post_id ] = true;
 
-		if ( Integrations\Daymark_Marks::daymark_owns_semantics( (int) $post_id ) ) {
-			return $classes;
-		}
-
 		$kind = $this->get_post_kind( $post_id );
 
 		// 1.8.1: a Query Loop item whose stream card already rendered its own
@@ -502,10 +498,6 @@ class Microformats {
 		$post_id = $instance->context['postId'] ?? get_the_ID();
 
 		if ( ! $post_id ) {
-			return $block_content;
-		}
-
-		if ( Integrations\Daymark_Marks::daymark_owns_semantics( (int) $post_id ) ) {
 			return $block_content;
 		}
 
@@ -656,10 +648,6 @@ class Microformats {
 			return $content;
 		}
 
-		if ( Integrations\Daymark_Marks::daymark_owns_semantics( (int) $post_id ) ) {
-			return $content;
-		}
-
 		if ( 'reply' !== $this->get_post_kind( $post_id ) ) {
 			return $content;
 		}
@@ -728,10 +716,6 @@ class Microformats {
 		$post_id = get_the_ID();
 
 		if ( ! $post_id || ! is_singular() || get_queried_object_id() !== $post_id ) {
-			return $content;
-		}
-
-		if ( Integrations\Daymark_Marks::daymark_owns_semantics( (int) $post_id ) ) {
 			return $content;
 		}
 
@@ -912,10 +896,6 @@ class Microformats {
 
 		// Core's content for a locked post is its password form; facts don't ride on it.
 		if ( ! $post_id || post_password_required( $post_id ) ) {
-			return $content;
-		}
-
-		if ( Integrations\Daymark_Marks::daymark_owns_semantics( (int) $post_id ) ) {
 			return $content;
 		}
 
