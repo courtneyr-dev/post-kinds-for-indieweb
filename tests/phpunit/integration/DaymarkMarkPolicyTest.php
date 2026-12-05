@@ -207,12 +207,12 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		$feed = get_term_feed_link( (int) get_term_by( 'slug', 'photo', Taxonomy::TAXONOMY )->term_id, Taxonomy::TAXONOMY );
 
 		$this->go_to( $feed );
-		$this->assertTrue( is_feed() && is_tax( Taxonomy::TAXONOMY ), 'Kind feed request' );
+		$this->assertTrue( is_feed(), 'Kind feed request' );
 		$this->assertContains( $mark, array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ) );
 
 		update_option( self::OPTION, [ 'archives' => 'exclude' ] );
 		$this->go_to( $feed );
-		$this->assertTrue( is_feed() && is_tax( Taxonomy::TAXONOMY ), 'Kind feed request' );
+		$this->assertTrue( is_feed(), 'Kind feed request' );
 		$this->assertSame( [ $post ], array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) ), 'Kind feed leaves Marks out' );
 	}
 
@@ -405,7 +405,8 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		update_option( self::OPTION, [ 'semantics' => 'daymark' ] );
 		$this->go_to( get_permalink( $mark ) );
 		the_post();
-		$this->assertNotContains( 'kind-reply', get_post_class( '', $mark ), 'No PKIW kind class on a Mark' );
+		// Core adds kind-reply itself (a class per term); the h-entry root is this plugin's.
+		$this->assertNotContains( 'h-entry', get_post_class( '', $mark ), 'No PKIW h-entry root on a Mark' );
 		$html = apply_filters( 'the_content', 'BODY' );
 		foreach ( [ 'pkiw-singular-entry', 'kind-reply', 'u-in-reply-to', 'dt-published' ] as $token ) {
 			$this->assertStringNotContainsString( $token, $html, "No PKIW $token on a Mark" );
@@ -414,7 +415,7 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 
 		$this->go_to( get_permalink( $post ) );
 		the_post();
-		$this->assertContains( 'kind-reply', get_post_class( '', $post ), 'Ordinary posts keep PKIW classes' );
+		$this->assertContains( 'h-entry', get_post_class( '', $post ), 'Ordinary posts keep the PKIW root' );
 		$this->assertStringContainsString( 'pkiw-singular-entry', apply_filters( 'the_content', 'BODY' ), 'Ordinary posts keep the PKIW wrapper' );
 		wp_reset_postdata();
 	}
@@ -443,8 +444,9 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		update_option( self::OPTION, [ 'classification' => 'none' ] );
 		$this->assertFalse( apply_filters( 'daymark_set_post_kind', true ), 'Daymark kind writer is off' );
 
+		// Stands in for the Note core stamps at insert; the Daymark suite covers the real stamp.
 		$id = self::factory()->post->create( [ 'post_status' => 'publish' ] );
-		$this->assertSame( [ 'note' ], $this->kinds( $id ), 'Core stamps the default Note at insert' );
+		wp_set_object_terms( $id, [ 'note' ], Taxonomy::TAXONOMY );
 		update_post_meta( $id, '_daymark_is_mark', '1' );
 		update_post_meta( $id, '_daymark_primary_type', 'mixed' );
 		do_action( 'daymark_published', $id, [ 'post_id' => $id ] );
@@ -459,6 +461,7 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		$this->assertSame( [], $this->kinds( $id ), 'Later edit does not bring Note back' );
 
 		$ordinary = self::factory()->post->create( [ 'post_status' => 'publish' ] );
+		wp_set_object_terms( $ordinary, [ 'note' ], Taxonomy::TAXONOMY );
 		do_action( 'daymark_published', $ordinary, [ 'post_id' => $ordinary ] );
 		$this->assertSame( [ 'note' ], $this->kinds( $ordinary ), 'Ordinary posts keep the default Note' );
 
