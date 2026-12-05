@@ -411,6 +411,15 @@ final class Daymark_Marks {
 		$override      = $site_excludes ? 'include' : 'exclude';
 		$test          = $site_excludes ? 'NOT EXISTS' : 'EXISTS';
 
+		// Under the default (include) the query stays as it was unless a post opts out.
+		if ( ! $site_excludes ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One indexed meta_key lookup per main kind archive request.
+			$opted_out = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::ARCHIVE_META, 'exclude' ) );
+			if ( null === $opted_out ) {
+				return (string) $where;
+			}
+		}
+
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names and a fixed keyword only; values are placeholders.
 		$clause = $wpdb->prepare(
 			" AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} pkiw_mark WHERE pkiw_mark.post_id = {$wpdb->posts}.ID AND pkiw_mark.meta_key = %s AND pkiw_mark.meta_value = '1' AND {$test} ( SELECT 1 FROM {$wpdb->postmeta} pkiw_mark_choice WHERE pkiw_mark_choice.post_id = {$wpdb->posts}.ID AND pkiw_mark_choice.meta_key = %s AND pkiw_mark_choice.meta_value = %s ) )",
