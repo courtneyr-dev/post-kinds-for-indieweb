@@ -36,6 +36,10 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
+		// The test library unregisters meta between tests; MoodFactsTest re-registers the same way.
+		if ( class_exists( self::INTEGRATION ) ) {
+			call_user_func( [ self::INTEGRATION, 'register_post_meta' ] );
+		}
 		if ( ! post_type_exists( 'daymark_like' ) ) {
 			register_post_type(
 				'daymark_like',
