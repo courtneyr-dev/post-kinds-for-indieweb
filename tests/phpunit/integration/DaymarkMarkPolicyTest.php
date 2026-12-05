@@ -138,6 +138,19 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		return $ids;
 	}
 
+	/**
+	 * Post IDs from rerunning the current main query without go_to().
+	 *
+	 * @return int[]
+	 */
+	private function rerun_main_query_ids(): array {
+		$GLOBALS['wp_the_query']->get_posts();
+		$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_the_query']->posts, 'ID' ) );
+		sort( $ids );
+
+		return $ids;
+	}
+
 	private function integration_exists(): void {
 		$this->assertTrue( class_exists( self::INTEGRATION ), 'Daymark Mark integration class is loaded' );
 	}
@@ -221,11 +234,15 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		$expected = [ $mark, $post ];
 		sort( $expected );
 		$this->assertSame( $expected, $this->archive_ids( $link ) );
-		$this->assertSame( $expected, $this->archive_ids( $link ) );
-		$this->assertLessThanOrEqual( 1, $lookups, 'Two archive requests share one opt-out lookup' );
+		$this->assertSame( 1, $lookups, 'The first archive query looks up opt-outs once' );
+
+		// go_to() flushes the object cache; rerun the main query in the same request, as a persistent cache would keep it.
+		$this->assertSame( $expected, $this->rerun_main_query_ids(), 'Same posts on the rerun' );
+		$this->assertSame( 1, $lookups, 'The rerun reuses the cached answer' );
 
 		update_post_meta( $mark, self::POST_META, 'exclude' );
-		$this->assertSame( [ $post ], $this->archive_ids( $link ), 'A new per-post exclude takes effect on the next request' );
+		$this->assertSame( [ $post ], $this->rerun_main_query_ids(), 'A new per-post exclude takes effect on the next query' );
+		$this->assertSame( 2, $lookups, 'The new choice expires the cached answer' );
 		remove_filter( 'query', $count );
 	}
 
