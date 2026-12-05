@@ -52,11 +52,14 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 		add_action( 'wp_after_insert_post', [ $this, 'record_insert' ], 8 );
 		add_filter( 'pre_http_request', [ $this, 'block_http' ], PHP_INT_MAX, 3 );
+		// Daymark looks up Check In weather at Open-Meteo; its own switch keeps the request from starting.
+		add_filter( 'daymark_capture_weather', '__return_false' );
 	}
 
 	public function tear_down(): void {
 		remove_action( 'wp_after_insert_post', [ $this, 'record_insert' ], 8 );
 		remove_filter( 'pre_http_request', [ $this, 'block_http' ], PHP_INT_MAX );
+		remove_filter( 'daymark_capture_weather', '__return_false' );
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
 		$GLOBALS['wp_rest_server'] = null;
@@ -341,6 +344,16 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 	}
 
 	public function test_archive_membership_changes_without_touching_terms(): void {
+		$ids = static function (): array {
+			$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
+			sort( $ids );
+			return $ids;
+		};
+		// Posts an earlier test left in the Photo archive stay part of the baseline.
+		$this->go_to( get_term_link( 'photo', Taxonomy::TAXONOMY ) );
+		$before          = $ids();
+		$before_ordinary = array_values( array_filter( $before, static fn( int $id ): bool => '1' !== (string) get_post_meta( $id, '_daymark_is_mark', true ) ) );
+
 		$mark_a   = $this->create(
 			[
 				'caption'   => 'Mark A',
@@ -356,24 +369,21 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$ordinary = self::factory()->post->create( [ 'post_status' => 'publish' ] );
 		wp_set_object_terms( $ordinary, [ 'photo' ], Taxonomy::TAXONOMY );
 		$term = get_term_by( 'slug', 'photo', Taxonomy::TAXONOMY );
-		$ids  = static function (): array {
-			$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
-			sort( $ids );
-			return $ids;
-		};
 
-		$all = [ $mark_a, $mark_b, $ordinary ];
+		$all = array_merge( $before, [ $mark_a, $mark_b, $ordinary ] );
 		sort( $all );
+		$listed = array_merge( $before_ordinary, [ $ordinary ] );
+		sort( $listed );
 		$this->go_to( get_term_link( $term ) );
 		$this->assertSame( $all, $ids(), 'Marks listed by default' );
 
 		update_option( self::OPTION, [ 'archives' => 'exclude' ] );
 		$this->go_to( get_term_link( $term ) );
-		$this->assertSame( [ $ordinary ], $ids(), 'Kind archive leaves Marks out' );
-		$this->assertSame( 1, (int) $GLOBALS['wp_query']->found_posts );
+		$this->assertSame( $listed, $ids(), 'Kind archive leaves Marks out' );
+		$this->assertSame( count( $listed ), (int) $GLOBALS['wp_query']->found_posts );
 		$this->go_to( get_term_feed_link( (int) $term->term_id, Taxonomy::TAXONOMY ) );
 		$this->assertTrue( is_feed() );
-		$this->assertSame( [ $ordinary ], $ids(), 'Kind feed leaves Marks out' );
+		$this->assertSame( $listed, $ids(), 'Kind feed leaves Marks out' );
 		$this->assertSame( [ 'photo' ], $this->kinds( $mark_a ), 'Term stays' );
 		$this->assertSame( [ 'photo' ], $this->kinds( $mark_b ), 'Term stays' );
 	}
