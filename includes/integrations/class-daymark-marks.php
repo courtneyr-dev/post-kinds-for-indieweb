@@ -18,8 +18,11 @@
  *
  * Effective policy follows the Daymark interoperability contract:
  * publication eligibility (core's status and visibility checks), then the
- * per-post choice, then the site choice, then the plugin default. The plugin
- * defaults keep today's output.
+ * per-post choice, then the site choice, then the plugin default.
+ *
+ * Nothing here registers or acts unless Daymark is active (see active()),
+ * so a site without Daymark, or with Mark meta Daymark left behind, keeps
+ * this plugin's output as it was.
  *
  * Daymark's data is read only, through describe(). This class never writes
  * Daymark meta, never copies a Mark's location, and never reads Daymark's
@@ -110,7 +113,23 @@ final class Daymark_Marks {
 	];
 
 	/**
-	 * Hook up.
+	 * Whether Daymark is active, and so whether this integration acts.
+	 *
+	 * @return bool
+	 */
+	public static function active(): bool {
+		/**
+		 * Filters whether the Daymark Mark controls act.
+		 *
+		 * @since 1.11.0
+		 *
+		 * @param bool $active Default: whether Daymark is loaded.
+		 */
+		return (bool) apply_filters( 'pkiw_daymark_marks_active', defined( 'DAYMARK_VERSION' ) );
+	}
+
+	/**
+	 * Hook up. Plugin registers this only when active().
 	 *
 	 * @return void
 	 */
@@ -193,14 +212,28 @@ final class Daymark_Marks {
 	}
 
 	/**
-	 * Keep known choices with allowed values; fill the rest with defaults.
+	 * Sanitize a write: the choices it sends with allowed values replace the
+	 * stored ones, and every other choice keeps its stored value. A REST
+	 * write of `{"archives":"include"}` changes only `archives`.
 	 *
-	 * @param mixed $value Raw option value.
+	 * @param mixed $value Value being saved.
 	 * @return array<string, string>
 	 */
 	public static function sanitize( $value ): array {
+		return self::normalize( $value, self::normalize( get_option( self::OPTION, [] ) ) );
+	}
+
+	/**
+	 * Keep known choices with allowed values; fill the rest from a base.
+	 *
+	 * @param mixed                      $value Raw option value.
+	 * @param array<string, string>|null $base  Values for missing or unknown
+	 *                                          choices; plugin defaults when null.
+	 * @return array<string, string>
+	 */
+	private static function normalize( $value, ?array $base = null ): array {
 		$value = is_array( $value ) ? $value : [];
-		$clean = self::defaults();
+		$clean = $base ?? self::defaults();
 
 		foreach ( self::CHOICES as $choice => $values ) {
 			if ( isset( $value[ $choice ] ) && in_array( $value[ $choice ], $values, true ) ) {
@@ -217,7 +250,7 @@ final class Daymark_Marks {
 	 * @return array<string, string>
 	 */
 	public static function settings(): array {
-		return self::sanitize( get_option( self::OPTION, [] ) );
+		return self::normalize( get_option( self::OPTION, [] ) );
 	}
 
 	/**
@@ -246,12 +279,17 @@ final class Daymark_Marks {
 	}
 
 	/**
-	 * Whether a post is a Daymark Mark.
+	 * Whether a post is a Daymark Mark. Always false while Daymark is not
+	 * active, so Mark meta it left behind changes nothing.
 	 *
 	 * @param \WP_Post|int|null $post Post or ID.
 	 * @return bool
 	 */
 	public static function is_mark( $post ): bool {
+		if ( ! self::active() ) {
+			return false;
+		}
+
 		$post = get_post( $post );
 		if ( ! $post instanceof \WP_Post || 0 === $post->ID ) {
 			return false;
@@ -321,6 +359,19 @@ final class Daymark_Marks {
 	 */
 	public static function daymark_owns_semantics( int $post_id ): bool {
 		return $post_id > 0 && 'daymark' === self::policy( 'semantics', $post_id ) && self::is_mark( $post_id );
+	}
+
+	/**
+	 * Whether the site keeps this Mark without a kind, so no automatic
+	 * writer (the first-block sync, the presentation backfill) may give it
+	 * one. Taxonomy::auto_kind_status() reads this before it allows a write,
+	 * so the answer holds whatever priority a later save listener runs at.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return bool
+	 */
+	public static function keeps_kindless( int $post_id ): bool {
+		return self::is_mark( $post_id ) && 'none' === self::policy( 'classification' );
 	}
 
 	/**
@@ -411,11 +462,19 @@ final class Daymark_Marks {
 		$override      = $site_excludes ? 'include' : 'exclude';
 		$test          = $site_excludes ? 'NOT EXISTS' : 'EXISTS';
 
-		// Under the default (include) the query stays as it was unless a post opts out.
+		// Under the default (include) the query stays as it was unless a post
+		// opts out. The answer is cached until a post or its meta changes
+		// (core bumps the `posts` last_changed key for both).
 		if ( ! $site_excludes ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One indexed meta_key lookup per main kind archive request.
-			$opted_out = $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::ARCHIVE_META, 'exclude' ) );
-			if ( null === $opted_out ) {
+			$found     = false;
+			$cache_key = 'mark_archive_opt_outs:' . wp_cache_get_last_changed( 'posts' );
+			$opted_out = wp_cache_get( $cache_key, 'pkiw', false, $found );
+			if ( ! $found ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One indexed meta_key lookup, held in the object cache here.
+				$opted_out = null === $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::ARCHIVE_META, 'exclude' ) ) ? 0 : 1;
+				wp_cache_set( $cache_key, $opted_out, 'pkiw' );
+			}
+			if ( 1 !== (int) $opted_out ) {
 				return (string) $where;
 			}
 		}
@@ -437,6 +496,11 @@ final class Daymark_Marks {
 	 * singular h-entry, once, when this plugin owns the Mark's semantics and
 	 * the content does not already carry the property.
 	 *
+	 * Runs only in the singular main-query loop, where Daymark prints its own
+	 * target link at priority 8, so it adds markup only when that link is
+	 * missing (a site unhooked Daymark's content filter) and never where
+	 * neither plugin printed one before.
+	 *
 	 * @param string $content Post content.
 	 * @return string
 	 */
@@ -448,7 +512,7 @@ final class Daymark_Marks {
 		}
 
 		$post_id = (int) get_the_ID();
-		if ( ! $post_id || ! is_singular() || get_queried_object_id() !== $post_id || post_password_required( $post_id ) ) {
+		if ( ! $post_id || ! is_singular() || ! in_the_loop() || ! is_main_query() || get_queried_object_id() !== $post_id || post_password_required( $post_id ) ) {
 			return $content;
 		}
 

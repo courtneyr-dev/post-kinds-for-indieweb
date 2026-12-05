@@ -687,10 +687,15 @@ class Taxonomy {
 	 * @param int    $post_id Post ID.
 	 * @param string $kind    Kind slug the sync wants to set.
 	 * @return string 'same' when the post already has the kind, 'protected'
-	 *                when a person (or an older plugin) picked another kind,
+	 *                when a person (or an older plugin) picked another kind
+	 *                or the site keeps Daymark Marks without kinds,
 	 *                'eligible' otherwise.
 	 */
 	public function auto_kind_status( int $post_id, string $kind ): string {
+		if ( Integrations\Daymark_Marks::keeps_kindless( $post_id ) ) {
+			return 'protected';
+		}
+
 		$current = $this->get_post_kind( $post_id );
 		if ( ! $current instanceof \WP_Term ) {
 			return 'eligible';
