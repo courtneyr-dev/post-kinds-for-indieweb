@@ -75,6 +75,11 @@ final class Daymark_Marks {
 	private const QUERY_FLAG = 'pkiw_mark_archive_policy';
 
 	/**
+	 * Object cache group (and last_changed key) for the opt-out lookup.
+	 */
+	private const CACHE_GROUP = 'pkiw_mark_archives';
+
+	/**
 	 * Allowed values per choice. The first value is the plugin default.
 	 *
 	 * @var array<string, string[]>
@@ -143,6 +148,25 @@ final class Daymark_Marks {
 		add_action( 'pre_get_posts', [ self::class, 'flag_kind_archive_query' ] );
 		add_filter( 'posts_where', [ self::class, 'filter_kind_archive_where' ], 10, 2 );
 		add_filter( 'the_content', [ self::class, 'add_target_markup' ], 99 );
+		foreach ( [ 'added_post_meta', 'updated_post_meta', 'deleted_post_meta' ] as $hook ) {
+			add_action( $hook, [ self::class, 'choice_changed' ], 10, 3 );
+		}
+	}
+
+	/**
+	 * Expire the cached opt-out answer when a per-post choice is written or
+	 * removed, including when its post is deleted.
+	 *
+	 * @param mixed  $meta_id   Meta ID or IDs.
+	 * @param int    $object_id Post ID.
+	 * @param string $meta_key  Meta key.
+	 * @return void
+	 */
+	public static function choice_changed( $meta_id, $object_id, $meta_key ): void {
+		unset( $meta_id, $object_id );
+		if ( self::ARCHIVE_META === $meta_key ) {
+			wp_cache_set_last_changed( self::CACHE_GROUP );
+		}
 	}
 
 	/**
@@ -463,16 +487,16 @@ final class Daymark_Marks {
 		$test          = $site_excludes ? 'NOT EXISTS' : 'EXISTS';
 
 		// Under the default (include) the query stays as it was unless a post
-		// opts out. The answer is cached until a post or its meta changes
-		// (core bumps the `posts` last_changed key for both).
+		// opts out. The answer is cached until a per-post choice changes
+		// (see choice_changed()).
 		if ( ! $site_excludes ) {
 			$found     = false;
-			$cache_key = 'mark_archive_opt_outs:' . wp_cache_get_last_changed( 'posts' );
-			$opted_out = wp_cache_get( $cache_key, 'pkiw', false, $found );
+			$cache_key = 'mark_archive_opt_outs:' . wp_cache_get_last_changed( self::CACHE_GROUP );
+			$opted_out = wp_cache_get( $cache_key, self::CACHE_GROUP, false, $found );
 			if ( ! $found ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One indexed meta_key lookup, held in the object cache here.
 				$opted_out = null === $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::ARCHIVE_META, 'exclude' ) ) ? 0 : 1;
-				wp_cache_set( $cache_key, $opted_out, 'pkiw' );
+				wp_cache_set( $cache_key, $opted_out, self::CACHE_GROUP );
 			}
 			if ( 1 !== (int) $opted_out ) {
 				return (string) $where;
