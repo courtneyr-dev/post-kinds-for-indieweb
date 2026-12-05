@@ -343,51 +343,55 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$this->assertSame( [ 'note' ], $this->kinds( $ordinary ), 'Ordinary posts keep the default Note' );
 	}
 
-	public function test_no_classification_holds_when_the_first_block_sync_finds_a_kind(): void {
+	/**
+	 * Under classification `none`, a Mark whose content the first-block sync
+	 * reads as a kind.
+	 *
+	 * @param string $lead Block markup the Mark leads with.
+	 * @param string $kind Kind the sync reads from it.
+	 * @return int Mark ID.
+	 */
+	private function kindless_mark_leading_with( string $lead, string $kind ): int {
 		update_option( self::OPTION, [ 'classification' => 'none' ] );
-
-		$card = $this->create( [ 'caption' => 'Synthetic card-led Mark' ] );
-		// Daymark leads a Reblog with a core/embed of the reblogged URL; a WordPress.tv URL reads as a talk recording.
-		$talk = $this->create(
-			[
-				'caption'   => 'Synthetic talk repost',
-				'repost_of' => 'https://wordpress.tv/2026/01/01/synthetic-talk/',
-			]
-		);
-		$this->assertSame( [], $this->kinds( $card ), 'Card Mark has no kind after create' );
-		$this->assertSame( [], $this->kinds( $talk ), 'Embed Mark has no kind after create' );
-		$this->assertSame( 'presentation', Taxonomy::resolve_auto_kind( get_post( $talk ) ), 'The sync reads the embed-led Mark as a presentation' );
+		$id = $this->create( [ 'caption' => 'Synthetic Mark' ] );
+		$this->assertSame( [], $this->kinds( $id ), 'No kind after create' );
 
 		wp_update_post(
 			[
-				'ID'           => $card,
-				'post_content' => "<!-- wp:post-kinds-indieweb/checkin-card /-->\n<!-- wp:paragraph --><p>Edited card-led Mark</p><!-- /wp:paragraph -->",
+				'ID'           => $id,
+				'post_content' => $lead . "\n<!-- wp:paragraph --><p>Edited Mark</p><!-- /wp:paragraph -->",
 			]
 		);
-		$this->assertSame( 'checkin', Taxonomy::resolve_auto_kind( get_post( $card ) ), 'The sync reads the card-led Mark as a check-in' );
-		$this->assertSame( [], $this->kinds( $card ), 'Card-led Mark stays kindless after a later wp_update_post' );
+		$this->assertSame( $kind, Taxonomy::resolve_auto_kind( get_post( $id ) ), "The sync reads the Mark as $kind" );
 
-		wp_update_post(
+		return $id;
+	}
+
+	public function test_no_classification_holds_for_a_card_led_mark_after_wp_update_post(): void {
+		$id = $this->kindless_mark_leading_with( '<!-- wp:post-kinds-indieweb/checkin-card /-->', 'checkin' );
+		$this->assertSame( [], $this->kinds( $id ), 'Card-led Mark stays kindless after a later wp_update_post' );
+	}
+
+	public function test_no_classification_holds_for_an_embed_led_mark_after_wp_update_post(): void {
+		$id = $this->kindless_mark_leading_with( '<!-- wp:embed {"url":"https://wordpress.tv/2026/01/01/synthetic-talk/","type":"video","providerNameSlug":"wordpress-tv"} /-->', 'presentation' );
+		$this->assertSame( [], $this->kinds( $id ), 'Embed-led Mark stays kindless after a later wp_update_post' );
+	}
+
+	public function test_no_classification_holds_after_a_daymark_update_request(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+		$id = $this->create( [ 'caption' => 'Synthetic talk Mark' ] );
+		// Authored talk fields survive Daymark's content rebuild, so the sync reads a presentation.
+		update_post_meta( $id, '_pkiw_presentation_event_name', 'Synthetic Camp' );
+
+		$this->request(
+			'/daymark/v1/marks/' . $id,
 			[
-				'ID'         => $talk,
-				'post_title' => 'Edited talk repost',
+				'status'  => 'publish',
+				'caption' => 'Edited in Daymark',
 			]
 		);
-		$this->assertSame( [], $this->kinds( $talk ), 'Embed-led Mark stays kindless after a later wp_update_post' );
-
-		// Authored talk fields survive Daymark's content rebuild, so the sync still reads a presentation.
-		foreach ( [ $card, $talk ] as $id ) {
-			update_post_meta( $id, '_pkiw_presentation_event_name', 'Synthetic Camp' );
-			$this->request(
-				'/daymark/v1/marks/' . $id,
-				[
-					'status'  => 'publish',
-					'caption' => 'Edited in Daymark',
-				]
-			);
-			$this->assertSame( 'presentation', Taxonomy::resolve_auto_kind( get_post( $id ) ), "Mark $id still reads as a presentation" );
-			$this->assertSame( [], $this->kinds( $id ), "Mark $id stays kindless after a Daymark update request" );
-		}
+		$this->assertSame( 'presentation', Taxonomy::resolve_auto_kind( get_post( $id ) ), 'The sync reads the Mark as a presentation' );
+		$this->assertSame( [], $this->kinds( $id ), 'Mark stays kindless after a Daymark update request' );
 	}
 
 	public function test_defaults_add_no_target_markup_beyond_daymarks_own(): void {
