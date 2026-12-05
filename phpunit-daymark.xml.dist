@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="tests/phpunit/bootstrap-daymark.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="true"
+	convertWarningsToExceptions="true"
+	failOnRisky="true"
+	failOnWarning="true"
+	>
+	<testsuites>
+		<testsuite name="integration-daymark">
+			<directory suffix="Test.php">./tests/phpunit/integration-daymark</directory>
+		</testsuite>
+	</testsuites>
+	<php>
+		<const name="PHPUNIT_RUNNING" value="1"/>
+	</php>
+</phpunit>

@@ -302,7 +302,7 @@ final class Follow_Archive {
 		foreach ( $rows as $row ) {
 			$id   = (int) ( $row['post_id'] ?? 0 );
 			$post = $id > 0 ? get_post( $id ) : null;
-			if ( ! $post instanceof \WP_Post || ! has_term( self::KIND, Taxonomy::TAXONOMY, $post ) || Public_Eligibility::hides( $post ) ) {
+			if ( ! $post instanceof \WP_Post || ! has_term( self::KIND, Taxonomy::TAXONOMY, $post ) || Public_Eligibility::hides( $post ) || Integrations\Daymark_Marks::hidden_from_archives( $post ) ) {
 				continue;
 			}
 			$target = self::target( $post );

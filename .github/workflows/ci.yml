@@ -221,6 +221,69 @@ jobs:
       - name: Require every non-trunk PHPUnit shard to pass
         run: test "${{ needs.phpunit.result }}" = "success"
 
+  # ===== Daymark Marks =====
+  # Real Daymark 0.23.0 Marks (mixed media, Reply, Repost, Like, Check In)
+  # through Daymark's own REST endpoint, under each Mark policy. The
+  # bootstrap stops the run when the Daymark checkout is missing.
+  phpunit-daymark:
+    name: PHPUnit with Daymark 0.23.0 (PHP 8.3, WP 7.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Checkout Daymark 0.23.0
+        uses: actions/checkout@v7
+        with:
+          repository: jeffpaul/daymark
+          ref: 2391a7629bee47dba82aab73b530e0ec03e444a0
+          path: daymark
+
+      - name: Install Subversion
+        timeout-minutes: 10
+        run: |
+          for try in 1 2 3; do
+            if sudo timeout 180 apt-get -o DPkg::Lock::Timeout=60 -o Acquire::Retries=3 update \
+              && sudo timeout 180 apt-get -o DPkg::Lock::Timeout=60 -o Acquire::Retries=3 install -y subversion; then
+              exit 0
+            fi
+            echo "Installing Subversion failed on try $try; retrying in 15 seconds."
+            sleep 15
+          done
+          exit 1
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+          extensions: mysqli
+
+      - name: Install dependencies
+        run: composer install --prefer-dist --no-progress
+
+      - name: Install WordPress test suite
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 7.1 true
+
+      - name: Run the Daymark suite
+        run: vendor/bin/phpunit -c phpunit-daymark.xml.dist --no-coverage --fail-on-skipped --fail-on-incomplete
+        env:
+          PKIW_TESTS_DAYMARK_FILE: ${{ github.workspace }}/daymark/daymark.php
+
+      - name: Run the Daymark policy tests without Daymark
+        run: vendor/bin/phpunit --filter DaymarkMarkPolicyTest --no-coverage --fail-on-skipped
+
   # ===== ATmosphere trunk compatibility (non-gating) =====
   # Early warning when ATmosphere's next release would break the
   # integration. Runs the atmosphere group only, against their trunk;

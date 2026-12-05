@@ -847,6 +847,12 @@ final class Plugin {
 			Integrations\Simple_Location_Weather::register();
 		}
 
+		// Daymark Marks: classification, kind archive and microformats
+		// choices. Registers nothing without Daymark.
+		if ( Integrations\Daymark_Marks::active() ) {
+			( new Integrations\Daymark_Marks() )->register();
+		}
+
 		/**
 		 * Fires after third-party integrations are initialized.
 		 *
