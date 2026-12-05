@@ -199,7 +199,12 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 					'repost_of' => 'https://repost-target.example/post/2',
 				]
 			),
-			'like'    => $this->create( [ 'like_of' => 'https://like-target.example/post/3' ] ),
+			'like'    => $this->create(
+				[
+					'caption' => 'Synthetic like',
+					'like_of' => 'https://like-target.example/post/3',
+				]
+			),
 			'checkin' => $this->create(
 				[
 					'caption'      => 'Synthetic check-in',
@@ -391,8 +396,9 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		wp_set_current_user( 0 );
 
 		$entries = Checkin_Map::entries( [ get_post( $checkin ) ] );
-		$this->assertNull( $entries[0]['lat'] ?? 'missing', 'Check-in map shows no Mark latitude' );
-		$this->assertNull( $entries[0]['lng'] ?? 'missing', 'Check-in map shows no Mark longitude' );
+		$this->assertArrayHasKey( 0, $entries, 'Check-in map lists the Mark' );
+		$this->assertNull( $entries[0]['lat'], 'Check-in map shows no Mark latitude' );
+		$this->assertNull( $entries[0]['lng'], 'Check-in map shows no Mark longitude' );
 
 		$this->assertTrue( class_exists( self::INTEGRATION ), 'Daymark Mark integration class is loaded' );
 		$descriptor = (string) wp_json_encode( call_user_func( [ self::INTEGRATION, 'describe' ], $checkin ) );
