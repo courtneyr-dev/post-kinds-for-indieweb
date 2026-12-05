@@ -63,7 +63,6 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
 		$GLOBALS['wp_rest_server'] = null;
-		$this->set_permalink_structure( '' );
 		$this->assertSame( [], $this->blocked, 'No outbound HTTP left the fixture' );
 
 		parent::tear_down();
@@ -345,8 +344,6 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 	}
 
 	public function test_archive_membership_changes_without_touching_terms(): void {
-		// Plain permalinks give an `&amp;` feed link that go_to() can't read; the repo's other kind feed tests use pretty ones.
-		$this->set_permalink_structure( '/%postname%/' );
 		$ids = static function (): array {
 			$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
 			sort( $ids );
@@ -384,8 +381,9 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$this->go_to( get_term_link( $term ) );
 		$this->assertSame( $listed, $ids(), 'Kind archive leaves Marks out' );
 		$this->assertSame( count( $listed ), (int) $GLOBALS['wp_query']->found_posts );
-		$this->go_to( get_term_feed_link( (int) $term->term_id, Taxonomy::TAXONOMY ) );
-		$this->assertTrue( is_feed() );
+		// Under plain permalinks the feed link carries `&amp;`, which go_to() would read as a variable name.
+		$this->go_to( html_entity_decode( get_term_feed_link( (int) $term->term_id, Taxonomy::TAXONOMY ) ) );
+		$this->assertTrue( is_feed() && is_tax( Taxonomy::TAXONOMY ), 'Kind feed request' );
 		$this->assertSame( $listed, $ids(), 'Kind feed leaves Marks out' );
 		$this->assertSame( [ 'photo' ], $this->kinds( $mark_a ), 'Term stays' );
 		$this->assertSame( [ 'photo' ], $this->kinds( $mark_b ), 'Term stays' );
