@@ -63,6 +63,7 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
 		$GLOBALS['wp_rest_server'] = null;
+		$this->set_permalink_structure( '' );
 		$this->assertSame( [], $this->blocked, 'No outbound HTTP left the fixture' );
 
 		parent::tear_down();
@@ -344,6 +345,8 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 	}
 
 	public function test_archive_membership_changes_without_touching_terms(): void {
+		// Plain permalinks give an `&amp;` feed link that go_to() can't read; the repo's other kind feed tests use pretty ones.
+		$this->set_permalink_structure( '/%postname%/' );
 		$ids = static function (): array {
 			$ids = array_map( 'intval', wp_list_pluck( $GLOBALS['wp_query']->posts, 'ID' ) );
 			sort( $ids );

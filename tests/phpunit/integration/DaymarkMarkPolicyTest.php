@@ -59,6 +59,7 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		delete_option( self::OPTION );
 		delete_transient( Follow_Archive::INDEX_TRANSIENT );
+		$this->set_permalink_structure( '' );
 		parent::tear_down();
 	}
 
@@ -202,6 +203,8 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 	}
 
 	public function test_kind_archive_feed_follows_archive_policy(): void {
+		// Plain permalinks give an `&amp;` feed link that go_to() can't read; the repo's other kind feed tests use pretty ones.
+		$this->set_permalink_structure( '/%postname%/' );
 		$mark = $this->mark( 'mixed', 'photo' );
 		$post = $this->ordinary( 'photo' );
 		$feed = get_term_feed_link( (int) get_term_by( 'slug', 'photo', Taxonomy::TAXONOMY )->term_id, Taxonomy::TAXONOMY );
@@ -403,20 +406,21 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		$post = $this->ordinary( 'reply' );
 
 		update_option( self::OPTION, [ 'semantics' => 'daymark' ] );
+		// Content first: once a theme prints post classes, the singular wrapper steps aside by design.
 		$this->go_to( get_permalink( $mark ) );
 		the_post();
-		// Core adds kind-reply itself (a class per term); the h-entry root is this plugin's.
-		$this->assertNotContains( 'h-entry', get_post_class( '', $mark ), 'No PKIW h-entry root on a Mark' );
 		$html = apply_filters( 'the_content', 'BODY' );
 		foreach ( [ 'pkiw-singular-entry', 'kind-reply', 'u-in-reply-to', 'dt-published' ] as $token ) {
 			$this->assertStringNotContainsString( $token, $html, "No PKIW $token on a Mark" );
 		}
+		// Core adds kind-reply itself (a class per term); the h-entry root is this plugin's.
+		$this->assertNotContains( 'h-entry', get_post_class( '', $mark ), 'No PKIW h-entry root on a Mark' );
 		wp_reset_postdata();
 
 		$this->go_to( get_permalink( $post ) );
 		the_post();
-		$this->assertContains( 'h-entry', get_post_class( '', $post ), 'Ordinary posts keep the PKIW root' );
 		$this->assertStringContainsString( 'pkiw-singular-entry', apply_filters( 'the_content', 'BODY' ), 'Ordinary posts keep the PKIW wrapper' );
+		$this->assertContains( 'h-entry', get_post_class( '', $post ), 'Ordinary posts keep the PKIW root' );
 		wp_reset_postdata();
 	}
 
