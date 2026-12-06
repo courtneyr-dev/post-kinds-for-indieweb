@@ -394,6 +394,75 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$this->assertSame( [], $this->kinds( $id ), 'Mark stays kindless after a Daymark update request' );
 	}
 
+	/**
+	 * Contract §2: the author's per-post choice outranks the site default.
+	 * Under classification `none`, a kind the author picks stays on the Mark;
+	 * a Mark with no pick still loses core's default Note.
+	 */
+	public function test_no_classification_keeps_an_author_picked_kind(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+		$reply = (int) get_term_by( 'slug', 'reply', Taxonomy::TAXONOMY )->term_id;
+
+		// Picked at create: a Mark saved with its kind in one wp_insert_post().
+		$created = wp_insert_post(
+			[
+				'post_status' => 'publish',
+				'post_title'  => 'Synthetic Mark with a kind',
+				'tax_input'   => [ Taxonomy::TAXONOMY => [ $reply ] ],
+				'meta_input'  => [ '_daymark_is_mark' => '1' ],
+			],
+			true
+		);
+		$this->assertIsInt( $created );
+		$this->assertSame( [ 'reply' ], $this->kinds( $created ), 'Kind picked at create survives the save' );
+		wp_update_post(
+			[
+				'ID'           => $created,
+				'post_content' => 'Edited',
+			]
+		);
+		$this->assertSame( [ 'reply' ], $this->kinds( $created ), 'Kind picked at create survives a later save' );
+
+		// Picked on update: a Daymark Mark, then the editor's Kind panel through core REST.
+		$picked = $this->create( [ 'caption' => 'Synthetic Mark' ] );
+		$plain  = $this->create( [ 'caption' => 'Synthetic Mark without a pick' ] );
+		$this->assertSame( [], $this->kinds( $picked ), 'No kind after create' );
+
+		$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $picked );
+		$request->set_param( 'kind', [ $reply ] );
+		$response = rest_do_request( $request );
+		$this->assertFalse( $response->is_error(), (string) wp_json_encode( $response->get_data() ) );
+		$this->assertSame( [ 'reply' ], $this->kinds( $picked ), 'Kind picked on update survives the REST save' );
+
+		foreach ( [ $picked, $plain ] as $id ) {
+			$this->request(
+				'/daymark/v1/marks/' . $id,
+				[
+					'status'  => 'publish',
+					'caption' => 'Edited in Daymark',
+				]
+			);
+			wp_update_post(
+				[
+					'ID'           => $id,
+					'post_content' => get_post_field( 'post_content', $id ) . "\n<!-- wp:paragraph --><p>Edited again</p><!-- /wp:paragraph -->",
+				]
+			);
+		}
+		$this->assertSame( [ 'reply' ], $this->kinds( $picked ), 'Picked kind survives a Daymark update and a later save' );
+		$this->assertSame( [], $this->kinds( $plain ), 'A Mark with no pick still loses the default Note' );
+
+		$ordinary    = self::factory()->post->create( [ 'post_status' => 'publish' ] );
+		$picked_post = self::factory()->post->create(
+			[
+				'post_status' => 'publish',
+				'tax_input'   => [ Taxonomy::TAXONOMY => [ $reply ] ],
+			]
+		);
+		$this->assertSame( [ 'note' ], $this->kinds( $ordinary ), 'Ordinary posts keep the default Note' );
+		$this->assertSame( [ 'reply' ], $this->kinds( $picked_post ), 'Ordinary posts keep a picked kind' );
+	}
+
 	public function test_defaults_add_no_target_markup_beyond_daymarks_own(): void {
 		$reply = $this->create(
 			[
