@@ -60,9 +60,13 @@ const SELECTED_ITEM_SAMPLE = {
 // answers "Invalid parameter(s): attributes" for a value outside an enum.
 // The sampler's flat string isn't a member, so the editor would snapshot the
 // error notice. Give those attributes a real member instead. Client-rendered
-// blocks keep the sampler's value, so their baselines don't move.
+// blocks keep the sampler's value, so their baselines don't move. The same
+// check refuses a flat string for an object attribute: collection-item's
+// gameRef gets an empty object, which names no catalog record, so the
+// preview is the one the baseline recorded before gameRef existed.
 const SSR_ENUM_SAMPLES = {
 	'post-kinds-indieweb/exercise-card': { distanceUnit: 'km' },
+	'post-kinds-indieweb/collection-item': { gameRef: {} },
 };
 
 // Server-rendered previews that print the post's own date. A new post's date
