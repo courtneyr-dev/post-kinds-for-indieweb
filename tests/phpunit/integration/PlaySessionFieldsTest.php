@@ -286,7 +286,8 @@ final class PlaySessionFieldsTest extends WP_UnitTestCase {
 		$meta = $read->get_data()['meta'];
 		foreach ( $sent as $key => $value ) {
 			$this->assertSame( $value, $meta[ $key ] ?? null, $key . ' did not round-trip through REST.' );
-			$this->assertSame( $value, get_post_meta( $id, $key, true ), $key . ' was not stored as sent.' );
+			// Meta reads a stored scalar back as text; REST above casts it to the schema type.
+			$this->assertSame( is_int( $value ) ? (string) $value : $value, get_post_meta( $id, $key, true ), $key . ' was not stored as sent.' );
 		}
 
 		$view = $this->rest( 'GET', '/wp/v2/posts/' . $id );
@@ -348,8 +349,8 @@ final class PlaySessionFieldsTest extends WP_UnitTestCase {
 			'impossible date dropped'   => [ self::DATE, '2026-02-30', '' ],
 			'free text date dropped'    => [ self::DATE, 'last tuesday', '' ],
 			'date with a time dropped'  => [ self::DATE, '2026-12-05T20:00:00', '' ],
-			'duration kept'             => [ self::DURATION, '95', 95 ],
-			'non-numeric duration is 0' => [ self::DURATION, 'long', 0 ],
+			'duration kept'             => [ self::DURATION, '95 minutes', '95' ],
+			'non-numeric duration is 0' => [ self::DURATION, 'long', '0' ],
 			'session loses its tags'    => [ self::SESSION, '<b>Session 4</b>', 'Session 4' ],
 			'players cleaned'           => [
 				self::PLAYERS,
@@ -416,7 +417,7 @@ final class PlaySessionFieldsTest extends WP_UnitTestCase {
 		$this->assertSame( '2026-12-03', get_post_meta( $fx_a3, self::DATE, true ) );
 
 		foreach ( [ $fx_a1, $fx_a2, $fx_a3 ] as $id ) {
-			$this->assertSame( 50, get_post_meta( $id, self::DURATION, true ), "Play {$id} duration." );
+			$this->assertSame( '50', get_post_meta( $id, self::DURATION, true ), "Play {$id} duration." );
 			$this->assertSame( 'Game night', get_post_meta( $id, self::SESSION, true ), "Play {$id} session." );
 
 			$page = $this->page_content( $id );

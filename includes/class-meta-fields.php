@@ -1065,6 +1065,26 @@ class Meta_Fields {
 				'sanitize'    => 'esc_url_raw',
 				'default'     => '',
 			],
+			// Session fields the Outpost play composer collects. Players and
+			// scores are private and live in Play_Session, not this list.
+			'play_date'                      => [
+				'type'        => 'string',
+				'description' => __( 'Date the session was played, as YYYY-MM-DD.', 'post-kinds-for-indieweb-in-block-themes' ),
+				'sanitize'    => [ $this, 'sanitize_play_date' ],
+				'default'     => '',
+			],
+			'play_duration'                  => [
+				'type'        => 'integer',
+				'description' => __( 'Length of the session in minutes.', 'post-kinds-for-indieweb-in-block-themes' ),
+				'sanitize'    => 'absint',
+				'default'     => 0,
+			],
+			'play_session'                   => [
+				'type'        => 'string',
+				'description' => __( 'Campaign or session label, such as "Session 4".', 'post-kinds-for-indieweb-in-block-themes' ),
+				'sanitize'    => 'sanitize_text_field',
+				'default'     => '',
+			],
 
 			// Craft (issue 249). A craft card decides both rows, so a save
 			// with no craft type or no minutes deletes the row.
@@ -2939,6 +2959,7 @@ class Meta_Fields {
 			}
 
 			Game_Ref::register_meta( $post_type, [ $this, 'auth_callback' ] );
+			Play_Session::register_meta( $post_type, [ $this, 'auth_callback' ] );
 		}
 	}
 
@@ -3259,6 +3280,24 @@ class Meta_Fields {
 		}
 
 		return $value;
+	}
+
+	/**
+	 * Sanitize the date a play session happened: a real calendar date as
+	 * YYYY-MM-DD, or '' for anything else.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $value Value to sanitize.
+	 * @return string Sanitized date.
+	 */
+	public function sanitize_play_date( mixed $value ): string {
+		$value = is_string( $value ) ? trim( $value ) : '';
+		if ( 1 !== preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $parts ) ) {
+			return '';
+		}
+
+		return checkdate( (int) $parts[2], (int) $parts[3], (int) $parts[1] ) ? $value : '';
 	}
 
 	/**
