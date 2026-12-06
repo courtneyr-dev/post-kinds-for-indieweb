@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="tests/phpunit/bootstrap-games-collector.php"
+	backupGlobals="false"
+	colors="true"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="true"
+	convertWarningsToExceptions="true"
+	failOnRisky="true"
+	failOnWarning="true"
+	>
+	<testsuites>
+		<testsuite name="integration-games-collector">
+			<directory suffix="Test.php">./tests/phpunit/integration-games-collector</directory>
+		</testsuite>
+	</testsuites>
+	<php>
+		<const name="PHPUNIT_RUNNING" value="1"/>
+	</php>
+</phpunit>
