@@ -47,6 +47,16 @@ export const FourOfFive = {
 
 export const HalfStarsOutOfTen = {
 	args: { rating: 7.5, maxRating: 10, allowHalf: true },
+	play: async ( { canvasElement } ) => {
+		const group = within( canvasElement ).getByRole( 'radiogroup' );
+		const stars = within( group ).getAllByRole( 'radio' );
+		await expect( stars ).toHaveLength( 10 );
+		for ( const star of stars ) {
+			const { width, height } = star.getBoundingClientRect();
+			await expect( width ).toBeGreaterThanOrEqual( 24 );
+			await expect( height ).toBeGreaterThanOrEqual( 24 );
+		}
+	},
 };
 
 export const Hearts = { args: { rating: 3, style: 'hearts' } };
