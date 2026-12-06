@@ -225,6 +225,7 @@ final class GamesCollectorContractTest extends WP_UnitTestCase {
 		$this->assertTrue( Games_Collector::is_supported_version() );
 		$this->assertTrue( post_type_exists( Games_Collector::POST_TYPE ), 'Games Collector registered gc_game itself.' );
 		$this->assertTrue( function_exists( '\GC\GamesCollector\BGG\insert_game' ) );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 		$this->assertNull( Games_Collector_Writer::gate() );
 
 		$games_pages = get_posts(

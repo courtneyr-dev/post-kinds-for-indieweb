@@ -299,7 +299,8 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 		$this->assertSame( 'pkiw_catalog_type_missing', $result->get_error_code() );
 		$this->assertNotSame( '', $result->get_error_message() );
 		$this->assertSame( 0, $this->lock_rows() );
-		$this->assertSame( 0, (int) wp_count_posts( Games_Collector::POST_TYPE )->draft );
+		global $wpdb;
+		$this->assertSame( 0, (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = %s", Games_Collector::POST_TYPE ) ) );
 	}
 
 	public function test_a_subscriber_is_refused_on_capability(): void {
@@ -496,15 +497,10 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 	 * @param string $status Record status.
 	 */
 	public function test_a_record_in_any_status_is_returned( string $status ): void {
+		global $wpdb;
 		$id = $this->record( 'Harbor Lights', 'publish', '9000001' );
-		$post = [
-			'ID'          => $id,
-			'post_status' => $status,
-		];
-		if ( 'future' === $status ) {
-			$post['post_date'] = gmdate( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS );
-		}
-		wp_update_post( $post );
+		$wpdb->update( $wpdb->posts, [ 'post_status' => $status ], [ 'ID' => $id ] );
+		clean_post_cache( $id );
 		$this->assertSame( $status, get_post_status( $id ) );
 
 		$result = Games_Collector_Writer::create_draft( $this->w1() );
