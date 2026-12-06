@@ -324,9 +324,11 @@ final class Games_Collector {
 	/**
 	 * Remove an unreadable catalog reference from a REST response.
 	 *
-	 * Leaves `edit` context alone: the editor writes back the meta it
-	 * read, and dropping the reference there would erase it on save. That
-	 * context already requires the right to edit the activity.
+	 * Leaves `edit` context alone for a user who may edit the activity:
+	 * the editor writes back the meta it read, and dropping the reference
+	 * there would erase it on save. Core's posts controller already
+	 * requires that right for edit context; the check here covers
+	 * controllers that don't.
 	 *
 	 * @since 1.11.0
 	 *
@@ -335,11 +337,16 @@ final class Games_Collector {
 	 * @param mixed $request  REST request.
 	 * @return mixed
 	 */
-	public static function filter_rest_response( $response, $post, $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundInExtendedClassAfterLastUsed,Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Filter signature.
+	public static function filter_rest_response( $response, $post, $request ) {
 		if ( ! $response instanceof WP_REST_Response ) {
 			return $response;
 		}
-		if ( $request instanceof WP_REST_Request && 'edit' === $request->get_param( 'context' ) ) {
+		if (
+			$request instanceof WP_REST_Request
+			&& 'edit' === $request->get_param( 'context' )
+			&& $post instanceof WP_Post
+			&& current_user_can( 'edit_post', $post->ID )
+		) {
 			return $response;
 		}
 

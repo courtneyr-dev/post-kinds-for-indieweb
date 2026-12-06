@@ -590,4 +590,25 @@ final class GamesCollectorIntegrationTest extends WP_UnitTestCase {
 
 		$this->assertSame( $this->c['C5'], $this->rest_ref( $play, 'edit' )['catalog']['post_id'] );
 	}
+
+	public function test_edit_context_on_a_post_the_user_cannot_edit_still_hides_the_reference(): void {
+		$this->fixtures();
+		$play = $this->play( $this->ref( 'rpggeek:rpgitem:9000005', 'Lantern Wardens Core Rulebook', '', $this->c['C5'] ) );
+		$this->as_role( 'contributor' );
+		$this->assertFalse( current_user_can( 'edit_post', $play ) );
+
+		// Core's posts controller refuses this itself; a custom controller might not.
+		$request = new WP_REST_Request( 'GET', '/wp/v2/posts/' . $play );
+		$request->set_param( 'context', 'edit' );
+		$response = new WP_REST_Response(
+			[
+				'id'   => $play,
+				'meta' => [ Game_Ref::META_KEY => get_post_meta( $play, Game_Ref::META_KEY, true ) ],
+			]
+		);
+
+		$filtered = Games_Collector::filter_rest_response( $response, get_post( $play ), $request );
+
+		$this->assertNull( $filtered->get_data()['meta'][ Game_Ref::META_KEY ]['catalog'] );
+	}
 }
