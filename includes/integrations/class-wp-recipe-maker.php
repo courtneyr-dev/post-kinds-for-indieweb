@@ -128,6 +128,11 @@ class WP_Recipe_Maker {
 			return;
 		}
 
+		// A Daymark Mark the site keeps without a kind takes none from here.
+		if ( Daymark_Marks::keeps_kindless( $post_id ) ) {
+			return;
+		}
+
 		// Check if auto-detection is enabled.
 		$settings = get_option( 'pkiw_settings', [] );
 		if ( empty( $settings['wprm_auto_kind'] ) ) {

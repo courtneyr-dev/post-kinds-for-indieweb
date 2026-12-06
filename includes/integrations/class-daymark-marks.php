@@ -411,8 +411,17 @@ final class Daymark_Marks {
 	}
 
 	/**
-	 * Remove every kind from a Mark when Marks are not classified, including
-	 * the default Note core stamps on each save.
+	 * Remove core's default Note stamp from a Mark when Marks are not
+	 * classified, on each save.
+	 *
+	 * Under `none`, Daymark's writer is off, and the first-block sync, the
+	 * presentation backfill, WP Recipe Maker's auto-kind and a Micropub
+	 * update's inferred kind all check keeps_kindless(). Any other kind on a
+	 * Mark came from a request that named it, which is a per-post choice
+	 * and outranks the site default, so it stays.
+	 *
+	 * Core stamps the term the `default_term_kind` option names. The clear
+	 * matches that term ID, or the taxonomy's registered default slug.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return void
@@ -428,7 +437,17 @@ final class Daymark_Marks {
 			return;
 		}
 
-		if ( [] !== wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'ids' ] ) ) {
+		$kinds = wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'id=>slug' ] );
+		if ( ! is_array( $kinds ) || 1 !== count( $kinds ) ) {
+			return;
+		}
+
+		$taxonomy = get_taxonomy( Taxonomy::TAXONOMY );
+		$stamp    = $taxonomy instanceof \WP_Taxonomy ? $taxonomy->default_term : null;
+		$slug     = is_array( $stamp ) ? (string) ( $stamp['slug'] ?? '' ) : '';
+		$stamp_id = (int) get_option( 'default_term_' . Taxonomy::TAXONOMY );
+		$kind_id  = (int) array_key_first( $kinds );
+		if ( ( $stamp_id > 0 && $stamp_id === $kind_id ) || ( '' !== $slug && $slug === (string) $kinds[ $kind_id ] ) ) {
 			wp_set_object_terms( $post_id, [], Taxonomy::TAXONOMY );
 		}
 	}
