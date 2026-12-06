@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 use PKIW\Checkin_Map;
 use PKIW\Follow_Archive;
+use PKIW\Integrations\WP_Recipe_Maker;
+use PKIW\Micropub_Content_Builder;
 use PKIW\Taxonomy;
 
 /**
@@ -56,11 +58,16 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 				]
 			);
 		}
-		foreach ( [ 'note', 'photo', 'reply', 'repost', 'checkin', 'follow', 'like' ] as $slug ) {
+		foreach ( [ 'note', 'photo', 'reply', 'repost', 'checkin', 'follow', 'like', 'recipe' ] as $slug ) {
 			if ( ! term_exists( $slug, Taxonomy::TAXONOMY ) ) {
 				wp_insert_term( ucfirst( $slug ), Taxonomy::TAXONOMY, [ 'slug' => $slug ] );
 			}
 		}
+		// register_taxonomy() points this option at the Note term on every
+		// request. The test library's _delete_all_data() deletes terms after
+		// each class but keeps options, so a later class would see a deleted
+		// term ID here and core would stamp nothing.
+		update_option( 'default_term_' . Taxonomy::TAXONOMY, (int) get_term_by( 'slug', 'note', Taxonomy::TAXONOMY )->term_id );
 	}
 
 	public function tear_down(): void {
@@ -551,6 +558,85 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 
 		update_option( self::OPTION, [ 'classification' => 'post-kinds' ] );
 		$this->assertTrue( apply_filters( 'daymark_set_post_kind', true ), 'Daymark kind writer back on' );
+	}
+
+	public function test_no_classification_keeps_the_recipe_auto_kind_off_marks(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+		update_option( 'pkiw_settings', [ 'wprm_auto_kind' => true ] );
+		// WP Recipe Maker isn't installed in CI. The filter stands in for its
+		// detection; the integration finds the recipe block by name.
+		add_filter( 'pkiw_recipe_plugin_active', '__return_true' );
+		new WP_Recipe_Maker();
+		$recipe = '<!-- wp:wp-recipe-maker/recipe {"id":4242} /-->';
+
+		$mark = $this->mark( 'mixed', '' );
+		wp_update_post(
+			[
+				'ID'           => $mark,
+				'post_content' => $recipe,
+			]
+		);
+		$this->assertSame( [], $this->kinds( $mark ), 'A Mark with a recipe takes no kind under none' );
+
+		$ordinary = self::factory()->post->create(
+			[
+				'post_status'  => 'publish',
+				'post_content' => $recipe,
+			]
+		);
+		$this->assertSame( [ 'recipe' ], $this->kinds( $ordinary ), 'An ordinary post with a recipe still becomes a recipe' );
+	}
+
+	public function test_no_classification_clears_the_default_note_after_a_slug_change(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+		// An admin renames the Note term's slug and keeps its name. register_taxonomy()
+		// finds it by name, so the option still names it and core still stamps it.
+		$note = get_term_by( 'slug', 'note', Taxonomy::TAXONOMY );
+		wp_update_term( $note->term_id, Taxonomy::TAXONOMY, [ 'slug' => 'status' ] );
+		update_option( 'default_term_' . Taxonomy::TAXONOMY, (int) $note->term_id );
+
+		$id = self::factory()->post->create( [ 'post_status' => 'publish' ] );
+		$this->assertSame( [ 'status' ], $this->kinds( $id ), 'Core stamps the renamed default' );
+		update_post_meta( $id, '_daymark_is_mark', '1' );
+		update_post_meta( $id, '_daymark_primary_type', 'mixed' );
+		do_action( 'daymark_published', $id, [ 'post_id' => $id ] );
+		$this->assertSame( [], $this->kinds( $id ), 'The renamed stamp is cleared from the Mark' );
+
+		wp_update_post(
+			[
+				'ID'           => $id,
+				'post_content' => 'Edited',
+			]
+		);
+		$this->assertSame( [], $this->kinds( $id ), 'A later edit does not bring the stamp back' );
+
+		$ordinary = self::factory()->post->create( [ 'post_status' => 'publish' ] );
+		$this->assertSame( [ 'status' ], $this->kinds( $ordinary ), 'Ordinary posts keep the renamed default' );
+	}
+
+	public function test_no_classification_keeps_micropub_inferred_kinds_off_marks(): void {
+		update_option( self::OPTION, [ 'classification' => 'none' ] );
+		$parent  = [ 'https://example.test/parent' ];
+		$replace = static fn( int $id, array $props ): array => [
+			'action'  => 'update',
+			'url'     => get_permalink( $id ),
+			'replace' => $props,
+		];
+
+		// The Micropub plugin stores an update's properties as mf2_ meta before after_micropub.
+		$mark = $this->mark( 'mixed', '' );
+		update_post_meta( $mark, 'mf2_in-reply-to', $parent );
+		Micropub_Content_Builder::apply( $replace( $mark, [ 'in-reply-to' => $parent ] ), [ 'ID' => $mark ] );
+		$this->assertSame( [], $this->kinds( $mark ), 'An update that adds in-reply-to gives a Mark no kind under none' );
+
+		update_post_meta( $mark, 'mf2_pkiw-kind', [ 'reply' ] );
+		Micropub_Content_Builder::apply( $replace( $mark, [ 'pkiw-kind' => [ 'reply' ] ] ), [ 'ID' => $mark ] );
+		$this->assertSame( [ 'reply' ], $this->kinds( $mark ), 'A kind the client names in the update is a pick and stays' );
+
+		$ordinary = $this->ordinary( 'note' );
+		update_post_meta( $ordinary, 'mf2_in-reply-to', $parent );
+		Micropub_Content_Builder::apply( $replace( $ordinary, [ 'in-reply-to' => $parent ] ), [ 'ID' => $ordinary ] );
+		$this->assertSame( [ 'reply' ], $this->kinds( $ordinary ), 'An ordinary post still takes the inferred kind' );
 	}
 
 	public function test_classic_post_kinds_conflict_guard_still_stops_init(): void {
