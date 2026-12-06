@@ -7,6 +7,7 @@
 - **Prefix:** pk\_
 - **Min WP:** 7.0 | **Min PHP:** 8.2
 - **Repo:** https://github.com/courtneyr-dev/post-kinds-for-indieweb
+- **Project wiki:** Courtney's agent-maintained wiki for this plugin lives in her Obsidian vault at `~/no-icloud/2nd Brain/1. Projects/llm-wiki-post-kinds-for-indieweb/`, outside the repo. Its monthly `wiki-cycle` run reads merged PRs and the vault project folder.
 
 ## What It Does
 
