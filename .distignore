@@ -34,6 +34,7 @@ composer.lock
 package.json
 package-lock.json
 phpunit.xml.dist
+phpunit-daymark.xml.dist
 phpstan.neon
 webpack.config.js
 eslint.config.js
