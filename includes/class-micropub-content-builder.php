@@ -257,6 +257,18 @@ final class Micropub_Content_Builder {
 		}
 
 		$properties = self::stored_properties( $post_id );
+
+		// A Daymark Mark the site keeps without a kind takes only a kind the
+		// update names in `pkiw-kind`, never one inferred from properties.
+		if ( Integrations\Daymark_Marks::keeps_kindless( $post_id ) ) {
+			$explicit = in_array( 'pkiw-kind', $named, true ) ? self::explicit_kind( $properties ) : null;
+			$taxonomy = Plugin::get_instance()->get_taxonomy();
+			if ( null !== $explicit && null !== $taxonomy && $taxonomy->is_valid_kind( $explicit ) ) {
+				$taxonomy->set_post_kind( $post_id, $explicit );
+			}
+			return;
+		}
+
 		if ( in_array( 'pkiw-kind', $named, true ) ) {
 			self::assign_kind_term( $post_id, $properties );
 			return;
