@@ -2937,6 +2937,8 @@ class Meta_Fields {
 
 				register_post_meta( $post_type, $meta_key, $args );
 			}
+
+			Game_Ref::register_meta( $post_type, [ $this, 'auth_callback' ] );
 		}
 	}
 

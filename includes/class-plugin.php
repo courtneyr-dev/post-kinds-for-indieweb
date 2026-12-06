@@ -456,6 +456,9 @@ final class Plugin {
 			$this->card_meta_sync = new Card_Meta_Sync();
 		}
 
+		// game_ref: saving one mirrors the per-provider play keys.
+		Game_Ref::register();
+
 		// Featured image from kind artwork (sideloads once per URL,
 		// respects editorial choice — see Featured_Artwork).
 		if ( class_exists( __NAMESPACE__ . '\\Featured_Artwork' ) ) {

@@ -227,6 +227,10 @@ class BoardGameGeek extends API_Base {
 	/**
 	 * Get BGG game URL.
 	 *
+	 * Each item type cites its own page through Game_Ref: an expansion or
+	 * version keeps its own path and an RPG item cites rpggeek.com. Any
+	 * other type keeps the `/boardgame/` URL it had before.
+	 *
 	 * @param string $id   Game ID.
 	 * @param string $type Game type.
 	 * @return string Game URL.
@@ -236,11 +240,11 @@ class BoardGameGeek extends API_Base {
 			return '';
 		}
 
-		$base = 'videogame' === $type
-			? 'https://videogamegeek.com/videogame/'
-			: 'https://boardgamegeek.com/boardgame/';
+		$ref = \PKIW\Game_Ref::from_geek_type( $type, $id );
 
-		return $base . $id;
+		return null !== $ref
+			? \PKIW\Game_Ref::citation_url( $ref )
+			: 'https://boardgamegeek.com/boardgame/' . $id;
 	}
 
 	/**

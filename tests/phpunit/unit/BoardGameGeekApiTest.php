@@ -208,6 +208,42 @@ class BoardGameGeekApiTest extends ApiTestCase {
 	}
 
 	/**
+	 * Each BGG XML item type cites its own page, never /boardgame/ for an
+	 * RPG item, an expansion or a version (kickoff §4 item 3).
+	 *
+	 * @return array<string, array{string, string, string}>
+	 */
+	public function geek_item_urls(): array {
+		return [
+			'FX-W5 rpgitem'         => [ 'rpgitem', '9000005', 'https://rpggeek.com/rpgitem/9000005' ],
+			'FX-W3 expansion'       => [ 'boardgameexpansion', '9000003', 'https://boardgamegeek.com/boardgameexpansion/9000003' ],
+			'bgg version'           => [ 'boardgameversion', '9000012', 'https://boardgamegeek.com/boardgameversion/9000012' ],
+			'FX-W1 boardgame'       => [ 'boardgame', '9000001', 'https://boardgamegeek.com/boardgame/9000001' ],
+			'videogame'             => [ 'videogame', '9000013', 'https://videogamegeek.com/videogame/9000013' ],
+			'unknown type: as 1.10' => [ 'boardgameaccessory', '9000015', 'https://boardgamegeek.com/boardgame/9000015' ],
+		];
+	}
+
+	/**
+	 * @dataProvider geek_item_urls
+	 *
+	 * @param string $type     BGG XML API item type.
+	 * @param string $id       Item ID.
+	 * @param string $expected Citation URL.
+	 */
+	public function test_normalize_result_cites_each_item_type_on_its_own_page( string $type, string $id, string $expected ): void {
+		$normalized = $this->api->normalize_result(
+			[
+				'id'   => $id,
+				'name' => 'Fixture',
+				'type' => $type,
+			]
+		);
+
+		$this->assertSame( $expected, $normalized['url'] );
+	}
+
+	/**
 	 * Test is_configured returns false without token.
 	 */
 	public function test_is_configured_returns_false_without_token(): void {
