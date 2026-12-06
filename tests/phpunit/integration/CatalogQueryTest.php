@@ -206,7 +206,9 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 
 	/** A logged-out visitor gets the same live list and markup as a subscriber or an administrator. */
 	public function test_every_viewer_gets_the_same_live_query(): void {
-		$this->activity( 'play', $this->c['FX-C1'], 'Harbor Lights', '1998', 'publish' );
+		foreach ( [ 'FX-C1', 'FX-C2', 'FX-C3' ] as $name ) {
+			$this->activity( 'review', $this->c[ $name ], 'Harbor Lights', '1998', 'publish' );
+		}
 		$results = [];
 		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
 			wp_set_current_user( $user );
@@ -333,28 +335,37 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 
 	/**
 	 * Each listed record shows the snapshot of the newest public activity
-	 * that links it, or its title alone; never a catalog URL or image.
+	 * that links it. A record no public activity links has no snapshot, so
+	 * it shows nothing: never its live title, a catalog URL or an image.
 	 */
 	public function test_live_items_show_public_snapshots_and_no_catalog_url(): void {
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', 0 );
 		set_post_thumbnail( $this->c['FX-C1'], $image );
 		set_post_thumbnail( $this->c['FX-C3'], $image );
+		wp_update_post(
+			[
+				'ID'         => $this->c['FX-C3'],
+				'post_title' => 'Live Title Leak',
+			]
+		);
 		$this->activity( 'play', $this->c['FX-C1'], 'Harbor Lights', '1998', 'publish', '', '2026-11-01 10:00:00' );
 		$this->activity( 'review', $this->c['FX-C1'], 'Harbor Lights (newest)', '1998', 'publish', '', '2026-11-20 10:00:00' );
 		$this->activity( 'play', $this->c['FX-C3'], 'Private Title Leak', '2021', 'private', '', '2026-11-25 10:00:00' );
 
+		$this->assertSame( $this->ids( 'FX-C1', 'FX-C2', 'FX-C3' ), Catalog_Collection::record_ids( [ 'players' => 2 ] ), 'The filter still matches every public record.' );
 		$items = Catalog_Collection::items( [ 'players' => 2 ] );
-		$this->assertCount( 3, $items );
-		$this->assertSame( [ 'Harbor Lights (newest)', 'Harbor Lights', 'Harbor Lights' ], array_column( $items, 'title' ) );
-		$this->assertSame( [ 'https://boardgamegeek.com/boardgame/9000001', '', '' ], array_column( $items, 'url' ) );
-		$this->assertSame( [ self::FX_C1_COVER, '', '' ], array_column( $items, 'cover_url' ) );
-		$this->assertSame( [ '1998', '', '' ], array_column( $items, 'year' ) );
-		$this->assertSame( [ 0, 0, 0 ], array_column( $items, 'post_id' ) );
-		$this->assertSame( [ 0, 0, 0 ], array_column( $items, 'media_id' ) );
+		$this->assertCount( 1, $items );
+		$this->assertSame( [ 'Harbor Lights (newest)' ], array_column( $items, 'title' ) );
+		$this->assertSame( [ 'https://boardgamegeek.com/boardgame/9000001' ], array_column( $items, 'url' ) );
+		$this->assertSame( [ self::FX_C1_COVER ], array_column( $items, 'cover_url' ) );
+		$this->assertSame( [ '1998' ], array_column( $items, 'year' ) );
+		$this->assertSame( [ 0 ], array_column( $items, 'post_id' ) );
+		$this->assertSame( [ 0 ], array_column( $items, 'media_id' ) );
 
 		$html = Catalog_Collection::render( [ 'players' => 2 ] );
 		$this->assertStringStartsWith( '<div class="pkiw-collection pkiw-collection--query">', $html );
-		$this->assertSame( 3, substr_count( $html, 'pkiw-collection-item h-cite' ) );
+		$this->assertSame( 1, substr_count( $html, 'pkiw-collection-item h-cite' ) );
+		$this->assertStringNotContainsString( 'Live Title Leak', $html );
 		$this->assertSame( 1, substr_count( $html, '<img' ) );
 		$this->assertStringContainsString( 'src="' . self::FX_C1_COVER . '"', $html );
 		$this->assertStringNotContainsString( 'Private Title Leak', $html );
@@ -396,6 +407,7 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 
 		$this->assertSame( [ 'Curated Harbor Lights', 'Curated external item' ], array_column( Collection_Items::items( $collection ), 'title' ) );
 		$this->assertSame( $this->ids( 'FX-C3' ), Catalog_Collection::record_ids( [ 'players' => 5 ] ) );
+		$this->activity( 'review', $this->c['FX-C3'], 'Harbor Lights', '1998', 'publish' );
 
 		$live = Catalog_Collection::render( [ 'players' => 5 ] );
 		$this->assertStringNotContainsString( 'Curated', $live );
