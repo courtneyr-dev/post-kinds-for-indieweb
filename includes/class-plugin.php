@@ -856,6 +856,12 @@ final class Plugin {
 			( new Integrations\Daymark_Marks() )->register();
 		}
 
+		// Games Collector: the local `/lookup/game` source registers only
+		// while Games Collector is active. The game_ref visibility filter
+		// registers either way, so a catalog reference stays hidden from
+		// readers who can't read the record after Games Collector is off.
+		Integrations\Games_Collector::maybe_register();
+
 		/**
 		 * Fires after third-party integrations are initialized.
 		 *
