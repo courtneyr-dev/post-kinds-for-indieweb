@@ -35,10 +35,13 @@ final class GameRefMetaTest extends WP_UnitTestCase {
 		( new \PKIW\Meta_Fields() )->register_meta_fields();
 		Game_Ref::register();
 		\PKIW\register_play_kind();
+		// A server an earlier test built keeps the posts schema it cached then.
+		$GLOBALS['wp_rest_server'] = null;
 	}
 
 	public function tear_down(): void {
 		wp_set_current_user( 0 );
+		$GLOBALS['wp_rest_server'] = null;
 		parent::tear_down();
 	}
 
