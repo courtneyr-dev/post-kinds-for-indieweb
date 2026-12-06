@@ -35,14 +35,27 @@ final class GameRefMetaTest extends WP_UnitTestCase {
 		( new \PKIW\Meta_Fields() )->register_meta_fields();
 		Game_Ref::register();
 		\PKIW\register_play_kind();
-		// A server an earlier test built keeps the posts schema it cached then.
-		$GLOBALS['wp_rest_server'] = null;
+		$this->drop_cached_posts_schema();
 	}
 
 	public function tear_down(): void {
 		wp_set_current_user( 0 );
-		$GLOBALS['wp_rest_server'] = null;
+		$this->drop_cached_posts_schema();
 		parent::tear_down();
+	}
+
+	/**
+	 * Drop the REST server and the posts controller an earlier test built.
+	 *
+	 * The controller caches its schema and lives on the `post` type object,
+	 * which outlives the server: the test library unregisters every meta key
+	 * after each test but keeps plugin post types. A controller first built
+	 * while no meta was registered serves a schema with no meta properties
+	 * until it's dropped.
+	 */
+	private function drop_cached_posts_schema(): void {
+		$GLOBALS['wp_rest_server']                       = null;
+		get_post_type_object( 'post' )->rest_controller = null;
 	}
 
 	/**
