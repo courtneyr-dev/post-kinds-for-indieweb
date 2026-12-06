@@ -76,6 +76,7 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		unregister_setting( 'pkiw_settings', self::OPTION );
 		unregister_post_meta( 'post', self::POST_META );
 		$GLOBALS['wp_rest_server'] = null;
+		wp_set_current_user( 0 );
 		parent::tear_down();
 	}
 
@@ -594,6 +595,8 @@ final class DaymarkMarkPolicyTest extends WP_UnitTestCase {
 		$note = get_term_by( 'slug', 'note', Taxonomy::TAXONOMY );
 		wp_update_term( $note->term_id, Taxonomy::TAXONOMY, [ 'slug' => 'status' ] );
 		update_option( 'default_term_' . Taxonomy::TAXONOMY, (int) $note->term_id );
+		// wp_insert_post() adds the default term only for a user who may assign kinds.
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 
 		$id = self::factory()->post->create( [ 'post_status' => 'publish' ] );
 		$this->assertSame( [ 'status' ], $this->kinds( $id ), 'Core stamps the renamed default' );
