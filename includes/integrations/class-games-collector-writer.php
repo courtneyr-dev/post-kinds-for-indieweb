@@ -62,7 +62,7 @@ final class Games_Collector_Writer {
 	private const META = [
 		'min_players' => '_gc_min_players',
 		'max_players' => '_gc_max_players',
-		'age'         => '_gc_min_age',
+		'age'         => '_gc_age',
 		'link'        => '_gc_link',
 		'bgg_id'      => '_gc_bgg_id',
 		'time'        => '_gc_time',
