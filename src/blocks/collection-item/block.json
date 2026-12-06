@@ -40,6 +40,9 @@
 		"headingLevel": {
 			"type": "integer",
 			"default": 2
+		},
+		"gameRef": {
+			"type": "object"
 		}
 	},
 	"supports": {

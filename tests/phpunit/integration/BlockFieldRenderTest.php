@@ -120,6 +120,7 @@ final class BlockFieldRenderTest extends WP_UnitTestCase {
 				'mediaId'      => 'an internal reference ignores the stored mediaId and reads the referenced featured image only after the reference passes its public gate',
 				'addedAt'      => 'addedAt is storage-only ordering data and is never printed',
 				'headingLevel' => 'headingLevel selects the heading tag name and is never printed as text',
+				'gameRef'      => 'typed object; the sampler gives a flat string, which names no catalog record, so the item resolves through postId and the sample never prints. CollectionCatalogItemTest covers a real game_ref',
 			],
 			'post-kinds-indieweb/drink-card'        => [
 				'venueUrl'        => 'privacy-aware by design: the venue link renders only when the post\'s geo_privacy resolves to public (or the viewer can edit_post); the url tier of Meta_Fields::get_visible_location_fields()',
