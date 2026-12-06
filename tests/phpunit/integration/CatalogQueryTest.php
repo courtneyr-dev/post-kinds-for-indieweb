@@ -82,8 +82,7 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->c['FX-C5'] = $this->record( 'Lantern Wardens Core Rulebook', 'private', $this->gc_meta( '9000005', 1, 5, 12, '60' ), [ 'cooperative', 'family' ] );
 		$this->c['FX-C6'] = $this->record( 'Glasshouse Garden', 'publish', $this->gc_meta( '9000010', 2, 4, 8, '30' ), [ 'cooperative', 'family' ], 'fixture-pass' );
 
-		// Positive cases read as a logged-in reader: Games_Collector::is_readable_record() needs read_post, which no visitor holds.
-		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+		wp_set_current_user( 0 );
 		Collection_Items::reset_cache();
 	}
 
@@ -205,6 +204,19 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->assertSame( $this->ids( 'FX-C1', 'FX-C2', 'FX-C3' ), Catalog_Collection::record_ids( [] ) );
 	}
 
+	/** A logged-out visitor gets the same live list and markup as a subscriber or an administrator. */
+	public function test_every_viewer_gets_the_same_live_query(): void {
+		$this->activity( 'play', $this->c['FX-C1'], 'Harbor Lights', '1998', 'publish' );
+		$results = [];
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
+			wp_set_current_user( $user );
+			$results[] = [ Catalog_Collection::record_ids( [ 'players' => 2 ] ), Catalog_Collection::render( [ 'players' => 2 ] ) ];
+		}
+
+		$this->assertSame( $this->ids( 'FX-C1', 'FX-C2', 'FX-C3' ), $results[0][0], 'A visitor sees every public record.' );
+		$this->assertSame( 3, substr_count( $results[0][1], 'pkiw-collection-item h-cite' ) );
+		$this->assertSame( [ $results[0], $results[0], $results[0] ], $results );
+	}
 	/** Draft, private, password-protected and trashed records never list, for a visitor, a subscriber or an administrator. */
 	public function test_non_public_records_never_list(): void {
 		$trashed = $this->record( 'Trashed record', 'publish', $this->gc_meta( '9000001', 1, 8, 8, '20' ), [ 'cooperative' ] );

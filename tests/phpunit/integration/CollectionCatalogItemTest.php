@@ -75,8 +75,7 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->c['FX-C5'] = $this->record( 'Lantern Wardens Core Rulebook', 'private' );
 		$this->c['FX-C6'] = $this->record( 'Glasshouse Garden', 'publish', 'fixture-pass' );
 
-		// Positive cases read as a logged-in reader: Games_Collector::is_readable_record() needs read_post, which no visitor holds.
-		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+		wp_set_current_user( 0 );
 		Collection_Items::reset_cache();
 	}
 
@@ -276,8 +275,9 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		}
 	}
 
-	/** A record the viewer may not read renders nothing, even when published. */
-	public function test_a_record_the_viewer_may_not_read_renders_nothing(): void {
+	/** Contract rule 5: a public record the viewer may not read still renders its snapshot, and only its snapshot. */
+	public function test_a_record_the_viewer_may_not_read_still_renders_only_its_snapshot(): void {
+		$this->featured_image( $this->c['FX-C1'], $this->c['FX-C1'] );
 		add_filter(
 			'map_meta_cap',
 			function ( $caps, $cap, $user_id, $args ) {
@@ -291,7 +291,54 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 			4
 		);
 
-		$this->assertSame( '', $this->render( [ 'gameRef' => $this->fx_c1_ref() ] ) );
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ) ] as $user ) {
+			wp_set_current_user( $user );
+			$this->assertFalse( current_user_can( 'read_post', $this->c['FX-C1'] ) );
+			$html = $this->render( [ 'gameRef' => $this->fx_c1_ref() ] );
+			$this->assertStringContainsString( '<h2 class="pkiw-collection-item__title p-name"><a class="pkiw-collection-item__link u-url" href="https://boardgamegeek.com/boardgame/9000001">Harbor Lights</a></h2>', $html, 'user ' . $user );
+			$this->assertStringContainsString( 'src="' . self::FX_C1_COVER . '"', $html );
+			$this->assert_no_catalog_url( $html, [ $this->c['FX-C1'] ] );
+		}
+	}
+
+	/** A visitor, a subscriber and an administrator see the same snapshot for a public record. */
+	public function test_every_viewer_sees_the_same_snapshot(): void {
+		$this->featured_image( $this->c['FX-C1'], $this->c['FX-C1'] );
+		$renders = [];
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
+			wp_set_current_user( $user );
+			$renders[] = $this->render( [ 'gameRef' => $this->fx_c1_ref() ] );
+		}
+
+		$this->assertStringContainsString( '>Harbor Lights</a></h2>', $renders[0], 'A logged-out visitor sees the snapshot.' );
+		$this->assertStringContainsString( '<p class="pkiw-collection-item__year">1998</p>', $renders[0] );
+		$this->assertSame( [ $renders[0], $renders[0], $renders[0] ], $renders );
+		$this->assert_no_catalog_url( $renders[0], [ $this->c['FX-C1'] ] );
+	}
+
+	/** The public rule drops only the capability check; the readable rule keeps it. */
+	public function test_the_public_rule_does_not_loosen_the_readable_rule(): void {
+		$public  = get_post( $this->c['FX-C1'] );
+		$private = get_post( $this->c['FX-C5'] );
+		$locked  = get_post( $this->c['FX-C6'] );
+
+		wp_set_current_user( 0 );
+		$this->assertTrue( Games_Collector::is_public_record( $public ) );
+		$this->assertFalse( Games_Collector::is_readable_record( $public ), 'A visitor holds no read_post.' );
+		$this->assertNull( Games_Collector::readable_record( $public->ID ) );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+		$this->assertTrue( Games_Collector::is_public_record( $public ) );
+		$this->assertTrue( Games_Collector::is_readable_record( $public ) );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		foreach ( [ $private, $locked, null, 'gc_game', self::factory()->post->get_object_by_id( self::factory()->post->create() ) ] as $other ) {
+			$this->assertFalse( Games_Collector::is_public_record( $other ) );
+			$this->assertFalse( Games_Collector::is_readable_record( $other ) );
+		}
+
+		unregister_post_type( Games_Collector::POST_TYPE );
+		$this->assertFalse( Games_Collector::is_public_record( $public ) );
 	}
 
 	/** With Games Collector off, the record can't be checked, so the item renders nothing. */
