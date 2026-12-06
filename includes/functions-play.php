@@ -2,11 +2,14 @@
 /**
  * Play kind: archive groups, facts and labels.
  *
- * A play is a video game or a board game by the provider IDs it stores:
- * a RAWG or Steam ID makes it a video game, a BoardGameGeek ID a board
- * game, and a video game ID wins when a play has both. The archive sorts
- * by that rule in SQL, and play_group() and play_group_of_attrs() give the
- * same answer in PHP for one post or one card.
+ * A play is a video game or a board game. An explicit game_ref
+ * classification decides first: 'video' files a play as a video game, and
+ * tabletop, card, dice and the RPG classifications as a board game. With no
+ * classification, the provider IDs it stores decide: a RAWG or Steam ID
+ * makes it a video game, a BoardGameGeek ID a board game, and a video game
+ * ID wins when a play has both. The archive sorts by that rule in SQL, and
+ * play_group() gives the same answer in PHP for one post.
+ * play_group_of_attrs() applies the ID rule to one card.
  *
  * @package PKIW
  * @since 1.9.0
@@ -39,6 +42,31 @@ const PLAY_GROUP_SOURCE = 'play_type';
 const PLAY_GROUP_META = [
 	'video' => [ '_pkiw_play_rawg_id', '_pkiw_play_steam_id' ],
 	'board' => [ '_pkiw_play_bgg_id' ],
+];
+
+/**
+ * The row a saved game_ref's classification is mirrored to.
+ *
+ * SQL can't read one field of the serialized game_ref exactly, so the
+ * archive and play_group() both read this scalar row instead. Only the
+ * game_ref save hooks write it.
+ *
+ * @since 1.11.0
+ */
+const PLAY_CLASSIFICATION_META = '_pkiw_game_classification';
+
+/**
+ * The game_ref classifications by the play group they file in.
+ *
+ * 'board' is the group the courtneyr-child board spine reads
+ * (inc/play-board.php). Every value in Game_Ref::CLASSIFICATIONS but ''
+ * appears once.
+ *
+ * @since 1.11.0
+ */
+const PLAY_CLASSIFICATION_GROUPS = [
+	'video' => [ 'video' ],
+	'board' => [ 'tabletop', 'card', 'dice', 'rpg', 'solo-rpg', 'journaling-rpg' ],
 ];
 
 /**
@@ -84,7 +112,9 @@ function play_group_source(): Cases_Source {
 			array_keys( PLAY_GROUP_META ),
 			Label_Mode::map( static fn(): array => play_group_labels() ),
 			'',
-			true
+			true,
+			PLAY_CLASSIFICATION_META,
+			PLAY_CLASSIFICATION_GROUPS
 		);
 	}
 
@@ -118,6 +148,73 @@ function play_group_labels(): array {
 function register_play_kind(): void {
 	Grouped_Archive::register_source( play_group_source(), 'play' );
 	Kind_Facts::register( 'play', __NAMESPACE__ . '\\play_facts' );
+	add_action( 'added_post_meta', __NAMESPACE__ . '\\mirror_game_classification', 10, 4 );
+	add_action( 'updated_post_meta', __NAMESPACE__ . '\\mirror_game_classification', 10, 4 );
+	add_action( 'deleted_post_meta', __NAMESPACE__ . '\\drop_game_classification', 10, 3 );
+}
+
+/**
+ * Mirror a saved game_ref's classification into its scalar row.
+ *
+ * Hooked to `added_post_meta` and `updated_post_meta`. Writes the
+ * sanitized classification, or deletes the row when the ref has none, on
+ * post types where game_ref is registered.
+ *
+ * @since 1.11.0
+ *
+ * @param int    $meta_id    Meta ID. Unused.
+ * @param int    $post_id    Post ID.
+ * @param string $meta_key   Meta key.
+ * @param mixed  $meta_value Saved value.
+ * @return void
+ */
+function mirror_game_classification( $meta_id, $post_id, $meta_key, $meta_value ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- Hook signature.
+	if ( Game_Ref::META_KEY !== $meta_key || ! game_ref_registered_for( (int) $post_id ) ) {
+		return;
+	}
+
+	$classification = Game_Ref::sanitize( $meta_value )['classification'];
+	if ( '' === $classification ) {
+		delete_post_meta( (int) $post_id, PLAY_CLASSIFICATION_META );
+		return;
+	}
+
+	update_post_meta( (int) $post_id, PLAY_CLASSIFICATION_META, $classification );
+}
+
+/**
+ * Delete the classification row when its game_ref is deleted.
+ *
+ * Hooked to `deleted_post_meta`. Unlike the provider keys, which the card
+ * also writes, the row has no other source, so it goes with the ref.
+ *
+ * @since 1.11.0
+ *
+ * @param string[] $meta_ids Meta IDs. Unused.
+ * @param int      $post_id  Post ID.
+ * @param string   $meta_key Meta key.
+ * @return void
+ */
+function drop_game_classification( $meta_ids, $post_id, $meta_key ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- Hook signature.
+	if ( Game_Ref::META_KEY !== $meta_key ) {
+		return;
+	}
+
+	delete_post_meta( (int) $post_id, PLAY_CLASSIFICATION_META );
+}
+
+/**
+ * Whether a post's type registers the game_ref meta.
+ *
+ * @since 1.11.0
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function game_ref_registered_for( int $post_id ): bool {
+	$post_type = get_post_type( $post_id );
+
+	return false !== $post_type && registered_meta_key_exists( 'post', Game_Ref::META_KEY, $post_type );
 }
 
 /**
@@ -125,8 +222,10 @@ function register_play_kind(): void {
  *
  * '' unless the post has the play kind, so a watch post that kept a RAWG
  * ID from an earlier kind files nowhere. Otherwise the same rule the
- * archive's SQL sorts by, read from the stored rows: the first group with
- * a row that isn't blank.
+ * archive's SQL sorts by, read from the stored rows: the group the
+ * classification row names exactly, else the first group with a provider
+ * ID row that isn't blank. A play with no classification keeps the group
+ * the IDs give it.
  *
  * This reads the play source directly. A site that swaps the play
  * archive's source through `pkiw_archive_group_source` changes the
@@ -149,13 +248,15 @@ function play_group( int $post_id ): string {
 /**
  * A play card's group from its attributes: 'video', 'board' or ''.
  *
- * The same video-first rule as play_group(). An attribute names a provider
+ * The same video-first ID rule as play_group(). An attribute names a provider
  * when Card_Meta_Sync would store a non-empty row for it: a string that
  * stays non-empty after the clean, unslash and key sanitizer that write
  * runs. After any save path the card syncs through, this matches
- * play_group() for the post, with one exception: a card that names no
+ * play_group() for the post, with two exceptions: a card that names no
  * provider leaves the IDs the sidebar or Quick Post stored, so the post
- * can have a group while its card has none.
+ * can have a group while its card has none; and a card holds no game_ref
+ * classification, so a classified play can file in another group than its
+ * card's IDs name.
  *
  * @since 1.9.0
  *
@@ -285,7 +386,8 @@ function play_card_attrs( int $post_id ): ?array {
 }
 
 /**
- * The group a play post's provider IDs name, for facts a visitor may see.
+ * The group a play post's classification or provider IDs name, for facts
+ * a visitor may see: the same rule and rows as play_group().
  *
  * Unlike play_group(), this ignores the post password: play_facts() runs
  * only after Kind_Facts::can_show(), so an unlocked visitor and an editor
@@ -299,6 +401,16 @@ function play_card_attrs( int $post_id ): ?array {
 function play_facts_group( int $post_id ): string {
 	if ( ! has_term( 'play', Taxonomy::TAXONOMY, $post_id ) ) {
 		return '';
+	}
+
+	$classified = array_map(
+		static fn( $value ): string => is_scalar( $value ) ? (string) $value : '',
+		(array) get_metadata_raw( 'post', $post_id, PLAY_CLASSIFICATION_META, false )
+	);
+	foreach ( PLAY_CLASSIFICATION_GROUPS as $group => $values ) {
+		if ( [] !== array_intersect( $classified, $values ) ) {
+			return (string) $group;
+		}
 	}
 
 	foreach ( PLAY_GROUP_META as $group => $keys ) {
