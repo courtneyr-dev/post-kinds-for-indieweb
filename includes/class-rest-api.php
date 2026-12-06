@@ -326,7 +326,7 @@ class REST_API {
 						'required'    => false,
 						'type'        => 'string',
 						'default'     => 'bgg',
-						'enum'        => [ 'bgg', 'rawg' ],
+						'enum'        => self::game_sources(),
 						'description' => __( 'API source (bgg for BoardGameGeek, rawg for RAWG.io)', 'post-kinds-for-indieweb-in-block-themes' ),
 					],
 					'type'   => [
@@ -927,6 +927,37 @@ class REST_API {
 	 */
 	public function can_edit_posts(): bool {
 		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Sources `/lookup/game` accepts.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @return string[]
+	 */
+	public static function game_sources(): array {
+		$defaults = [ 'bgg', 'rawg' ];
+
+		/**
+		 * Filters the sources `/lookup/game` accepts.
+		 *
+		 * The Games Collector integration adds `local` while Games
+		 * Collector is active. Every source but `bgg` and `rawg` needs a
+		 * `pkiw_lookup_game_pre` callback to answer it.
+		 *
+		 * @since 1.11.0
+		 *
+		 * @param string[] $sources Default `bgg`, `rawg`.
+		 */
+		$sources = apply_filters( 'pkiw_lookup_game_sources', $defaults );
+		if ( ! is_array( $sources ) ) {
+			return $defaults;
+		}
+
+		$sources = array_values( array_unique( array_filter( array_map( 'strval', $sources ), 'strlen' ) ) );
+
+		return [] === $sources ? $defaults : $sources;
 	}
 
 	/**
@@ -1995,6 +2026,23 @@ class REST_API {
 				__( 'Either search query (q) or game ID (id) is required.', 'post-kinds-for-indieweb-in-block-themes' ),
 				[ 'status' => 400 ]
 			);
+		}
+
+		/**
+		 * Filters a game lookup before the built-in sources run.
+		 *
+		 * Return a response or WP_Error to answer the request, or null to
+		 * let BoardGameGeek or RAWG answer it. The Games Collector
+		 * integration answers `source=local` here.
+		 *
+		 * @since 1.11.0
+		 *
+		 * @param mixed            $pre     Default null.
+		 * @param \WP_REST_Request $request Lookup request.
+		 */
+		$pre = apply_filters( 'pkiw_lookup_game_pre', null, $request );
+		if ( null !== $pre ) {
+			return rest_ensure_response( $pre );
 		}
 
 		try {
