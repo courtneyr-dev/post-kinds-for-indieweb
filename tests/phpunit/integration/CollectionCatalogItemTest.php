@@ -75,7 +75,8 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->c['FX-C5'] = $this->record( 'Lantern Wardens Core Rulebook', 'private' );
 		$this->c['FX-C6'] = $this->record( 'Glasshouse Garden', 'publish', 'fixture-pass' );
 
-		wp_set_current_user( 0 );
+		// Positive cases read as a logged-in reader: Games_Collector::is_readable_record() needs read_post, which no visitor holds.
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
 		Collection_Items::reset_cache();
 	}
 
@@ -243,7 +244,7 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $items[0]['media_id'], 'A catalog item uses no media-library image.' );
 	}
 
-	/** Each non-public catalog status renders nothing, for a visitor and for an administrator. */
+	/** Each non-public catalog status renders nothing, for a visitor, a subscriber and an administrator. */
 	public function test_each_non_public_status_renders_nothing(): void {
 		$cases = [
 			'draft'    => $this->record( 'Draft record', 'draft' ),
@@ -265,7 +266,7 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		wp_delete_post( $cases['deleted'], true );
 		$this->assertSame( 'future', get_post_status( $cases['future'] ) );
 
-		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
 			wp_set_current_user( $user );
 			foreach ( $cases as $status => $record ) {
 				$attributes = [ 'gameRef' => $this->ref( $record, 'bgg', 'boardgame', '9000001', 'Snapshot of ' . $status, 'https://boardgamegeek.com/boardgame/9000001', '1998', self::FX_C1_COVER ) ];

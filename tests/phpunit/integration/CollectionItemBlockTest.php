@@ -62,7 +62,7 @@ final class CollectionItemBlockTest extends WP_UnitTestCase {
 			array_intersect_key( $type->attributes, array_flip( [ 'postId', 'title', 'date', 'source', 'url', 'mediaId', 'addedAt', 'headingLevel' ] ) )
 		);
 		$this->assertSame(
-			[ 'postId', 'title', 'date', 'source', 'url', 'mediaId', 'addedAt', 'headingLevel' ],
+			[ 'postId', 'title', 'date', 'source', 'url', 'mediaId', 'addedAt', 'headingLevel', 'gameRef' ],
 			array_values( array_diff( array_keys( $type->attributes ), [ 'lock', 'metadata', 'className', 'style' ] ) )
 		);
 	}

@@ -82,7 +82,8 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->c['FX-C5'] = $this->record( 'Lantern Wardens Core Rulebook', 'private', $this->gc_meta( '9000005', 1, 5, 12, '60' ), [ 'cooperative', 'family' ] );
 		$this->c['FX-C6'] = $this->record( 'Glasshouse Garden', 'publish', $this->gc_meta( '9000010', 2, 4, 8, '30' ), [ 'cooperative', 'family' ], 'fixture-pass' );
 
-		wp_set_current_user( 0 );
+		// Positive cases read as a logged-in reader: Games_Collector::is_readable_record() needs read_post, which no visitor holds.
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
 		Collection_Items::reset_cache();
 	}
 
@@ -204,13 +205,13 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->assertSame( $this->ids( 'FX-C1', 'FX-C2', 'FX-C3' ), Catalog_Collection::record_ids( [] ) );
 	}
 
-	/** Draft, private, password-protected and trashed records never list, for a visitor or an administrator. */
+	/** Draft, private, password-protected and trashed records never list, for a visitor, a subscriber or an administrator. */
 	public function test_non_public_records_never_list(): void {
 		$trashed = $this->record( 'Trashed record', 'publish', $this->gc_meta( '9000001', 1, 8, 8, '20' ), [ 'cooperative' ] );
 		wp_trash_post( $trashed );
 		$filters = [ [], [ 'attribute' => 'cooperative' ], [ 'players' => 2 ], [ 'minutes' => 60 ], [ 'unplayed' => true ] ];
 
-		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ), self::factory()->user->create( [ 'role' => 'administrator' ] ) ] as $user ) {
 			wp_set_current_user( $user );
 			foreach ( $filters as $filter ) {
 				$ids = Catalog_Collection::record_ids( $filter );
