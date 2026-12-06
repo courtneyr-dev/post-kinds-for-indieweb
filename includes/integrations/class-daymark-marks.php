@@ -411,8 +411,12 @@ final class Daymark_Marks {
 	}
 
 	/**
-	 * Remove every kind from a Mark when Marks are not classified, including
-	 * the default Note core stamps on each save.
+	 * Remove core's default Note stamp from a Mark when Marks are not
+	 * classified, on each save.
+	 *
+	 * Under `none`, Daymark's writer is off and auto_kind_status() blocks
+	 * the automatic writers, so a Mark's only other kind is one a person
+	 * picked. That per-post choice outranks the site default, so it stays.
 	 *
 	 * @param int $post_id Post ID.
 	 * @return void
@@ -428,7 +432,8 @@ final class Daymark_Marks {
 			return;
 		}
 
-		if ( [] !== wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'ids' ] ) ) {
+		$default = (int) get_option( 'default_term_' . Taxonomy::TAXONOMY );
+		if ( [ $default ] === array_map( 'intval', (array) wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'ids' ] ) ) ) {
 			wp_set_object_terms( $post_id, [], Taxonomy::TAXONOMY );
 		}
 	}
