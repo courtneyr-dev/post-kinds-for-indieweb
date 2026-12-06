@@ -324,16 +324,15 @@ final class Games_Collector_Writer {
 	private static function find( string $bgg_id ): int {
 		$ids = get_posts(
 			[
-				'post_type'        => Games_Collector::POST_TYPE,
-				'post_status'      => array_values( array_diff( array_keys( get_post_stati() ), [ 'auto-draft', 'inherit' ] ) ),
-				'meta_key'         => self::META['bgg_id'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- D4 matches on _gc_bgg_id.
-				'meta_value'       => $bgg_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- D4 matches on _gc_bgg_id.
-				'posts_per_page'   => 1,
-				'orderby'          => 'ID',
-				'order'            => 'ASC',
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
+				'post_type'      => Games_Collector::POST_TYPE,
+				'post_status'    => array_values( array_diff( array_keys( get_post_stati() ), [ 'auto-draft', 'inherit' ] ) ),
+				'meta_key'       => self::META['bgg_id'], // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- D4 matches on _gc_bgg_id.
+				'meta_value'     => $bgg_id, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- D4 matches on _gc_bgg_id.
+				'posts_per_page' => 1,
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
 			]
 		);
 
