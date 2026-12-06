@@ -31,7 +31,7 @@ use PKIW\Taxonomy;
 final class PlaySessionFieldsTest extends WP_UnitTestCase {
 
 	private const DATE     = '_pkiw_play_date';
-	private const DURATION = '_pkiw_play_duration';
+	private const DURATION = '_pkiw_play_minutes';
 	private const SESSION  = '_pkiw_play_session';
 	private const PLAYERS  = '_pkiw_play_players';
 

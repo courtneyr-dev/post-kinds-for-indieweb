@@ -1073,7 +1073,7 @@ class Meta_Fields {
 				'sanitize'    => [ $this, 'sanitize_play_date' ],
 				'default'     => '',
 			],
-			'play_duration'                  => [
+			'play_minutes'                   => [
 				'type'        => 'integer',
 				'description' => __( 'Length of the session in minutes.', 'post-kinds-for-indieweb-in-block-themes' ),
 				'sanitize'    => 'absint',
