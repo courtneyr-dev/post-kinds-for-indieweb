@@ -66,14 +66,17 @@ final class PlaySessionFieldsTest extends WP_UnitTestCase {
 		\PKIW\register_play_kind();
 		add_filter( 'pre_http_request', '__return_empty_array' );
 		add_filter( 'pkiw_set_featured_from_artwork', '__return_false' );
-		// A server an earlier test built keeps the posts schema it cached then.
-		$GLOBALS['wp_rest_server'] = null;
+		// A new server reuses the controller on the `post` type object, and that
+		// controller keeps the schema it built first; drop both.
+		$GLOBALS['wp_rest_server']                       = null;
+		get_post_type_object( 'post' )->rest_controller = null;
 		wp_set_current_user( 0 );
 	}
 
 	public function tear_down(): void {
 		wp_set_current_user( 0 );
-		$GLOBALS['wp_rest_server'] = null;
+		$GLOBALS['wp_rest_server']                       = null;
+		get_post_type_object( 'post' )->rest_controller = null;
 		parent::tear_down();
 	}
 
