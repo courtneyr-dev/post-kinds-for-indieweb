@@ -88,10 +88,14 @@ final class ReviewGameRefTest extends WP_UnitTestCase {
 		$this->assertSame( [ 'Harbor Lights' ], $item['properties']['name'] ?? [], 'The h-review item carries the game title.' );
 		$this->assertSame( [ 'https://boardgamegeek.com/boardgame/9000001' ], $item['properties']['url'] ?? [], 'The h-review item cites BGG, not the catalog.' );
 
-		$entry = $this->archive_entry_html( $id );
+		// The single renders before the archive: an archive render runs
+		// post_class, and Microformats then leaves the single unwrapped for
+		// the rest of this process.
+		$single = $this->render_single( $id );
+		$entry  = $this->archive_entry_html( $id );
 		$this->assertStringContainsString( '<p class="pkiw-review-entry__item p-item h-product"><span class="p-name">Harbor Lights</span></p>', $entry, 'The archive entry names the game.' );
 
-		foreach ( [ $this->render_single( $id ), $entry ] as $html ) {
+		foreach ( [ $single, $entry ] as $html ) {
 			$this->assertStringNotContainsString( (string) get_permalink( $catalog ), $html, 'No output links the catalog record (rule 6).' );
 			$this->assertStringNotContainsString( '?p=' . $catalog, $html, 'No output links the catalog record by ID (rule 6).' );
 			$this->assertStringNotContainsString( 'FX-C1 catalog record', $html, 'No output reads the catalog record (rule 5 is PKIW-PORTABLE\'s).' );
@@ -386,6 +390,10 @@ final class ReviewGameRefTest extends WP_UnitTestCase {
 	private function rest_review( string $title, array $ref ): int {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
 		$request = new WP_REST_Request( 'POST', '/wp/v2/posts' );
+		// class_list runs post_class, which tells Microformats the theme wrapped
+		// this post; a page render in the same process would then skip the
+		// singular h-review wrapper. A real visit is a separate request.
+		$request->set_query_params( [ '_fields' => 'id,meta' ] );
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body(
 			(string) wp_json_encode(

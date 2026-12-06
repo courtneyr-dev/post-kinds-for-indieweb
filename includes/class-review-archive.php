@@ -229,6 +229,13 @@ final class Review_Archive {
 			? web_url( $meta_url )
 			: ( null !== $block ? web_url( (string) $block['item_url'] ) : '' );
 
+		// A game_ref names the item only when the review names none.
+		if ( '' === $item_name ) {
+			$game      = self::game_item( $post_id );
+			$item_name = $game['name'];
+			$item_url  = '' !== $item_url ? $item_url : $game['url'];
+		}
+
 		$group  = Grouped_Archive::group_of_post( self::KIND, $post_id );
 		$cat_id = null !== $group ? (int) $group->key() : 0;
 		$link   = $cat_id > 0 ? get_term_link( $cat_id, 'category' ) : '';
@@ -247,6 +254,45 @@ final class Review_Archive {
 				'slug' => null !== $group ? $group->slug() : '',
 				'link' => $cat_id > 0 && ! is_wp_error( $link ) ? (string) $link : '',
 			],
+		];
+	}
+
+	/**
+	 * The reviewed game's public name and citation URL from its game_ref.
+	 *
+	 * Reads only the snapshot and the external IDs, never the catalog
+	 * record, so no catalog permalink or private field reaches a review.
+	 * An unresolved ref keeps its typed title and links nowhere.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array{name: string, url: string} Empty strings when the ref names no title.
+	 */
+	private static function game_item( int $post_id ): array {
+		$ref  = Game_Ref::sanitize( get_post_meta( $post_id, Game_Ref::META_KEY, true ) );
+		$name = trim( $ref['snapshot']['title'] ?? '' );
+		if ( '' === $name ) {
+			return [
+				'name' => '',
+				'url'  => '',
+			];
+		}
+
+		$url = '';
+		if ( 'unresolved' !== $ref['match'] ) {
+			$url = $ref['snapshot']['url'] ?? '';
+			foreach ( $ref['ids'] as $id ) {
+				if ( '' !== $url ) {
+					break;
+				}
+				$url = Game_Ref::citation_url( $id );
+			}
+		}
+
+		return [
+			'name' => $name,
+			'url'  => web_url( $url ),
 		];
 	}
 
