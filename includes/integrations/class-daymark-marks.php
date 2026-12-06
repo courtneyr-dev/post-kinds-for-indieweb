@@ -432,8 +432,13 @@ final class Daymark_Marks {
 			return;
 		}
 
-		$default = (int) get_option( 'default_term_' . Taxonomy::TAXONOMY );
-		if ( [ $default ] === array_map( 'intval', (array) wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'ids' ] ) ) ) {
+		// The taxonomy's own default slug, not the default_term_ option: that
+		// option names a term ID and goes stale when the term is recreated.
+		$taxonomy = get_taxonomy( Taxonomy::TAXONOMY );
+		$stamp    = $taxonomy instanceof \WP_Taxonomy ? $taxonomy->default_term : null;
+		$default  = is_array( $stamp ) ? (string) ( $stamp['slug'] ?? '' ) : '';
+		$kinds    = wp_get_object_terms( $post_id, Taxonomy::TAXONOMY, [ 'fields' => 'slugs' ] );
+		if ( '' !== $default && [ $default ] === $kinds ) {
 			wp_set_object_terms( $post_id, [], Taxonomy::TAXONOMY );
 		}
 	}
