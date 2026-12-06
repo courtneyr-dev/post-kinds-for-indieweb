@@ -29,20 +29,53 @@ final class GameRefMetaTest extends WP_UnitTestCase {
 	 */
 	private const MIRRORED = [ '_pkiw_play_bgg_id', '_pkiw_play_rawg_id', '_pkiw_play_steam_id', '_pkiw_play_igdb_id' ];
 
+	/**
+	 * Leave a posts controller built while no meta was registered.
+	 *
+	 * The test library unregisters every meta key after each test, and a
+	 * controller built in that gap stays on the `post` type object. In
+	 * shard 2 of CI 47706277981 and 47709385197,
+	 * DaymarkAbsentTest::test_nothing_registers built it that way. Doing
+	 * it here puts every run of this class in that state, whatever ran
+	 * before it.
+	 */
+	public static function set_up_before_class(): void {
+		parent::set_up_before_class();
+
+		$registered                                      = $GLOBALS['wp_meta_keys'];
+		$GLOBALS['wp_meta_keys']                         = [];
+		$GLOBALS['wp_rest_server']                       = null;
+		get_post_type_object( 'post' )->rest_controller = null;
+		rest_get_server();
+		$GLOBALS['wp_meta_keys']   = $registered;
+		$GLOBALS['wp_rest_server'] = null;
+	}
+
 	public function set_up(): void {
 		parent::set_up();
 		( new Taxonomy() )->create_default_terms();
 		( new \PKIW\Meta_Fields() )->register_meta_fields();
 		Game_Ref::register();
 		\PKIW\register_play_kind();
-		// A server an earlier test built keeps the posts schema it cached then.
-		$GLOBALS['wp_rest_server'] = null;
+		$this->drop_cached_posts_schema();
 	}
 
 	public function tear_down(): void {
 		wp_set_current_user( 0 );
-		$GLOBALS['wp_rest_server'] = null;
+		$this->drop_cached_posts_schema();
 		parent::tear_down();
+	}
+
+	/**
+	 * Drop the REST server and the posts controller an earlier test built.
+	 *
+	 * A new server reuses the controller on the `post` type object, and
+	 * that controller keeps the schema it built first. Dropping both
+	 * rebuilds the schema from the meta registered now.
+	 */
+	private function drop_cached_posts_schema(): void {
+		$GLOBALS['wp_rest_server']                       = null;
+		get_post_type_object( 'post' )->rest_controller = null;
 	}
 
 	/**
