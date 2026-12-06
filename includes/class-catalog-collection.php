@@ -6,8 +6,8 @@
  *
  * - A curated collection item whose `gameRef` picks a catalog record. It
  *   prints the game_ref's public snapshot, and nothing at all unless
- *   Games_Collector::readable_record() accepts the record.
- * - The live query: a saved filter over readable catalog records by
+ *   Games_Collector::is_public_record() accepts the record.
+ * - The live query: a saved filter over public catalog records by
  *   attribute, players, time and owned-but-unplayed. It reads no curated
  *   item and adds nothing to one.
  *
@@ -83,9 +83,10 @@ final class Catalog_Collection {
 	/**
 	 * Public display fields for a catalog game_ref.
 	 *
-	 * Null unless the ref picks a catalog record the viewer may read
-	 * (Games_Collector::readable_record(): published, no password,
-	 * readable) and its snapshot names the game by title or URL.
+	 * Null unless the ref picks a public catalog record
+	 * (Games_Collector::is_public_record(): published, no password) and
+	 * its snapshot names the game by title or URL. The viewer's own
+	 * capabilities don't matter: only the snapshot prints (catalog rule 5).
 	 *
 	 * @since 1.11.0
 	 *
@@ -94,7 +95,7 @@ final class Catalog_Collection {
 	 */
 	public static function item( mixed $ref ): ?array {
 		$record = self::catalog_id( $ref );
-		if ( 0 === $record || null === Games_Collector::readable_record( $record ) ) {
+		if ( 0 === $record || ! Games_Collector::is_public_record( get_post( $record ) ) ) {
 			return null;
 		}
 
@@ -163,7 +164,7 @@ final class Catalog_Collection {
 	}
 
 	/**
-	 * Readable catalog record IDs that match a filter, by title then ID.
+	 * Public catalog record IDs that match a filter, by title then ID.
 	 *
 	 * @since 1.11.0
 	 *
@@ -180,8 +181,8 @@ final class Catalog_Collection {
 	 * Each item has the keys Collection_Items::resolve_item() returns.
 	 * Its title, citation URL, year and cover come from the snapshot of
 	 * the newest published, password-free activity that links the
-	 * record. With no such activity, the item shows the record's title
-	 * alone: the record is public, so its live title may print.
+	 * record. A record no such activity links has no snapshot and no
+	 * item: no live record field ever prints.
 	 *
 	 * @since 1.11.0
 	 *
@@ -200,13 +201,7 @@ final class Catalog_Collection {
 		foreach ( $records as $record ) {
 			$fields = isset( $snapshots[ $record->ID ] ) ? self::snapshot_fields( $snapshots[ $record->ID ] ) : null;
 			if ( null === $fields ) {
-				$fields = [
-					'title'     => html_entity_decode( get_the_title( $record ), ENT_QUOTES, 'UTF-8' ),
-					'url'       => '',
-					'year'      => '',
-					'cover_url' => '',
-					'cover_alt' => '',
-				];
+				continue;
 			}
 
 			$items[] = self::display_item( $fields, '', '', $heading_level ) + [ 'position' => count( $items ) + 1 ];
@@ -268,7 +263,7 @@ final class Catalog_Collection {
 	}
 
 	/**
-	 * Readable catalog records that match a filter.
+	 * Public catalog records that match a filter.
 	 *
 	 * @param mixed $raw Raw filter.
 	 * @return \WP_Post[]
@@ -287,7 +282,6 @@ final class Catalog_Collection {
 				'post_type'           => Games_Collector::POST_TYPE,
 				'post_status'         => 'publish',
 				'has_password'        => false,
-				'perm'                => 'readable',
 				'orderby'             => [
 					'title' => 'ASC',
 					'ID'    => 'ASC',
@@ -301,7 +295,7 @@ final class Catalog_Collection {
 		$played  = $filter['unplayed'] ? self::public_links()['played'] : [];
 		$records = [];
 		foreach ( $query->posts as $post ) {
-			if ( ! Games_Collector::is_readable_record( $post ) || ! self::matches( $post->ID, $filter, $played ) ) {
+			if ( ! Games_Collector::is_public_record( $post ) || ! self::matches( $post->ID, $filter, $played ) ) {
 				continue;
 			}
 			$records[] = $post;

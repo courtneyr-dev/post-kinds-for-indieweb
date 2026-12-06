@@ -313,12 +313,29 @@ final class Games_Collector {
 	 * @return bool
 	 */
 	public static function is_readable_record( $post ): bool {
+		return self::is_public_record( $post ) && current_user_can( 'read_post', $post->ID );
+	}
+
+	/**
+	 * Whether a catalog record is public, whoever is viewing.
+	 *
+	 * Public means a registered `gc_game` post, published, with no
+	 * password. There is no capability check: a logged-out visitor holds
+	 * no `read` cap. Callers that print only a game_ref snapshot use this
+	 * to choose snapshot or nothing (catalog rule 5). Live record fields
+	 * need is_readable_record().
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $post Post object.
+	 * @return bool
+	 */
+	public static function is_public_record( $post ): bool {
 		return $post instanceof WP_Post
 			&& self::POST_TYPE === $post->post_type
 			&& post_type_exists( self::POST_TYPE )
 			&& 'publish' === $post->post_status
-			&& '' === (string) $post->post_password
-			&& current_user_can( 'read_post', $post->ID );
+			&& '' === (string) $post->post_password;
 	}
 
 	/**
