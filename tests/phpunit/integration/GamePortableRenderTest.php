@@ -243,7 +243,8 @@ final class GamePortableRenderTest extends WP_UnitTestCase {
 
 			$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $id ) );
 			$this->assertSame( 200, $response->get_status(), 'REST view of post ' . $id );
-			$out .= (string) wp_json_encode( $response->get_data() );
+			// Unescaped, so a URL check sees `http://`, not `http:\/\/`.
+			$out .= (string) wp_json_encode( $response->get_data(), JSON_UNESCAPED_SLASHES );
 		}
 
 		return $out;
@@ -401,6 +402,45 @@ final class GamePortableRenderTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'boardgamegeek.com/boardgame/9000005', $html, 'No private-record field (its _gc_link) prints.' );
 	}
 
+	/** With Games Collector inactive, a record whose post type is still registered never renders live (Game_Display's active() guard). */
+	public function test_a_readable_record_renders_live_only_while_games_collector_is_active(): void {
+		$ids        = $this->linked_activities();
+		$subscriber = self::factory()->user->create( [ 'role' => 'subscriber' ] );
+		wp_set_current_user( $subscriber );
+		$this->assertTrue( Games_Collector::is_readable_record( get_post( $this->c['FX-C1'] ) ), 'The record is readable, so only active() decides.' );
+
+		add_filter( 'pkiw_games_collector_active', '__return_false', 99 );
+		$this->assertFalse( Games_Collector::active() );
+		$ref = get_post_meta( $ids['play'], Game_Ref::META_KEY, true );
+		$this->assertSame( Game_Display::SNAPSHOT, Game_Display::source( $ref ) );
+		$this->assertSame( self::SNAPSHOT_TITLE, \PKIW\play_facts( $ids['play'] )['title'] );
+		$this->assertSame( self::SNAPSHOT_TITLE, Review_Archive::review_facts( $ids['review'] )['item_name'] );
+
+		remove_filter( 'pkiw_games_collector_active', '__return_false', 99 );
+		$this->games_collector_on();
+		$this->assertSame( Game_Display::LIVE, Game_Display::source( $ref ), 'Control: the same viewer and record go live once active.' );
+	}
+
+	/** An unresolved ref never renders live, even with a readable catalog record, and links nowhere (rule 3). */
+	public function test_an_unresolved_ref_never_renders_live(): void {
+		$this->games_collector_on();
+		$ref          = $this->fx_w1_ref( $this->c['FX-C1'] );
+		$ref['match'] = 'unresolved';
+		$play         = $this->activity( 'play', $ref );
+		$this->assertSame( $this->c['FX-C1'], Game_Ref::sanitize( get_post_meta( $play, Game_Ref::META_KEY, true ) )['catalog']['post_id'], 'The ref keeps its catalog record.' );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+		$this->assertTrue( Games_Collector::is_readable_record( get_post( $this->c['FX-C1'] ) ) );
+		$this->assertSame( Game_Display::SNAPSHOT, Game_Display::source( $ref ) );
+		$fields = Game_Display::fields( $ref );
+		$this->assertSame( self::SNAPSHOT_TITLE, $fields['title'] );
+		$this->assertSame( '', $fields['url'] );
+		$this->assertSame( self::SNAPSHOT_TITLE, \PKIW\play_facts( $play )['title'] );
+
+		$ref['match'] = 'selected';
+		$this->assertSame( Game_Display::LIVE, Game_Display::source( $ref ), 'Control: the same ref resolved goes live.' );
+	}
+
 	// Rule 6: no catalog permalink in a snapshot.
 
 	/** A same-site URL in a snapshot, a catalog permalink included, is dropped when saved; external URLs stay. */
@@ -457,5 +497,75 @@ final class GamePortableRenderTest extends WP_UnitTestCase {
 		$this->assertSame( self::SNAPSHOT_TITLE, $facts['item_name'] );
 		$this->assertSame( '', $facts['item_url'] );
 		$this->assertStringNotContainsString( $permalink, $this->render_all( [ $review ] ) );
+	}
+
+	/** The site's own Pantheon platform hosts and a trailing-dot host count as same-site (#656 R1 P3-1). */
+	public function test_platform_and_trailing_dot_hosts_count_as_same_site(): void {
+		// Constants persist for the process; keep any a runner already defines.
+		if ( ! defined( 'PANTHEON_SITE_NAME' ) ) {
+			define( 'PANTHEON_SITE_NAME', 'pkiw-fixture' );
+		}
+		if ( ! defined( 'PANTHEON_ENVIRONMENT' ) ) {
+			define( 'PANTHEON_ENVIRONMENT', 'pr-656' );
+		}
+		$site = strtolower( (string) constant( 'PANTHEON_SITE_NAME' ) );
+		$env  = strtolower( (string) constant( 'PANTHEON_ENVIRONMENT' ) );
+
+		$same_site = [
+			'https://live-' . $site . '.pantheonsite.io/?gc_game=harbor-lights',
+			'https://test-' . $site . '.pantheonsite.io/?p=' . $this->c['FX-C1'],
+			'http://dev-' . $site . '.pantheonsite.io/wp-content/uploads/2026/12/harbor-lights.jpg',
+			'https://' . $env . '-' . $site . '.pantheonsite.io/?gc_game=harbor-lights',
+			'http://example.org./?gc_game=harbor-lights',
+			'http://WWW.Example.org./?p=' . $this->c['FX-C1'],
+		];
+		foreach ( $same_site as $url ) {
+			$this->assertSame( '', Game_Ref::external_url( $url ), $url );
+		}
+
+		foreach ( [ 'https://live-another-site.pantheonsite.io/', 'https://boardgamegeek.com./boardgame/9000001' ] as $url ) {
+			$this->assertSame( $url, Game_Ref::external_url( $url ), 'Another site stays external: ' . $url );
+		}
+	}
+
+	/** REST never returns a stored same-site snapshot URL outside edit context (#656 R1 P2-1). */
+	public function test_rest_meta_never_returns_a_stored_same_site_snapshot_url(): void {
+		$this->games_collector_on();
+		$permalink = (string) get_permalink( $this->c['FX-C1'] );
+		$play      = $this->activity( 'play', [] );
+		// Stored raw, as data saved before the rule existed.
+		remove_all_filters( 'sanitize_post_meta_' . Game_Ref::META_KEY . '_for_post' );
+		update_metadata(
+			'post',
+			$play,
+			Game_Ref::META_KEY,
+			[
+				'ids'      => [ 'bgg:boardgame:9000001' ],
+				'catalog'  => [
+					'plugin'  => Game_Ref::CATALOG_PLUGIN,
+					'post_id' => $this->c['FX-C1'],
+				],
+				'snapshot' => [
+					'title'     => self::SNAPSHOT_TITLE,
+					'url'       => $permalink,
+					'cover_url' => home_url( '/wp-content/uploads/2026/12/harbor-lights.jpg' ),
+				],
+				'match'    => 'selected',
+			]
+		);
+		$this->assertSame( $permalink, get_post_meta( $play, Game_Ref::META_KEY, true )['snapshot']['url'] );
+
+		foreach ( [ 0, self::factory()->user->create( [ 'role' => 'subscriber' ] ) ] as $user ) {
+			wp_set_current_user( $user );
+			$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $play ) );
+			$this->assertSame( 200, $response->get_status() );
+			$data = $response->get_data();
+			$this->assertArrayHasKey( Game_Ref::META_KEY, $data['meta'], 'REST shows the game_ref, so the check below can fail.' );
+			$snapshot = $data['meta'][ Game_Ref::META_KEY ]['snapshot'];
+			$this->assertSame( self::SNAPSHOT_TITLE, $snapshot['title'], 'user ' . $user );
+			$this->assertSame( '', $snapshot['url'], 'user ' . $user );
+			$this->assertSame( '', $snapshot['cover_url'], 'user ' . $user );
+			$this->assertStringNotContainsString( 'example.org', (string) wp_json_encode( $data['meta'], JSON_UNESCAPED_SLASHES ), 'user ' . $user );
+		}
 	}
 }
