@@ -145,6 +145,13 @@ final class Collection_Items {
 		$date_display  = '';
 		$media_id      = 0;
 
+		// A catalog game prints its game_ref snapshot or nothing, never the record (PKIW-COLLECT).
+		if ( Catalog_Collection::catalog_id( $attributes['gameRef'] ?? null ) > 0 ) {
+			$fields = Catalog_Collection::item( $attributes['gameRef'] );
+
+			return null === $fields ? null : Catalog_Collection::display_item( $fields, $source, $added_at, $heading );
+		}
+
 		if ( $post_id > 0 ) {
 			if ( ! self::is_public_reference( $post_id ) ) {
 				return null;
@@ -188,6 +195,9 @@ final class Collection_Items {
 			'media_id'      => $media_id,
 			'added_at'      => $added_at,
 			'heading_level' => $heading,
+			'year'          => '',
+			'cover_url'     => '',
+			'cover_alt'     => '',
 		];
 	}
 
@@ -213,7 +223,8 @@ final class Collection_Items {
 			}
 			$attributes    = is_array( $block['attrs'] ?? null ) ? $block['attrs'] : [];
 			$item_blocks[] = $attributes;
-			$reference     = (int) ( $attributes['postId'] ?? 0 );
+			$reference     = Catalog_Collection::catalog_id( $attributes['gameRef'] ?? null );
+			$reference     = $reference > 0 ? $reference : (int) ( $attributes['postId'] ?? 0 );
 			if ( $reference > 0 ) {
 				$references[] = $reference;
 			}
@@ -370,12 +381,29 @@ final class Collection_Items {
 	 */
 	public static function render_item( array $attributes, string $content = '', ?\WP_Block $block = null ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		$item = self::resolve_item( $attributes );
-		if ( null === $item ) {
-			return '';
-		}
+
+		return null === $item ? '' : self::item_html( $item, $attributes );
+	}
+
+	/**
+	 * Markup for one resolved item.
+	 *
+	 * A catalog item's image is its snapshot's external cover URL, printed
+	 * as a plain img; it never reads a catalog attachment (Q3 default).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param array<string, mixed> $item       Item from resolve_item() or Catalog_Collection::items().
+	 * @param array<string, mixed> $attributes Block attributes for wrapper classes.
+	 * @return string
+	 */
+	public static function item_html( array $item, array $attributes = [] ): string {
+		$cover_url = (string) ( $item['cover_url'] ?? '' );
+		$year      = (string) ( $item['year'] ?? '' );
+		$has_media = '' !== $cover_url || (int) $item['media_id'] > 0;
 
 		$classes = [ 'wp-block-post-kinds-indieweb-collection-item', 'pkiw-collection-item', 'h-cite' ];
-		if ( (int) $item['media_id'] > 0 ) {
+		if ( $has_media ) {
 			$classes[] = 'pkiw-collection-item--has-media';
 		}
 		if ( '' !== (string) $item['url'] ) {
@@ -383,7 +411,10 @@ final class Collection_Items {
 		}
 
 		$out = '<div ' . self::wrapper_attributes( $attributes, $classes ) . '>';
-		if ( (int) $item['media_id'] > 0 ) {
+		if ( '' !== $cover_url ) {
+			$alt  = '' !== (string) $item['url'] ? '' : (string) ( $item['cover_alt'] ?? '' );
+			$out .= '<div class="pkiw-collection-item__media"><img class="pkiw-collection-item__img u-photo" src="' . esc_url( $cover_url ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async" /></div>';
+		} elseif ( (int) $item['media_id'] > 0 ) {
 			$alt   = '' !== (string) $item['url'] ? '' : \PKIW\attachment_alt( (int) $item['media_id'] );
 			$image = wp_get_attachment_image(
 				(int) $item['media_id'],
@@ -403,6 +434,9 @@ final class Collection_Items {
 		if ( $has_label ) {
 			$out .= '<div class="pkiw-collection-item__label">';
 			$out .= self::item_title_html( $item );
+			if ( '' !== $year ) {
+				$out .= '<p class="pkiw-collection-item__year">' . esc_html( $year ) . '</p>';
+			}
 			if ( '' !== (string) $item['date_iso'] ) {
 				$out .= '<p class="pkiw-collection-item__date"><time class="dt-published" datetime="' . esc_attr( (string) $item['date_iso'] ) . '">' . esc_html( (string) $item['date_display'] ) . '</time></p>';
 			}

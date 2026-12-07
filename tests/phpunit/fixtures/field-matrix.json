@@ -278,6 +278,10 @@
             "headingLevel": {
                 "type": "integer",
                 "sample": 4
+            },
+            "gameRef": {
+                "type": "object",
+                "sample": "Sample gameRef value"
             }
         }
     },

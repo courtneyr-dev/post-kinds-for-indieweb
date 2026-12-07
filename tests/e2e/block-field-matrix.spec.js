@@ -64,6 +64,10 @@ const ROUND_TRIP_EXCEPTIONS = {
 		metrics:
 			'Typed "array"; the sampler supplies a string, which block validation drops. The edit component handles that value without crashing.',
 	},
+	'post-kinds-indieweb/collection-item': {
+		gameRef:
+			'Typed "object"; sampleFor() returns a flat string, which block attribute validation coerces back to the schema default on save. Same class as media-lookup selectedItem. CollectionCatalogItemTest covers a real game_ref object.',
+	},
 	'post-kinds-indieweb/media-lookup': {
 		selectedItem:
 			'Typed "object"; the locked sampler rule order has no object rule, so sampleFor() returns a flat string for an attribute the block schema types as object. WP block attribute validation coerces an invalid object-typed value back to its schema default ({}) on save, which is correct schema behavior, not a round-trip bug. Covered instead below with a real object sample.',
@@ -140,6 +144,8 @@ const RENDER_EXCEPTIONS = {
 		addedAt: 'addedAt is storage-only ordering data and is never printed',
 		headingLevel:
 			'headingLevel selects the heading tag name and is never printed as text',
+		gameRef:
+			'typed object; the sampler gives a flat string, which names no catalog record, so the item resolves through postId and the sample never prints. Matches the BlockFieldRenderTest.php exception for the same attribute.',
 	},
 	'post-kinds-indieweb/comic-card': {
 		readStatus:
