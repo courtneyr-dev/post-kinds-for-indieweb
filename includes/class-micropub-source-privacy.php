@@ -30,6 +30,10 @@ if ( ! defined( 'ABSPATH' ) ) {
  *   acquisition cost, hidden exercise and sleep details, hidden card
  *   locations (Meta_Fields::strip_private_cost(), strip_private_health(),
  *   strip_private_location());
+ * - drops every stored `mp-` property, such as `mp-cost`. Micropub's create
+ *   path stores none (2.5.3, class-endpoint-controller.php:1161), but its
+ *   update path stores each replaced or added property as `mf2_<name>`
+ *   with no `mp-` check (:1168-1188);
  * - drops the stored location properties unless the post's location is
  *   fully public, and the stored sleep and exercise detail properties
  *   unless the post shows them;
@@ -155,6 +159,8 @@ final class Micropub_Source_Privacy {
 				}
 			}
 		}
+
+		$properties = array_filter( $properties, static fn( $name ): bool => ! str_starts_with( (string) $name, 'mp-' ), ARRAY_FILTER_USE_KEY );
 
 		if ( in_array( false, Meta_Fields::get_public_location_fields( $post_id ), true ) ) {
 			$properties = array_diff_key( $properties, array_flip( self::LOCATION_PROPERTIES ) );
