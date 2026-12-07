@@ -258,7 +258,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 	 * @param string               $role  Role.
 	 * @return mixed
 	 */
-	private function run( string $name, array $input, string $role ) {
+	private function call_ability( string $name, array $input, string $role ) {
 		wp_set_current_user( $this->users[ $role ] );
 		$ability = wp_get_ability( $name );
 		$this->assertNotNull( $ability, "{$name} is not registered." );
@@ -418,7 +418,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 			wp_set_current_user( $this->users[ $role ] );
 			$this->assertFalse( wp_get_ability( self::CREATE )->check_permissions( $this->input( self::CREATE ) ), "Opt-in off, {$role} passed." );
 
-			$result = $this->run( self::CREATE, $this->input( self::CREATE ), $role );
+			$result = $this->call_ability( self::CREATE, $this->input( self::CREATE ), $role );
 			$this->assertWPError( $result );
 			$this->assertSame( 'ability_invalid_permissions', $result->get_error_code() );
 
@@ -433,7 +433,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		add_filter( 'pkiw_games_collector_version', fn() => '2.0.1' );
 		$before = $this->catalog();
 
-		$result = $this->run( self::CREATE, $this->input( self::CREATE ), 'administrator' );
+		$result = $this->call_ability( self::CREATE, $this->input( self::CREATE ), 'administrator' );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'ability_invalid_permissions', $result->get_error_code() );
@@ -469,7 +469,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		foreach ( self::ROLES as $role ) {
 			foreach ( $inputs as [ $name, $input ] ) {
 				$outputs = [
-					'php'  => $this->run( $name, $input, $role ),
+					'php'  => $this->call_ability( $name, $input, $role ),
 					'rest' => $this->rest( $name, $input, $role )->get_data(),
 				];
 				foreach ( $outputs as $channel => $output ) {
@@ -487,7 +487,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 					}
 				}
 				if ( in_array( $name, [ self::LINK, self::PREVIEW ], true ) && in_array( $role, [ 'author', 'administrator' ], true ) ) {
-					$result = $this->run( $name, $input, $role );
+					$result = $this->call_ability( $name, $input, $role );
 					$this->assertWPError( $result, "{$name} answered for a non-public record as {$role}." );
 					$this->assertSame( 'game_not_found', $result->get_error_code(), 'Missing and unreadable records get one answer.' );
 				}
@@ -500,22 +500,22 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		$c1 = $this->records['FX-C1'];
 		$c3 = $this->records['FX-C3'];
 
-		$search = $this->run( self::SEARCH, [ 'query' => 'Harbor' ], 'author' );
+		$search = $this->call_ability( self::SEARCH, [ 'query' => 'Harbor' ], 'author' );
 		$this->assertSame( [ $c1, $c3 ], array_column( $search['results'], 'id' ), 'Same-title records stay two results (rule 1).' );
 
-		$resolve = $this->run( self::RESOLVE, [ 'ref' => 'https://boardgamegeek.com/boardgame/9000001/harbor-lights' ], 'author' );
+		$resolve = $this->call_ability( self::RESOLVE, [ 'ref' => 'https://boardgamegeek.com/boardgame/9000001/harbor-lights' ], 'author' );
 		$this->assertSame( [ 'provider' => 'bgg', 'type' => 'boardgame', 'id' => '9000001' ], $resolve['id'] );
 		$this->assertSame( 'https://boardgamegeek.com/boardgame/9000001', $resolve['citation_url'] );
 		$this->assertSame( [ $c1 ], array_column( $resolve['catalog'], 'post_id' ) );
 
-		$preview = $this->run( self::PREVIEW, [ 'catalog_post_id' => $c1 ], 'author' );
+		$preview = $this->call_ability( self::PREVIEW, [ 'catalog_post_id' => $c1 ], 'author' );
 		$this->assertSame( $c1, $preview['post_id'] );
 		$this->assertSame( 'Harbor Lights', $preview['title'] );
 		$this->assertSame( '9000001', $preview['provider_id'] );
 		$this->assertSame( '45-60', $preview['time'] );
 		$this->assertStringNotContainsString( 'gc_game', (string) wp_json_encode( $preview ), 'No catalog permalink (rule 6).' );
 
-		$link = $this->run(
+		$link = $this->call_ability(
 			self::LINK,
 			[
 				'catalog_post_id' => $c1,
@@ -529,7 +529,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 	}
 
 	public function test_link_refuses_a_record_of_another_work(): void {
-		$result = $this->run(
+		$result = $this->call_ability(
 			self::LINK,
 			[
 				'catalog_post_id' => $this->records['FX-C3'],
@@ -543,7 +543,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 	}
 
 	public function test_resolve_refuses_input_that_names_no_game_id(): void {
-		$result = $this->run( self::RESOLVE, [ 'ref' => 'Harbor Lights' ], 'author' );
+		$result = $this->call_ability( self::RESOLVE, [ 'ref' => 'Harbor Lights' ], 'author' );
 
 		$this->assertWPError( $result );
 		$this->assertSame( 'pkiw_game_ref_invalid', $result->get_error_code() );
@@ -556,8 +556,8 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 	public function test_fx_k1_a_retry_through_the_ability_returns_the_first_draft(): void {
 		$before = $this->catalog();
 
-		$first  = $this->run( self::CREATE, $this->w4( self::UUID_K1 ), 'author' );
-		$second = $this->run( self::CREATE, $this->w4( self::UUID_K1 ), 'author' );
+		$first  = $this->call_ability( self::CREATE, $this->w4( self::UUID_K1 ), 'author' );
+		$second = $this->call_ability( self::CREATE, $this->w4( self::UUID_K1 ), 'author' );
 
 		$this->assertSame( 'created', $first['status'] );
 		$this->assertSame( 'existing', $second['status'] );
@@ -571,7 +571,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		$c3     = $this->records['FX-C3'];
 		$before = $this->catalog();
 
-		$result = $this->run( self::CREATE, $this->w2(), 'author' );
+		$result = $this->call_ability( self::CREATE, $this->w2(), 'author' );
 
 		$this->assertSame( 'match', $result['status'] );
 		$this->assertSame( $c3, $result['post_id'] );
@@ -583,8 +583,8 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		$c3     = $this->records['FX-C3'];
 		$before = $this->catalog();
 
-		$copy  = $this->run( self::CREATE, $this->w2( true ), 'author' );
-		$again = $this->run( self::CREATE, $this->w2( true ), 'author' );
+		$copy  = $this->call_ability( self::CREATE, $this->w2( true ), 'author' );
+		$again = $this->call_ability( self::CREATE, $this->w2( true ), 'author' );
 
 		$this->assertSame( 'created', $copy['status'] );
 		$this->assertNotSame( $c3, $copy['post_id'] );
@@ -597,7 +597,7 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		$input = $this->w2();
 		unset( $input['new_copy'] );
 
-		$this->assertSame( 'match', $this->run( self::CREATE, $input, 'author' )['status'] );
+		$this->assertSame( 'match', $this->call_ability( self::CREATE, $input, 'author' )['status'] );
 	}
 
 	public function test_a_source_post_the_user_cannot_edit_is_refused(): void {
@@ -608,13 +608,13 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 
 		$input           = $this->w4( self::UUID_K1 );
 		$input['source'] = $theirs;
-		$refused         = $this->run( self::CREATE, $input, 'author' );
+		$refused         = $this->call_ability( self::CREATE, $input, 'author' );
 
 		$this->assertWPError( $refused );
 		$this->assertSame( 'pkiw_catalog_source_forbidden', $refused->get_error_code() );
 		$this->assertSame( $before, $this->catalog() );
 
 		$input['source'] = (string) $mine;
-		$this->assertSame( 'created', $this->run( self::CREATE, $input, 'author' )['status'] );
+		$this->assertSame( 'created', $this->call_ability( self::CREATE, $input, 'author' )['status'] );
 	}
 }
