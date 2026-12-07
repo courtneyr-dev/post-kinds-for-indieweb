@@ -63,6 +63,10 @@ final class ZineAbilityTest extends ZineTestCase {
 				'post-kinds/get-public-location-fields',
 				'post-kinds/get-checkin-stats',
 				'post-kinds/list-venues',
+				'post-kinds/search-games',
+				'post-kinds/resolve-game',
+				'post-kinds/link-game',
+				'post-kinds/preview-game',
 			],
 			Abilities_Manager::MCP_PUBLIC_ABILITIES
 		);
