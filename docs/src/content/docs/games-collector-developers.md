@@ -126,7 +126,7 @@ It writes one `wp_insert_post` draft, then only `_gc_min_players`, `_gc_max_play
 - `minutes`: the record's longest play time fits.
 - `unplayed`: `true` lists only records no public play links.
 
-An unknown key or a value that doesn't parse returns nothing, so a typo never widens the list. The query returns at most 100 records and reads at most 1,000 catalog records and 2,000 activities. A record that a public activity's snapshot names shows those snapshot fields. A published, password-free record that no public activity links shows only its title and its BGG link from Games Collector's `get_game_url()`, never the `gc_game` permalink (contract rule 7); a record in any other status shows nothing. It needs the `gc_game` post type, so it returns nothing while Games Collector is inactive.
+An unknown key or a value that doesn't parse returns nothing, so a typo never widens the list. The query returns at most 100 records and reads at most 1,000 catalog records and 2,000 activities. A record that a public activity's snapshot names shows those snapshot fields. A published, password-free record that no public activity links shows only its title and the BGG link Post Kinds' `BoardGameGeek::get_game_url()` builds from the record's `_gc_bgg_id`, typed `boardgame` (`Games_Collector::public_citation()`), never the `gc_game` permalink (contract rule 7). An ID that isn't a positive whole number gives no link, and a record in any other status shows nothing. It needs the `gc_game` post type, so it returns nothing while Games Collector is inactive.
 
 ## Where the code differs from the contract
 
