@@ -341,11 +341,24 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->assertFalse( Games_Collector::is_public_record( $public ) );
 	}
 
-	/** With Games Collector off, the record can't be checked, so the item renders nothing. */
-	public function test_with_games_collector_off_a_catalog_item_renders_nothing(): void {
+	/**
+	 * With Games Collector off, FX-A9 still follows each stored record
+	 * (contract §1: the snapshot renders while Games Collector is
+	 * inactive): FX-C1 renders its snapshot; FX-C5 and FX-C6 render nothing.
+	 */
+	public function test_with_games_collector_off_fx_a9_follows_the_stored_records(): void {
+		$collection = $this->fx_a9();
 		unregister_post_type( Games_Collector::POST_TYPE );
 
-		$this->assertSame( '', $this->render( [ 'gameRef' => $this->fx_c1_ref() ] ) );
+		$html = do_blocks( (string) get_post_field( 'post_content', $collection ) );
+
+		$this->assertSame( 1, substr_count( $html, 'pkiw-collection-item h-cite' ) );
+		$this->assertStringContainsString( '<h2 class="pkiw-collection-item__title p-name"><a class="pkiw-collection-item__link u-url" href="https://boardgamegeek.com/boardgame/9000001">Harbor Lights</a></h2>', $html );
+		$this->assertStringContainsString( 'src="' . self::FX_C1_COVER . '"', $html );
+		foreach ( [ 'Lantern Wardens', 'rpggeek.com', self::FX_C5_COVER, 'Glasshouse Garden', '9000010', self::FX_C6_COVER ] as $hidden ) {
+			$this->assertStringNotContainsString( $hidden, $html );
+		}
+		$this->assert_no_catalog_url( $html, array_values( $this->c ) );
 	}
 
 	/** A record with a featured image still renders the snapshot's external cover. */

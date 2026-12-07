@@ -383,6 +383,26 @@ final class Wish_Archive {
 	}
 
 	/**
+	 * A wish's title when its card names none.
+	 *
+	 * The `_pkiw_wish_name` meta, else the game_ref's title as
+	 * Game_Display::fields() picks it (live or snapshot, catalog rule 5).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $post_id Post ID.
+	 * @return string Empty when neither names a title.
+	 */
+	private static function stored_title( int $post_id ): string {
+		$name = trim( (string) get_post_meta( $post_id, '_pkiw_wish_name', true ) );
+		if ( '' !== $name ) {
+			return $name;
+		}
+
+		return Game_Display::fields( get_post_meta( $post_id, Game_Ref::META_KEY, true ) )['title'];
+	}
+
+	/**
 	 * Public facts for one wish post.
 	 *
 	 * @since 1.9.0
@@ -400,7 +420,7 @@ final class Wish_Archive {
 		$has_card = [] !== $card;
 		$title    = trim( $card['title'] ?? '' );
 		if ( '' === $title ) {
-			$title = trim( (string) get_post_meta( $post_id, '_pkiw_wish_name', true ) );
+			$title = self::stored_title( $post_id );
 		}
 
 		$titled = '' !== trim( (string) $post->post_title );

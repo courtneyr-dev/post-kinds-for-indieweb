@@ -146,6 +146,9 @@ final class Acquisition_Archive {
 		if ( '' === $title ) {
 			$title = self::plain( (string) get_post_meta( $post_id, Meta_Fields::PREFIX . 'acquisition_name', true ) );
 		}
+		if ( '' === $title ) {
+			$title = Game_Display::fields( get_post_meta( $post_id, Game_Ref::META_KEY, true ) )['title'];
+		}
 
 		$type       = $has_card ? self::string_attr( $card, 'acquisitionType' ) : '';
 		$type_label = '';

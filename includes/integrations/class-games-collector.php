@@ -320,10 +320,9 @@ final class Games_Collector {
 	 * Whether a catalog record is public, whoever is viewing.
 	 *
 	 * Public means a registered `gc_game` post, published, with no
-	 * password. There is no capability check: a logged-out visitor holds
-	 * no `read` cap. Callers that print only a game_ref snapshot use this
-	 * to choose snapshot or nothing (catalog rule 5). Live record fields
-	 * need is_readable_record().
+	 * password, while Games Collector's post type is registered. There is
+	 * no capability check: a logged-out visitor holds no `read` cap. Live
+	 * record fields need is_readable_record().
 	 *
 	 * @since 1.11.0
 	 *
@@ -331,17 +330,49 @@ final class Games_Collector {
 	 * @return bool
 	 */
 	public static function is_public_record( $post ): bool {
+		return post_type_exists( self::POST_TYPE ) && self::is_public_row( $post );
+	}
+
+	/**
+	 * Whether a stored catalog row is public, with or without Games Collector.
+	 *
+	 * Public means a `gc_game` row, published, with no password. Unlike
+	 * is_public_record() it doesn't need the post type registered, so it
+	 * still answers after Games Collector is deactivated: the rows stay in
+	 * the database. A trashed or deleted record isn't public. Collection
+	 * items use this to choose snapshot or nothing (catalog rule 5).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $post Post object.
+	 * @return bool
+	 */
+	public static function is_public_row( $post ): bool {
 		return $post instanceof WP_Post
 			&& self::POST_TYPE === $post->post_type
-			&& post_type_exists( self::POST_TYPE )
 			&& 'publish' === $post->post_status
 			&& '' === (string) $post->post_password;
 	}
 
 	/**
-	 * Remove an unreadable catalog reference from a REST response.
+	 * A catalog record's title as plain text.
 	 *
-	 * Leaves `edit` context alone for a user who may edit the activity:
+	 * @since 1.11.0
+	 *
+	 * @param WP_Post $post Catalog record.
+	 * @return string
+	 */
+	public static function record_title( WP_Post $post ): string {
+		return html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' );
+	}
+
+	/**
+	 * Remove an unreadable catalog reference from a REST response, and
+	 * sanitize the snapshot it returns.
+	 *
+	 * The snapshot passes through Game_Ref::sanitize(), so a URL stored
+	 * on this site's own hosts before that rule existed never reaches a
+	 * reader (catalog rule 6). Leaves `edit` context alone for a user who may edit the activity:
 	 * the editor writes back the meta it read, and dropping the reference
 	 * there would erase it on save. Core's posts controller already
 	 * requires that right for edit context; the check here covers
@@ -372,16 +403,17 @@ final class Games_Collector {
 			return $response;
 		}
 
-		$catalog = $data['meta'][ Game_Ref::META_KEY ]['catalog'] ?? null;
-		if ( null === $catalog ) {
-			return $response;
+		$ref             = $data['meta'][ Game_Ref::META_KEY ];
+		$ref['snapshot'] = Game_Ref::sanitize( $ref )['snapshot'];
+
+		$catalog = $ref['catalog'] ?? null;
+		$post_id = is_array( $catalog ) ? absint( $catalog['post_id'] ?? 0 ) : 0;
+		if ( null !== $catalog && null === self::readable_record( $post_id ) ) {
+			$ref['catalog'] = null;
 		}
 
-		$post_id = is_array( $catalog ) ? absint( $catalog['post_id'] ?? 0 ) : 0;
-		if ( null === self::readable_record( $post_id ) ) {
-			$data['meta'][ Game_Ref::META_KEY ]['catalog'] = null;
-			$response->set_data( $data );
-		}
+		$data['meta'][ Game_Ref::META_KEY ] = $ref;
+		$response->set_data( $data );
 
 		return $response;
 	}
@@ -407,7 +439,7 @@ final class Games_Collector {
 
 			$results[] = [
 				'id'          => $post->ID,
-				'title'       => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+				'title'       => self::record_title( $post ),
 				'year'        => $years[ $post->ID ] ?? '',
 				'type'        => '',
 				'source'      => self::SOURCE,
