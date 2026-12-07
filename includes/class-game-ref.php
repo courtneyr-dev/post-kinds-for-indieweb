@@ -554,7 +554,49 @@ final class Game_Ref {
 	}
 
 	/**
-	 * Sanitize a snapshot: every field a string, URLs http(s) only.
+	 * An http(s) URL on another site, or ''.
+	 *
+	 * A snapshot holds external citation and cover URLs. A URL on this
+	 * site's home, site or uploads host, with or without `www.`, could be
+	 * a catalog permalink or a catalog record's image, so it's dropped
+	 * (catalog rule 6). Another host on the same domain is external.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	public static function external_url( string $url ): string {
+		$url  = self::web_url( $url );
+		$host = self::bare_host( $url );
+		if ( '' === $url || '' === $host ) {
+			return '';
+		}
+
+		$uploads = wp_get_upload_dir();
+		foreach ( [ home_url(), site_url(), (string) ( $uploads['baseurl'] ?? '' ) ] as $own ) {
+			if ( self::bare_host( $own ) === $host ) {
+				return '';
+			}
+		}
+
+		return $url;
+	}
+
+	/**
+	 * A URL's lower-cased host without a leading `www.`, or ''.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function bare_host( string $url ): string {
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+
+		return str_starts_with( $host, 'www.' ) ? substr( $host, 4 ) : $host;
+	}
+
+	/**
+	 * Sanitize a snapshot: every field a string, URLs external http(s) only.
 	 *
 	 * @param mixed $raw Raw snapshot.
 	 * @return array<string, string>
@@ -568,9 +610,9 @@ final class Game_Ref {
 
 		return [
 			'title'       => sanitize_text_field( $string( 'title' ) ),
-			'url'         => self::web_url( $string( 'url' ) ),
+			'url'         => self::external_url( $string( 'url' ) ),
 			'year'        => 1 === preg_match( '/^[0-9]{4}$/', $year ) ? $year : '',
-			'cover_url'   => self::web_url( $string( 'cover_url' ) ),
+			'cover_url'   => self::external_url( $string( 'cover_url' ) ),
 			'cover_alt'   => sanitize_text_field( $string( 'cover_alt' ) ),
 			'captured_at' => 1 === preg_match( '/^[0-9]{4}-[0-9]{2}-[0-9]{2}(?:[T ][0-9:.]+(?:Z|[+-][0-9]{2}:?[0-9]{2})?)?$/', $captured_at ) ? $captured_at : '',
 		];

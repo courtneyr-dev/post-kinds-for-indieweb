@@ -5,8 +5,9 @@
  * Two sources put Games Collector catalog records on a collection surface:
  *
  * - A curated collection item whose `gameRef` picks a catalog record. It
- *   prints the game_ref's public snapshot, and nothing at all unless
- *   Games_Collector::is_public_record() accepts the record.
+ *   prints what Game_Display picks, live title or snapshot, and nothing
+ *   at all unless the stored record is public
+ *   (Games_Collector::is_public_row()), Games Collector active or not.
  * - The live query: a saved filter over public catalog records by
  *   attribute, players, time and owned-but-unplayed. It reads no curated
  *   item and adds nothing to one.
@@ -15,7 +16,8 @@
  * only image either source prints is a snapshot's external cover URL.
  * Nothing here reads a catalog record's featured image or attachments,
  * and a snapshot URL on this site's own hosts (a catalog permalink or an
- * upload) is dropped, so no catalog URL or protected artwork prints.
+ * upload) is dropped (Game_Ref::external_url()), so no catalog URL or
+ * protected artwork prints.
  *
  * Reads only. This class writes no `gc_game` post and no `_gc_` meta.
  *
@@ -97,10 +99,14 @@ final class Catalog_Collection {
 	/**
 	 * Public display fields for a catalog game_ref.
 	 *
-	 * Null unless the ref picks a public catalog record
-	 * (Games_Collector::is_public_record(): published, no password) and
-	 * its snapshot names the game by title or URL. The viewer's own
-	 * capabilities don't matter: only the snapshot prints (catalog rule 5).
+	 * Null unless the ref picks a stored catalog record that is published
+	 * with no password (Games_Collector::is_public_row()) and the fields
+	 * name the game by title or URL. That holds with Games Collector
+	 * deactivated too: the snapshot renders (catalog §1). A private,
+	 * protected, trashed or deleted record renders nothing, because a
+	 * curated item claims the copy is in the collection. Game_Display
+	 * picks the title: the live record's for a viewer who may read it,
+	 * else the snapshot's (catalog rule 5).
 	 *
 	 * @since 1.11.0
 	 *
@@ -109,11 +115,13 @@ final class Catalog_Collection {
 	 */
 	public static function item( mixed $ref ): ?array {
 		$record = self::catalog_id( $ref );
-		if ( 0 === $record || ! Games_Collector::is_public_record( get_post( $record ) ) ) {
+		if ( 0 === $record || ! Games_Collector::is_public_row( get_post( $record ) ) ) {
 			return null;
 		}
 
-		return self::snapshot_fields( Game_Ref::sanitize( $ref )['snapshot'] );
+		$fields = array_diff_key( Game_Display::fields( $ref ), [ 'source' => true ] );
+
+		return '' === $fields['title'] && '' === $fields['url'] ? null : $fields;
 	}
 
 	/**
@@ -433,40 +441,13 @@ final class Catalog_Collection {
 	private static function snapshot_fields( array $snapshot ): ?array {
 		$fields = [
 			'title'     => (string) ( $snapshot['title'] ?? '' ),
-			'url'       => self::external_url( (string) ( $snapshot['url'] ?? '' ) ),
+			'url'       => Game_Ref::external_url( (string) ( $snapshot['url'] ?? '' ) ),
 			'year'      => (string) ( $snapshot['year'] ?? '' ),
-			'cover_url' => self::external_url( (string) ( $snapshot['cover_url'] ?? '' ) ),
+			'cover_url' => Game_Ref::external_url( (string) ( $snapshot['cover_url'] ?? '' ) ),
 			'cover_alt' => (string) ( $snapshot['cover_alt'] ?? '' ),
 		];
 
 		return '' === $fields['title'] && '' === $fields['url'] ? null : $fields;
-	}
-
-	/**
-	 * An http(s) URL on another site, or ''.
-	 *
-	 * A snapshot holds external citation and cover URLs. A URL on this
-	 * site's home, site or uploads host could be a catalog permalink or a
-	 * catalog record's image, so it never prints.
-	 *
-	 * @param string $url URL.
-	 * @return string
-	 */
-	private static function external_url( string $url ): string {
-		$url  = esc_url_raw( trim( $url ), [ 'http', 'https' ] );
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $url || '' === $host ) {
-			return '';
-		}
-
-		$uploads = wp_get_upload_dir();
-		foreach ( [ home_url(), site_url(), (string) ( $uploads['baseurl'] ?? '' ) ] as $own ) {
-			if ( strtolower( (string) wp_parse_url( $own, PHP_URL_HOST ) ) === $host ) {
-				return '';
-			}
-		}
-
-		return $url;
 	}
 
 	/**

@@ -437,6 +437,8 @@ function play_facts_group( int $post_id ): string {
  * the post's first play card, because they're the only play-card fields
  * Card_Meta_Sync doesn't mirror to meta. A play with no card has neither.
  *
+ * - `title`: the stored play title, else the game_ref's title as
+ *   Game_Display::fields() picks it (live or snapshot, rule 5).
  * - `status_label`: the play_status_labels() label, or the stored status
  *   when it has none.
  * - `hours_label`: play_hours_label(), the text a theme prints for hours.
@@ -459,9 +461,13 @@ function play_facts( int $post_id ): array {
 	$rating   = card_star_counts( (float) get_post_meta( $post_id, Meta_Fields::PREFIX . 'play_rating', true ) )['value'];
 	$game_url = web_url( $meta( 'play_game_url' ) );
 	$card     = play_card_attrs( $post_id ) ?? [];
+	$title    = $meta( 'play_title' );
+	if ( '' === $title ) {
+		$title = Game_Display::fields( get_post_meta( $post_id, Game_Ref::META_KEY, true ) )['title'];
+	}
 
 	return [
-		'title'          => $meta( 'play_title' ),
+		'title'          => $title,
 		'platform'       => $meta( 'play_platform' ),
 		'status'         => $status,
 		'status_label'   => play_status_labels()[ $status ] ?? $status,

@@ -320,10 +320,9 @@ final class Games_Collector {
 	 * Whether a catalog record is public, whoever is viewing.
 	 *
 	 * Public means a registered `gc_game` post, published, with no
-	 * password. There is no capability check: a logged-out visitor holds
-	 * no `read` cap. Callers that print only a game_ref snapshot use this
-	 * to choose snapshot or nothing (catalog rule 5). Live record fields
-	 * need is_readable_record().
+	 * password, while Games Collector's post type is registered. There is
+	 * no capability check: a logged-out visitor holds no `read` cap. Live
+	 * record fields need is_readable_record().
 	 *
 	 * @since 1.11.0
 	 *
@@ -331,11 +330,40 @@ final class Games_Collector {
 	 * @return bool
 	 */
 	public static function is_public_record( $post ): bool {
+		return post_type_exists( self::POST_TYPE ) && self::is_public_row( $post );
+	}
+
+	/**
+	 * Whether a stored catalog row is public, with or without Games Collector.
+	 *
+	 * Public means a `gc_game` row, published, with no password. Unlike
+	 * is_public_record() it doesn't need the post type registered, so it
+	 * still answers after Games Collector is deactivated: the rows stay in
+	 * the database. A trashed or deleted record isn't public. Collection
+	 * items use this to choose snapshot or nothing (catalog rule 5).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $post Post object.
+	 * @return bool
+	 */
+	public static function is_public_row( $post ): bool {
 		return $post instanceof WP_Post
 			&& self::POST_TYPE === $post->post_type
-			&& post_type_exists( self::POST_TYPE )
 			&& 'publish' === $post->post_status
 			&& '' === (string) $post->post_password;
+	}
+
+	/**
+	 * A catalog record's title as plain text.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param WP_Post $post Catalog record.
+	 * @return string
+	 */
+	public static function record_title( WP_Post $post ): string {
+		return html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**
@@ -407,7 +435,7 @@ final class Games_Collector {
 
 			$results[] = [
 				'id'          => $post->ID,
-				'title'       => html_entity_decode( get_the_title( $post ), ENT_QUOTES, 'UTF-8' ),
+				'title'       => self::record_title( $post ),
 				'year'        => $years[ $post->ID ] ?? '',
 				'type'        => '',
 				'source'      => self::SOURCE,

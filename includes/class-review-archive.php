@@ -260,9 +260,11 @@ final class Review_Archive {
 	/**
 	 * The reviewed game's public name and citation URL from its game_ref.
 	 *
-	 * Reads only the snapshot and the external IDs, never the catalog
-	 * record, so no catalog permalink or private field reaches a review.
-	 * An unresolved ref keeps its typed title and links nowhere.
+	 * Game_Display picks the name: the live catalog record's title for a
+	 * viewer who may read a public record, else the snapshot's (catalog
+	 * rule 5). The URL is the snapshot's external URL or a citation from
+	 * the external IDs, never a catalog permalink (rule 6). An unresolved
+	 * ref keeps its typed title and links nowhere.
 	 *
 	 * @since 1.11.0
 	 *
@@ -271,7 +273,8 @@ final class Review_Archive {
 	 */
 	private static function game_item( int $post_id ): array {
 		$ref  = Game_Ref::sanitize( get_post_meta( $post_id, Game_Ref::META_KEY, true ) );
-		$name = trim( $ref['snapshot']['title'] ?? '' );
+		$game = Game_Display::fields( $ref );
+		$name = $game['title'];
 		if ( '' === $name ) {
 			return [
 				'name' => '',
@@ -281,7 +284,7 @@ final class Review_Archive {
 
 		$url = '';
 		if ( 'unresolved' !== $ref['match'] ) {
-			$url = $ref['snapshot']['url'] ?? '';
+			$url = $game['url'];
 			foreach ( $ref['ids'] as $id ) {
 				if ( '' !== $url ) {
 					break;
