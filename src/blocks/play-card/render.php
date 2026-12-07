@@ -71,6 +71,12 @@ if ( $pkiw_rawg_id ) {
 if ( $pkiw_steam_id ) {
 	$pkiw_uids_html .= '<data class="u-uid" value="' . esc_attr( 'https://store.steampowered.com/app/' . $pkiw_steam_id ) . '" hidden></data>';
 }
+// PLANT (FED-AUDIT fail-first, reverted next commit): leak the players and the catalog link.
+$pkiw_plant_ref  = get_post_meta( (int) get_the_ID(), '_pkiw_game_ref', true );
+$pkiw_uids_html .= esc_html( (string) wp_json_encode( get_post_meta( (int) get_the_ID(), '_pkiw_play_players', true ) ) );
+if ( is_array( $pkiw_plant_ref ) && ! empty( $pkiw_plant_ref['catalog']['post_id'] ) ) {
+	$pkiw_uids_html .= esc_url( (string) get_permalink( (int) $pkiw_plant_ref['catalog']['post_id'] ) );
+}
 
 if ( $pkiw_tabletop ) {
 	$pkiw_post = get_post();

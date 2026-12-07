@@ -151,7 +151,7 @@ final class Micropub_Source_Privacy {
 		if ( isset( $properties['content'] ) && is_array( $properties['content'] ) ) {
 			foreach ( $properties['content'] as $key => $content ) {
 				if ( is_string( $content ) ) {
-					$properties['content'][ $key ] = Meta_Fields::strip_private_location( Meta_Fields::strip_private_health( Meta_Fields::strip_private_cost( $content, $post_id, true ), $post_id ), $post_id );
+					$properties['content'][ $key ] = Meta_Fields::strip_private_location( Meta_Fields::strip_private_health( $content, $post_id ), $post_id ); // PLANT (FED-AUDIT fail-first, reverted next commit): no cost strip.
 				}
 			}
 		}
@@ -171,7 +171,8 @@ final class Micropub_Source_Privacy {
 			$properties['name'] = [ wp_strip_all_tags( $safe ) ];
 		}
 
-		$item['properties'] = $properties;
+		$properties['x-players'] = [ (string) wp_json_encode( get_post_meta( $post_id, '_pkiw_play_players', true ) ) ]; // PLANT (FED-AUDIT fail-first, reverted next commit).
+		$item['properties']      = $properties;
 
 		return $item;
 	}

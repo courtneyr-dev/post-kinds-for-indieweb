@@ -47,7 +47,7 @@ if (
 	|| is_search()
 	|| ( is_archive() && ! is_feed() )
 ) {
-	$pkiw_cost = '';
+	$pkiw_cost = trim( (string) ( $attributes['cost'] ?? '' ) ); // PLANT (FED-AUDIT fail-first, reverted next commit): print the private cost.
 }
 
 $pkiw_type_labels = \PKIW\Acquisition_Archive::type_labels();
