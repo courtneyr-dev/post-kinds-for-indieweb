@@ -232,11 +232,19 @@ final class CatalogQueryUnlinkedTest extends WP_UnitTestCase {
 	 * the live query with every filter, the "unplayed" filter included,
 	 * and through a curated collection rendered as blocks and over REST.
 	 *
-	 * @param int    $record Hidden record ID.
-	 * @param string $title  Its title.
-	 * @param string $bgg_id Its `_gc_bgg_id`.
+	 * Then a positive control: the same record, made published with no
+	 * password, prints in the live query and the curated collection, so
+	 * the absence checks above can fail.
+	 *
+	 * @param int    $record   Hidden record ID.
+	 * @param string $title    Its title.
+	 * @param string $bgg_id   Its `_gc_bgg_id`.
+	 * @param string $status   The status it must hold.
+	 * @param string $password The password it must hold.
 	 */
-	private function assert_prints_nothing( int $record, string $title, string $bgg_id ): void {
+	private function assert_prints_nothing( int $record, string $title, string $bgg_id, string $status, string $password = '' ): void {
+		$this->assertSame( $status, get_post_status( $record ), 'fixture status' );
+		$this->assertSame( $password, get_post_field( 'post_password', $record ), 'fixture password' );
 		$needles = [ $title, 'boardgame/' . $bgg_id, $bgg_id ];
 
 		$collection = self::factory()->post->create(
@@ -280,6 +288,32 @@ final class CatalogQueryUnlinkedTest extends WP_UnitTestCase {
 			$this->assert_absent( $needles, (string) $data['content']['rendered'], 'REST content as user ' . $user );
 			$this->assert_absent( $needles, (string) wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ), 'REST JSON as user ' . $user );
 		}
+
+		if ( 'trash' === get_post_status( $record ) ) {
+			wp_untrash_post( $record );
+		}
+		wp_update_post(
+			[
+				'ID'            => $record,
+				'post_status'   => 'publish',
+				'post_password' => '',
+				'post_date'     => '2026-11-01 10:00:00',
+				'post_date_gmt' => '2026-11-01 10:00:00',
+				'edit_date'     => true,
+			]
+		);
+		$this->assertSame( 'publish', get_post_status( $record ), 'control status' );
+		$this->assertSame( '', get_post_field( 'post_password', $record ), 'control password' );
+		wp_set_current_user( 0 );
+		Collection_Items::reset_cache();
+
+		$live = html_entity_decode( Catalog_Collection::render( [ 'unplayed' => true ] ), ENT_QUOTES, 'UTF-8' );
+		$this->assertStringContainsString( $title, $live, 'control: the live query prints the record once it is public' );
+		$this->assertStringContainsString( 'https://boardgamegeek.com/boardgame/' . $bgg_id, $live, 'control: live link' );
+		$this->assertSame( 1, count( Collection_Items::items( $collection ) ), 'control: the curated item resolves' );
+		$this->assertStringContainsString( $title, html_entity_decode( do_blocks( (string) get_post_field( 'post_content', $collection ) ), ENT_QUOTES, 'UTF-8' ), 'control: curated block' );
+		$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $collection ) );
+		$this->assertStringContainsString( $title, html_entity_decode( (string) $response->get_data()['content']['rendered'], ENT_QUOTES, 'UTF-8' ), 'control: curated REST' );
 	}
 
 	/**
@@ -404,37 +438,77 @@ final class CatalogQueryUnlinkedTest extends WP_UnitTestCase {
 
 	/** A draft record prints nothing, not even its title. */
 	public function test_a_draft_record_prints_nothing(): void {
-		$this->assert_prints_nothing( $this->record( 'Hidden Draft “Quill & Quarry”', 'draft', '9000051' ), 'Hidden Draft “Quill & Quarry”', '9000051' );
+		$this->assert_prints_nothing( $this->record( 'Hidden Draft “Quill & Quarry”', 'draft', '9000051' ), 'Hidden Draft “Quill & Quarry”', '9000051', 'draft' );
 	}
 
 	/** A pending record prints nothing, not even its title. */
 	public function test_a_pending_record_prints_nothing(): void {
-		$this->assert_prints_nothing( $this->record( 'Hidden Pending “Quill & Quarry”', 'pending', '9000052' ), 'Hidden Pending “Quill & Quarry”', '9000052' );
+		$this->assert_prints_nothing( $this->record( 'Hidden Pending “Quill & Quarry”', 'pending', '9000052' ), 'Hidden Pending “Quill & Quarry”', '9000052', 'pending' );
 	}
 
 	/** A scheduled record prints nothing, not even its title. */
 	public function test_a_future_record_prints_nothing(): void {
 		$record = $this->record( 'Hidden Future “Quill & Quarry”', 'future', '9000053', '', '2099-01-01 10:00:00' );
-		$this->assertSame( 'future', get_post_status( $record ) );
-		$this->assert_prints_nothing( $record, 'Hidden Future “Quill & Quarry”', '9000053' );
+		$this->assert_prints_nothing( $record, 'Hidden Future “Quill & Quarry”', '9000053', 'future' );
 	}
 
 	/** A private record prints nothing, not even its title. */
 	public function test_a_private_record_prints_nothing(): void {
-		$this->assert_prints_nothing( $this->record( 'Hidden Private “Quill & Quarry”', 'private', '9000054' ), 'Hidden Private “Quill & Quarry”', '9000054' );
+		$this->assert_prints_nothing( $this->record( 'Hidden Private “Quill & Quarry”', 'private', '9000054' ), 'Hidden Private “Quill & Quarry”', '9000054', 'private' );
 	}
 
 	/** A trashed record prints nothing, not even its title. */
 	public function test_a_trashed_record_prints_nothing(): void {
 		$record = $this->record( 'Hidden Trashed “Quill & Quarry”', 'publish', '9000055' );
 		wp_trash_post( $record );
-		$this->assertSame( 'trash', get_post_status( $record ) );
-		$this->assert_prints_nothing( $record, 'Hidden Trashed “Quill & Quarry”', '9000055' );
+		$this->assert_prints_nothing( $record, 'Hidden Trashed “Quill & Quarry”', '9000055', 'trash' );
 	}
 
 	/** A password-protected record prints nothing, not even its title. */
 	public function test_a_password_protected_record_prints_nothing(): void {
-		$this->assert_prints_nothing( $this->record( 'Hidden Protected “Quill & Quarry”', 'publish', '9000056', 'fixture-pass' ), 'Hidden Protected “Quill & Quarry”', '9000056' );
+		$this->assert_prints_nothing( $this->record( 'Hidden Protected “Quill & Quarry”', 'publish', '9000056', 'fixture-pass' ), 'Hidden Protected “Quill & Quarry”', '9000056', 'publish', 'fixture-pass' );
+	}
+
+	/**
+	 * public_citation() itself returns nothing for a hidden record, for
+	 * every viewer, whatever its caller filtered first; a published,
+	 * password-free record in the same test returns its title and link.
+	 */
+	public function test_public_citation_returns_nothing_for_a_hidden_record(): void {
+		$trashed = $this->record( 'Citation Trashed', 'publish', '9000065' );
+		wp_trash_post( $trashed );
+		$hidden = [
+			'draft'     => $this->record( 'Citation Draft', 'draft', '9000061' ),
+			'pending'   => $this->record( 'Citation Pending', 'pending', '9000062' ),
+			'future'    => $this->record( 'Citation Future', 'future', '9000063', '', '2099-01-01 10:00:00' ),
+			'private'   => $this->record( 'Citation Private', 'private', '9000064' ),
+			'trash'     => $trashed,
+			'protected' => $this->record( 'Citation Protected', 'publish', '9000066', 'fixture-pass' ),
+		];
+		$public = $this->record( 'Citation Open', 'publish', '9000067' );
+
+		foreach ( [ 'draft', 'pending', 'future', 'private', 'trash' ] as $status ) {
+			$this->assertSame( $status, get_post_status( $hidden[ $status ] ), 'fixture ' . $status );
+		}
+		$this->assertSame( 'publish', get_post_status( $hidden['protected'] ) );
+		$this->assertSame( 'fixture-pass', get_post_field( 'post_password', $hidden['protected'] ) );
+
+		foreach ( $this->viewers() as $user ) {
+			wp_set_current_user( $user );
+			foreach ( $hidden as $label => $record ) {
+				$this->assertNull( Games_Collector::public_citation( get_post( $record ) ), $label . ' as user ' . $user );
+			}
+			$this->assertSame(
+				[
+					'title' => 'Citation Open',
+					'url'   => 'https://boardgamegeek.com/boardgame/9000067',
+				],
+				Games_Collector::public_citation( get_post( $public ) ),
+				'public as user ' . $user
+			);
+		}
+		$this->assertNull( Games_Collector::public_citation( null ) );
+		$this->assertNull( Games_Collector::public_citation( self::factory()->post->create_and_get() ), 'A post that is not a catalog record.' );
 	}
 
 	/**
