@@ -49,11 +49,25 @@ final class Catalog_Collection {
 	public const ATTRIBUTE_TAXONOMY = 'gc_attribute';
 
 	/**
-	 * Most records one live query returns.
+	 * Most records or items one live query returns.
 	 *
 	 * @var int
 	 */
 	public const MAX_RESULTS = 100;
+
+	/**
+	 * Most catalog records one live query reads, by title then ID.
+	 *
+	 * @var int
+	 */
+	public const CATALOG_SCAN_LIMIT = 1000;
+
+	/**
+	 * Most public activities one live query reads, newest first.
+	 *
+	 * @var int
+	 */
+	public const ACTIVITY_SCAN_LIMIT = 2000;
 
 	/**
 	 * Keys a live-query filter may hold.
@@ -172,7 +186,7 @@ final class Catalog_Collection {
 	 * @return int[]
 	 */
 	public static function record_ids( mixed $raw ): array {
-		return array_map( static fn( \WP_Post $post ): int => $post->ID, self::records( $raw ) );
+		return array_column( self::matches_for( $raw, false ), 'id' );
 	}
 
 	/**
@@ -191,20 +205,9 @@ final class Catalog_Collection {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function items( mixed $raw, int $heading_level = 2 ): array {
-		$records = self::records( $raw );
-		if ( [] === $records ) {
-			return [];
-		}
-
-		$snapshots = self::public_links()['snapshots'];
-		$items     = [];
-		foreach ( $records as $record ) {
-			$fields = isset( $snapshots[ $record->ID ] ) ? self::snapshot_fields( $snapshots[ $record->ID ] ) : null;
-			if ( null === $fields ) {
-				continue;
-			}
-
-			$items[] = self::display_item( $fields, '', '', $heading_level ) + [ 'position' => count( $items ) + 1 ];
+		$items = [];
+		foreach ( self::matches_for( $raw, true ) as $match ) {
+			$items[] = self::display_item( $match['fields'], '', '', $heading_level ) + [ 'position' => count( $items ) + 1 ];
 		}
 
 		return $items;
@@ -263,12 +266,19 @@ final class Catalog_Collection {
 	}
 
 	/**
-	 * Public catalog records that match a filter.
+	 * Public catalog records that match a filter, up to MAX_RESULTS.
 	 *
-	 * @param mixed $raw Raw filter.
-	 * @return \WP_Post[]
+	 * Reads at most CATALOG_SCAN_LIMIT records and, when the filter or
+	 * the caller needs it, one activity scan of at most
+	 * ACTIVITY_SCAN_LIMIT. With $with_snapshot, a record counts toward
+	 * the cap only when a public activity snapshot names it, so records
+	 * without one never crowd out later records that have one.
+	 *
+	 * @param mixed $raw           Raw filter.
+	 * @param bool  $with_snapshot Keep only records with snapshot fields.
+	 * @return array<int, array{id: int, fields: array<string, string>|null}>
 	 */
-	private static function records( mixed $raw ): array {
+	private static function matches_for( mixed $raw, bool $with_snapshot ): array {
 		$filter = self::filter( $raw );
 		if ( null === $filter || ! post_type_exists( Games_Collector::POST_TYPE ) ) {
 			return [];
@@ -276,6 +286,11 @@ final class Catalog_Collection {
 		if ( [] !== $filter['attribute'] && ! taxonomy_exists( self::ATTRIBUTE_TAXONOMY ) ) {
 			return [];
 		}
+
+		$links = ( $with_snapshot || $filter['unplayed'] ) ? self::public_links() : [
+			'snapshots' => [],
+			'played'    => [],
+		];
 
 		$query = new \WP_Query(
 			[
@@ -286,25 +301,31 @@ final class Catalog_Collection {
 					'title' => 'ASC',
 					'ID'    => 'ASC',
 				],
-				'posts_per_page'      => -1,
+				'posts_per_page'      => self::CATALOG_SCAN_LIMIT,
 				'no_found_rows'       => true,
 				'ignore_sticky_posts' => true,
 			]
 		);
 
-		$played  = $filter['unplayed'] ? self::public_links()['played'] : [];
-		$records = [];
+		$matches = [];
 		foreach ( $query->posts as $post ) {
-			if ( ! Games_Collector::is_public_record( $post ) || ! self::matches( $post->ID, $filter, $played ) ) {
+			if ( ! Games_Collector::is_public_record( $post ) || ! self::matches( $post->ID, $filter, $links['played'] ) ) {
 				continue;
 			}
-			$records[] = $post;
-			if ( count( $records ) >= self::MAX_RESULTS ) {
+			$fields = $links['snapshots'][ $post->ID ] ?? null;
+			if ( $with_snapshot && null === $fields ) {
+				continue;
+			}
+			$matches[] = [
+				'id'     => $post->ID,
+				'fields' => $fields,
+			];
+			if ( count( $matches ) >= self::MAX_RESULTS ) {
 				break;
 			}
 		}
 
-		return $records;
+		return $matches;
 	}
 
 	/**
@@ -343,10 +364,12 @@ final class Catalog_Collection {
 	/**
 	 * Catalog links from published, password-free activities.
 	 *
-	 * `snapshots` maps each linked record to the snapshot of the newest
-	 * such activity. `played` holds the records a play links. Private,
-	 * protected and unpublished activities never count, so neither
-	 * reveals that a hidden post exists.
+	 * `snapshots` maps each linked record to the display fields of the
+	 * newest such activity whose snapshot names something; an empty one
+	 * never hides an older one. `played` holds the records a play links.
+	 * Private, protected and unpublished activities never count, so
+	 * neither reveals that a hidden post exists. Reads the newest
+	 * ACTIVITY_SCAN_LIMIT activities only.
 	 *
 	 * @return array{snapshots: array<int, array<string, string>>, played: array<int, true>}
 	 */
@@ -375,7 +398,7 @@ final class Catalog_Collection {
 					'date' => 'DESC',
 					'ID'   => 'DESC',
 				],
-				'posts_per_page'      => -1,
+				'posts_per_page'      => self::ACTIVITY_SCAN_LIMIT,
 				'no_found_rows'       => true,
 				'ignore_sticky_posts' => true,
 			]
@@ -388,7 +411,10 @@ final class Catalog_Collection {
 				continue;
 			}
 			if ( ! isset( $links['snapshots'][ $record ] ) ) {
-				$links['snapshots'][ $record ] = $ref['snapshot'];
+				$fields = self::snapshot_fields( $ref['snapshot'] );
+				if ( null !== $fields ) {
+					$links['snapshots'][ $record ] = $fields;
+				}
 			}
 			if ( 'play' === Kind_Facts::kind_of( $activity ) ) {
 				$links['played'][ $record ] = true;
