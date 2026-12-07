@@ -540,7 +540,7 @@ final class GamePortableRenderTest extends WP_UnitTestCase {
 			$play,
 			Game_Ref::META_KEY,
 			[
-				'ids'      => [ 'bgg:boardgame:9000001' ],
+				'ids'      => [],
 				'catalog'  => [
 					'plugin'  => Game_Ref::CATALOG_PLUGIN,
 					'post_id' => $this->c['FX-C1'],
@@ -560,7 +560,7 @@ final class GamePortableRenderTest extends WP_UnitTestCase {
 			$response = rest_do_request( new WP_REST_Request( 'GET', '/wp/v2/posts/' . $play ) );
 			$this->assertSame( 200, $response->get_status() );
 			$data = $response->get_data();
-			$this->assertArrayHasKey( Game_Ref::META_KEY, $data['meta'], 'REST shows the game_ref, so the check below can fail.' );
+			$this->assertIsArray( $data['meta'][ Game_Ref::META_KEY ] ?? null, 'REST shows the game_ref, so the checks below can fail.' );
 			$snapshot = $data['meta'][ Game_Ref::META_KEY ]['snapshot'];
 			$this->assertSame( self::SNAPSHOT_TITLE, $snapshot['title'], 'user ' . $user );
 			$this->assertSame( '', $snapshot['url'], 'user ' . $user );
