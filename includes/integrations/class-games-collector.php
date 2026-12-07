@@ -367,9 +367,12 @@ final class Games_Collector {
 	}
 
 	/**
-	 * Remove an unreadable catalog reference from a REST response.
+	 * Remove an unreadable catalog reference from a REST response, and
+	 * sanitize the snapshot it returns.
 	 *
-	 * Leaves `edit` context alone for a user who may edit the activity:
+	 * The snapshot passes through Game_Ref::sanitize(), so a URL stored
+	 * on this site's own hosts before that rule existed never reaches a
+	 * reader (catalog rule 6). Leaves `edit` context alone for a user who may edit the activity:
 	 * the editor writes back the meta it read, and dropping the reference
 	 * there would erase it on save. Core's posts controller already
 	 * requires that right for edit context; the check here covers
@@ -400,16 +403,17 @@ final class Games_Collector {
 			return $response;
 		}
 
-		$catalog = $data['meta'][ Game_Ref::META_KEY ]['catalog'] ?? null;
-		if ( null === $catalog ) {
-			return $response;
+		$ref             = $data['meta'][ Game_Ref::META_KEY ];
+		$ref['snapshot'] = Game_Ref::sanitize( $ref )['snapshot'];
+
+		$catalog = $ref['catalog'] ?? null;
+		$post_id = is_array( $catalog ) ? absint( $catalog['post_id'] ?? 0 ) : 0;
+		if ( null !== $catalog && null === self::readable_record( $post_id ) ) {
+			$ref['catalog'] = null;
 		}
 
-		$post_id = is_array( $catalog ) ? absint( $catalog['post_id'] ?? 0 ) : 0;
-		if ( null === self::readable_record( $post_id ) ) {
-			$data['meta'][ Game_Ref::META_KEY ]['catalog'] = null;
-			$response->set_data( $data );
-		}
+		$data['meta'][ Game_Ref::META_KEY ] = $ref;
+		$response->set_data( $data );
 
 		return $response;
 	}

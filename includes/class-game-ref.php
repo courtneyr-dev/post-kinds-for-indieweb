@@ -556,10 +556,11 @@ final class Game_Ref {
 	/**
 	 * An http(s) URL on another site, or ''.
 	 *
-	 * A snapshot holds external citation and cover URLs. A URL on this
-	 * site's home, site or uploads host, with or without `www.`, could be
-	 * a catalog permalink or a catalog record's image, so it's dropped
-	 * (catalog rule 6). Another host on the same domain is external.
+	 * A snapshot holds external citation and cover URLs. A URL on one of
+	 * this site's own hosts (own_hosts()), with or without `www.` or a
+	 * trailing dot, could be a catalog permalink or a catalog record's
+	 * image, so it's dropped (catalog rule 6). Another host on the same
+	 * domain is external, a multisite sibling included.
 	 *
 	 * @since 1.11.0
 	 *
@@ -573,24 +574,45 @@ final class Game_Ref {
 			return '';
 		}
 
-		$uploads = wp_get_upload_dir();
-		foreach ( [ home_url(), site_url(), (string) ( $uploads['baseurl'] ?? '' ) ] as $own ) {
-			if ( self::bare_host( $own ) === $host ) {
-				return '';
-			}
-		}
-
-		return $url;
+		return in_array( $host, self::own_hosts(), true ) ? '' : $url;
 	}
 
 	/**
-	 * A URL's lower-cased host without a leading `www.`, or ''.
+	 * This site's own hosts, bare: home, site and uploads, plus its
+	 * Pantheon platform hosts when the Pantheon constants name the site.
+	 *
+	 * Content cloned between Pantheon environments carries the dev, test
+	 * and live `pantheonsite.io` hosts, and a multidev carries its own.
+	 * They come from PANTHEON_SITE_NAME and PANTHEON_ENVIRONMENT only;
+	 * nothing reads Pantheon.
+	 *
+	 * @return string[]
+	 */
+	private static function own_hosts(): array {
+		$uploads = wp_get_upload_dir();
+		$hosts   = array_map( static fn( string $url ): string => self::bare_host( $url ), [ home_url(), site_url(), (string) ( $uploads['baseurl'] ?? '' ) ] );
+
+		$site = defined( 'PANTHEON_SITE_NAME' ) ? strtolower( (string) constant( 'PANTHEON_SITE_NAME' ) ) : '';
+		if ( 1 === preg_match( '/^[a-z0-9-]+$/', $site ) ) {
+			$env  = defined( 'PANTHEON_ENVIRONMENT' ) ? strtolower( (string) constant( 'PANTHEON_ENVIRONMENT' ) ) : '';
+			$envs = array_unique( array_filter( [ 'dev', 'test', 'live', 1 === preg_match( '/^[a-z0-9-]+$/', $env ) ? $env : '' ] ) );
+			foreach ( $envs as $name ) {
+				$hosts[] = $name . '-' . $site . '.pantheonsite.io';
+			}
+		}
+
+		return array_values( array_filter( $hosts ) );
+	}
+
+	/**
+	 * A URL's lower-cased host without a trailing dot or a leading `www.`,
+	 * or ''.
 	 *
 	 * @param string $url URL.
 	 * @return string
 	 */
 	private static function bare_host( string $url ): string {
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		$host = rtrim( strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ), '.' );
 
 		return str_starts_with( $host, 'www.' ) ? substr( $host, 4 ) : $host;
 	}
