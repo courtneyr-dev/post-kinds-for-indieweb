@@ -297,4 +297,27 @@ final class GameFederationMicropubTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Harbor Lights: Storm Season', $list, 'The list holds the acquisition.' );
 		$this->assert_no_private_values( $list, 'A subscriber\'s q=source list' );
 	}
+
+	public function test_q_source_hides_a_price_an_update_replaced(): void {
+		$id = $this->create(
+			[
+				'acquisition-of' => [ 'Harbor Lights: Storm Season' ],
+			]
+		);
+		$update = $this->send(
+			[
+				'action'  => 'update',
+				'url'     => (string) get_permalink( $id ),
+				'replace' => [ 'mp-cost' => [ '30.00' ] ],
+			]
+		);
+		$this->assertContains( $update->get_status(), [ 200, 201, 204 ], (string) wp_json_encode( $update->get_data() ) );
+
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'subscriber' ] ) );
+
+		[ $status, $single ] = $this->source( $id );
+		$this->assertSame( 200, $status, $single );
+		$this->assertStringContainsString( 'Harbor Lights: Storm Season', $single, 'The subscriber read the acquisition.' );
+		$this->assert_no_private_values( $single, 'A subscriber\'s q=source after an mp-cost update' );
+	}
 }
