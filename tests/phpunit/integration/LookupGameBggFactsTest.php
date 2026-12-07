@@ -213,7 +213,7 @@ final class LookupGameBggFactsTest extends ApiTestCase {
 
 		$this->assertCount( 1, $data );
 		$this->assertSame(
-			[ 'cover', 'designers', 'id', 'publishers', 'source', 'thumbnail', 'title', 'type', 'year' ],
+			[ 'cover', 'designers', 'id', 'publishers', 'source', 'thumbnail', 'title', 'type', 'url', 'year' ],
 			self::sorted_keys( $data[0] )
 		);
 	}
