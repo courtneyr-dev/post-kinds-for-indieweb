@@ -126,7 +126,7 @@ class Atmosphere_Eligibility {
 	public function register(): void {
 		// Priority 20: after core's registered-default resolution (10), so
 		// the kind default wins over ATmosphere's registered `false`.
-		// PLANT (FED-AUDIT fail-first, reverted next commit): no kind default, so every kind is on.
+		add_filter( 'default_post_metadata', [ $this, 'filter_default_disabled' ], 20, 4 );
 	}
 
 	/**
