@@ -13,7 +13,7 @@ Each plugin writes its own records, and only Post Kinds crosses into the catalog
 | --- | --- | --- |
 | Games Collector | Catalog records (`gc_game` posts), their `_gc_` fields and the game attributes taxonomy | Nothing |
 | Post Kinds for IndieWeb | Activities (play, wish, acquisition, review, collection), each game reference (`_pkiw_game_ref`) and play session details | New `gc_game` drafts only, and only after you turn catalog writes on |
-| Outpost | Capture on your phone: it sends posts through Micropub and Post Kinds | Nothing; it asks Post Kinds to write |
+| Outpost | Capture on your phone: it sends posts through Micropub and Post Kinds | Post Kinds' registered `_pkiw_game_ref` and session fields, through WordPress's REST meta handling, so Post Kinds' schema and permission checks still apply. It asks Post Kinds to write catalog drafts. |
 | Post Formats for Block Themes | The `status` post format for plays, wishes and acquisitions | Nothing |
 
 Post Kinds never publishes, edits or deletes a catalog record. Publishing a play, wish or acquisition never writes to the catalog. You publish each draft yourself in Games Collector's own screen.
@@ -44,7 +44,7 @@ Post Kinds and Games Collector each read their own BGG token, and neither reads 
 3. Paste the token into the API token field and save. Post Kinds stores it in the `pkiw_api_credentials` option.
 4. Don't define `GC_BGG_API_TOKEN` in `wp-config.php`, and leave Games Collector's `gc_bgg_api_token` option empty.
 
-With Games Collector's token unset, its own BGG importer stays off. Post Kinds is then the only plugin that calls BGG, and every catalog draft starts from one of your activities. While you wait for approval, paste BGG game URLs into the Play card, as the API Connections page suggests.
+With Games Collector's token unset, its own BGG importer stays off. Post Kinds is then the only plugin that calls BGG. Games Collector's own Add New screen still creates records by hand. While you wait for approval, paste BGG game URLs into the Play card, as the API Connections page suggests.
 
 Known limits in the BGG and RAWG lookups:
 
@@ -104,7 +104,7 @@ No editor control picks a catalog game yet. Set `gameRef` in the block's markup 
 
 Post Kinds also has a live catalog query, `Catalog_Collection::render()`, that lists public records filtered by attribute, player count, longest play time or unplayed status. No block calls the query yet, so it's for theme and plugin code; see [Games Collector for developers](/post-kinds-for-indieweb/games-collector-developers/#live-collection-query).
 
-**Records no public post links (contract rule 7).** A collection can list a catalog record that no public play, wish, acquisition or review links, but only when the record is published and has no password. It then shows every visitor two things: the record's title and its BoardGameGeek link, the game address Games Collector stores, never the record's own page. It shows nothing else: no cover, no year, no other field. A draft, pending, scheduled, private, trashed or password-protected record shows nothing. Every other field follows the live-data rule under [Privacy and syndication](#privacy-and-syndication).
+**Records no public post links.** A collection can list a catalog record that no public play, wish, acquisition or review links, but only when the record is published and has no password. It then shows every visitor two things: the record's title and its BoardGameGeek link, the game address Games Collector stores, never the record's own page. It shows nothing else: no cover, no year, no other field. A draft, pending, scheduled, private, trashed or password-protected record shows nothing. Every other field follows the live-data rule under [Privacy and syndication](#privacy-and-syndication).
 
 Activities never reuse a catalog record's featured image. A play's cover comes from the external cover address saved in its snapshot. Post Kinds output never links to a `gc_game` page on your site; the multisite exception is under [Privacy and syndication](#privacy-and-syndication).
 
@@ -113,19 +113,20 @@ Activities never reuse a catalog record's featured image. A play's cover comes f
 - **Live data needs a public record.** A visitor sees catalog data only for a published record with no password that they may read. Anyone else gets the play's saved snapshot, and the REST API returns its catalog link as `null`. People who can edit the post see the full reference.
 - **Missing and private records look the same.** A lookup of either answers 404 `game_not_found`. One exception: someone allowed to create catalog drafts learns the post ID of an existing private record when a duplicate check matches it.
 - **Unlinked catalog records.** A collection shows a published, password-free record that no public post links with its title and BoardGameGeek link only, and shows a record in any other status not at all. The full rule is under [Display and curate collections](#display-and-curate-collections).
-- **Session details.** The date played, minutes and session label are public. Player names and scores (`_pkiw_play_players`) are visible only to people who can edit the post, are removed from REST responses for everyone else, and never appear on the page.
-- **Price** on wishes and acquisitions stays private.
-- **Feeds and the fediverse.** Tests pin the game fields in microformats, RSS and Atom, ActivityPub and ATmosphere output. Wishes and acquisitions go to Standard.site and ATmosphere only when you opt each one in. rss.chat routes only published posts of the `post` type.
-- **Micropub source queries** drop `mp-` properties, such as a price, for a token holder who can't edit the post. They still return that reader the raw post content, which includes any hand-edited `gameRef`.
+- **Session details.** The date played, minutes and session label are public. Player names and scores (`_pkiw_play_players`) are visible only to people who can edit the post, are removed from REST responses for everyone else, and never appear on the page. The exception is under Micropub source queries below.
+- **Price** on wishes and acquisitions stays private, with the same Micropub exception.
+- **Feeds and the fediverse.** Tests pin the game fields in microformats, RSS and Atom and ATmosphere output. For ActivityPub, the tests check the text ActivityPub builds a post from, not ActivityPub's own output. Wishes and acquisitions go to Standard.site and ATmosphere only when you opt each one in. rss.chat routes only published posts of the `post` type.
+- **Micropub source queries** drop `mp-` properties, such as a price, for a token holder who can't edit the post. They still return that reader the raw post content, which includes any hand-edited `gameRef`. They also return any raw, non-`mp-` property a Micropub client created the post with: a client that sends `price` or `players` gets it stored and shown to any token holder through `q=source`. Outpost sends neither; another Micropub client can. This is an accepted gap.
 - **Same-site links on multisite.** Post Kinds drops links to your own site, its uploads and its Pantheon hosts from a snapshot. A sibling site on the same network counts as external, so a catalog link to it would stay. On Pantheon this needs the `PANTHEON_SITE_NAME` constant, and a custom platform domain that isn't your home or site address isn't caught.
 
-Games Collector 2.0.0's own REST API (`gc/v1`) and shortcode likely show password-protected games. That's Games Collector's code, not Post Kinds', and it hasn't been confirmed. If you keep private records, test them before you rely on either.
+Games Collector 2.0.0's own REST API (`gc/v1`) and shortcode likely show password-protected games. That's Games Collector's code, not Post Kinds', and it hasn't been confirmed. WordPress itself also serves a password-protected game's box-art image through the media REST route (`/wp/v2/media`) and its attachment page, because the image is a separate attachment post. If you keep private records, test them before you rely on either.
 
 ## Turn off or remove the integration safely
 
 - **Stop catalog writes:** remove the constant, filter or option that turned them on. Lookups and links keep working.
 - **Deactivate Games Collector:** the `local` lookup source, the abilities and the writer go away. Plays keep their game reference, and visitors see each play's snapshot. Drafts Post Kinds made stay in the database as Games Collector posts.
 - **Deactivate Post Kinds:** Games Collector keeps every catalog record, including drafts Post Kinds made.
+- **Delete Games Collector:** whether its uninstaller removes `gc_game` posts hasn't been checked. If they're removed, plays show their snapshot and Collection items that name a record show nothing. If they stay, a published record with no password keeps showing in Collection items, because that check reads the post row without Games Collector.
 - **Delete Post Kinds:** the uninstaller removes your BGG token with the rest of `pkiw_api_credentials`. It leaves each `_pkiw_game_ref`, `_pkiw_game_classification` and session row, the `pkiw_feature_flags` option, the `pkiw_once_` duplicate-check rows the writer uses, and every catalog draft. See [Uninstall](/post-kinds-for-indieweb/uninstall/).
 
 Don't delete catalog records to undo a draft from a play. They belong to Games Collector: review, publish or trash them there.

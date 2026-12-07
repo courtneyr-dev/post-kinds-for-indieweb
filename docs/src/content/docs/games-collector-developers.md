@@ -31,7 +31,7 @@ Every play, wish, acquisition, review and collection item stores one game refere
 ```
 
 - `ids` (zero or more `{provider, type, id}`): The work's provider IDs. Known pairs: `bgg:boardgame`, `bgg:boardgameexpansion`, `bgg:boardgameversion`, `rpggeek:rpgitem`, `videogamegeek:videogame`, `rawg:game`, `steam:app`, `igdb:game`. Post Kinds keeps an unknown pair as written.
-- `catalog` (`{plugin): "games-collector", post_id}` or `null`: Set only when the author picked a catalog record. It's the only field that means "this is my copy".
+- `catalog` (`{plugin: "games-collector", post_id}` or `null`): Set only when the author picked a catalog record. It's the only field that means "this is my copy".
 - `classification` (`tabletop`, `card`, `dice`, `rpg`, `solo-rpg`, `journaling-rpg`, `video` or `""`): Outranks the ID-based grouping. Saving it writes the derived row `_pkiw_game_classification`.
 - `snapshot` (`title`, `url`, `year`, `cover_url`, `cover_alt`, `captured_at` (strings)): The public copy at link time. It renders whenever live catalog data can't.
 - `match` (`id`, `selected`, `unresolved` or `""`): How the game was matched: by provider ID, by the author's pick, or by title only.
@@ -65,7 +65,7 @@ A new lookup source pairs both lookup filters: register its name in `pkiw_lookup
 
 ## Abilities
 
-Post Kinds registers five abilities through the WordPress Abilities API, only while Games Collector is active (`includes/abilities/class-abilities-manager.php:266`).
+Post Kinds registers five abilities through the WordPress Abilities API, only while Games Collector is active (`includes/class-abilities-manager.php:266`).
 
 - `post-kinds/search-games`
   - Input: `query`.
@@ -130,7 +130,7 @@ An unknown key or a value that doesn't parse returns nothing, so a typo never wi
 
 ## Where the code differs from the contract
 
-- **The opt-in is a flag, not a setting.** The contract asks for "an opt-in setting, off by default". The code reads a feature flag from a constant, filter or option (`includes/class-feature-flags.php:38`, `52-65`), and no admin screen sets it.
+- **The opt-in is a flag, not a setting.** The contract asks for "an opt-in setting, off by default". The code reads a feature flag from a constant, filter or option (`includes/class-feature-flags.php:38`, `52-74`), and no admin screen sets it.
 - **The writer has four gates, not three.** The contract names the switch, the version and the capability. The code also checks that the `gc_game` post type exists (`includes/integrations/class-games-collector-writer.php:122`).
 - **A draft can't be linked.** The contract has the caller offer "link" after a match. `link-game` accepts only a readable, published record, and the writer makes drafts, so linking a play to a draft it just created fails until someone publishes it.
 
@@ -138,8 +138,9 @@ An unknown key or a value that doesn't parse returns nothing, so a typo never wi
 
 - The duplicate check tells a user who can create catalog drafts the post ID of an existing private record.
 - A Collection item's `gameRef` attribute isn't sanitized on save, and Micropub `q=source` returns raw post content to a token holder who can't edit the post. Both are tracked follow-ups.
+- A Micropub client that creates a post with a raw, non-`mp-` property such as `price` or `players` gets it stored, and `q=source` returns it to any token holder. Outpost sends neither. This is an accepted gap.
 - `Game_Ref::external_url()` treats a sibling site on a multisite network as external. Pantheon hosts need `PANTHEON_SITE_NAME`, and a custom platform domain that isn't the home or site URL isn't caught.
 - `delete_post_meta_by_key( '_pkiw_game_ref' )` leaves each `_pkiw_game_classification` row, and no backfill writes that row for a classified reference saved through REST before it existed.
 - Uninstall leaves the writer's `pkiw_once_` rows in the options table.
 - BGG title search labels expansions `boardgame`, and RAWG's lookup cache key leaves out the ID and the query.
-- Games Collector 2.0.0's own `gc/v1` REST routes and shortcode likely show password-protected games. That's unconfirmed and outside Post Kinds.
+- Games Collector 2.0.0's own `gc/v1` REST routes and shortcode likely show password-protected games. That's unconfirmed and outside Post Kinds. Core also serves a password-protected game's box-art attachment through `/wp/v2/media` and its attachment page.
