@@ -34,6 +34,7 @@ The uninstall script deletes the plugin's stored configuration and service conne
 - **Your posts** — every listen, watch, read, and check-in you published.
 - **The `kind` taxonomy terms** and their assignments to posts. The archives stop working without the plugin, but the term data stays in the database.
 - **Post meta** written by imports, webhooks, and check-ins.
+- **Game references and catalog drafts.** Each `_pkiw_game_ref` row and every Games Collector draft Post Kinds created stay. Read [Remove the Games Collector integration](/post-kinds-for-indieweb/games-collector/#turn-off-or-remove-the-integration-safely).
 - **Card block markup** inside post content. The blocks render as their saved HTML; editing an old post shows them as unrecognized blocks unless the plugin is active.
 
 If you're switching to the classic Post Kinds plugin, the shared `kind` taxonomy means your kind assignments carry over — see [FAQ](/post-kinds-for-indieweb/faq/) for the differences.

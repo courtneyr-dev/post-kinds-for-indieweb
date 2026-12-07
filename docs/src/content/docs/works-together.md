@@ -25,6 +25,10 @@ With Post Formats for Block Themes active, its format modal advertises the kind 
 
 The Outpost composer publishes to your site over Micropub. Kind-shaped posts — notes, replies, photos, listens — arrive as regular posts that this plugin's cards and microformats understand, so a listen logged from your phone renders as a full Listen Card on your site.
 
+## Games you own and games you log
+
+With [Games Collector](https://wordpress.org/plugins/games-collector/) 2.0.0 active, a play can link your own copy of a game, and Post Kinds can start a catalog draft for a game you add. Read [Games Collector](/post-kinds-for-indieweb/games-collector/) for who owns which data and how to turn catalog drafts on.
+
 ## What each plugin adds
 
 - **Post Kinds for IndieWeb** — this plugin: card blocks, media lookup, microformats, imports, and webhooks.

@@ -75,11 +75,16 @@ export default defineConfig( {
 						'common-tasks',
 						'standard-site',
 						'works-together',
+						'games-collector',
 					],
 				},
 				{
 					label: 'Reference',
-					items: [ 'screenshots', 'playground' ],
+					items: [
+						'games-collector-developers',
+						'screenshots',
+						'playground',
+					],
 				},
 				{
 					label: 'Help',
