@@ -30,6 +30,7 @@ package.json export-ignore
 package-lock.json export-ignore
 phpunit.xml.dist export-ignore
 phpunit-daymark.xml.dist export-ignore
+phpunit-games-collector.xml.dist export-ignore
 phpstan.neon export-ignore
 webpack.config.js export-ignore
 eslint.config.js export-ignore
