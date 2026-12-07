@@ -219,6 +219,7 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->assertSame( 3, substr_count( $results[0][1], 'pkiw-collection-item h-cite' ) );
 		$this->assertSame( [ $results[0], $results[0], $results[0] ], $results );
 	}
+
 	/** Draft, private, password-protected and trashed records never list, for a visitor, a subscriber or an administrator. */
 	public function test_non_public_records_never_list(): void {
 		$trashed = $this->record( 'Trashed record', 'publish', $this->gc_meta( '9000001', 1, 8, 8, '20' ), [ 'cooperative' ] );
@@ -311,7 +312,7 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 			'zero players'      => [ 'players' => 0 ],
 			'text players'      => [ 'players' => 'two' ],
 			'negative minutes'  => [ 'minutes' => -30 ],
-			'fractional minutes'=> [ 'minutes' => 45.5 ],
+			'fractional minutes' => [ 'minutes' => 45.5 ],
 			'text unplayed'     => [ 'unplayed' => 'maybe' ],
 		];
 
@@ -417,5 +418,85 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 		$this->assertSame( 2, substr_count( $cabinet, 'pkiw-collection-item h-cite' ) );
 		$this->assertStringNotContainsString( 'pkiw-collection--query', $cabinet );
 		$this->assertSame( 2, Collection_Items::visible_count( $collection ) );
+	}
+
+	/** The 100-item cap counts items with a snapshot, so records with none can't crowd out later ones. */
+	public function test_the_cap_counts_only_records_with_a_snapshot(): void {
+		for ( $n = 0; $n < Catalog_Collection::MAX_RESULTS + 5; $n++ ) {
+			self::factory()->post->create(
+				[
+					'post_type'   => Games_Collector::POST_TYPE,
+					'post_title'  => sprintf( 'Aardvark %03d', $n ),
+					'post_status' => 'publish',
+				]
+			);
+		}
+		$this->activity( 'review', $this->c['FX-C3'], 'Harbor Lights', '1998', 'publish' );
+
+		$ids = Catalog_Collection::record_ids( [] );
+		$this->assertCount( Catalog_Collection::MAX_RESULTS, $ids, 'record_ids() still stops at the cap, by title.' );
+		$this->assertNotContains( $this->c['FX-C3'], $ids );
+
+		$items = Catalog_Collection::items( [] );
+		$this->assertSame( [ 'Harbor Lights' ], array_column( $items, 'title' ), 'The 106th match has a snapshot, so it renders.' );
+		$this->assertSame( 1, substr_count( Catalog_Collection::render( [] ), 'pkiw-collection-item h-cite' ) );
+	}
+
+	/** A newer activity whose snapshot names nothing doesn't hide an older, complete snapshot. */
+	public function test_an_empty_newer_snapshot_does_not_hide_an_older_one(): void {
+		$this->activity( 'review', $this->c['FX-C1'], 'Harbor Lights', '1998', 'publish', '', '2026-11-01 10:00:00' );
+		$newer = [
+			'2026-11-10 10:00:00' => [
+				'title' => '',
+				'url'   => home_url( '/?p=' . $this->c['FX-C1'] ),
+			],
+			'2026-11-20 10:00:00' => [
+				'title' => '',
+				'url'   => '',
+			],
+		];
+		foreach ( $newer as $date => $snapshot ) {
+			$id              = $this->activity( 'review', $this->c['FX-C1'], 'Overwritten', '2001', 'publish', '', $date );
+			$ref             = get_post_meta( $id, Game_Ref::META_KEY, true );
+			$ref['snapshot'] = $snapshot;
+			update_post_meta( $id, Game_Ref::META_KEY, $ref );
+		}
+
+		$items = Catalog_Collection::items( [ 'attribute' => 'cooperative', 'players' => 2 ] );
+		$this->assertSame( [ 'Harbor Lights' ], array_column( $items, 'title' ) );
+		$this->assertSame( [ '1998' ], array_column( $items, 'year' ) );
+		$this->assertSame( [ 'https://boardgamegeek.com/boardgame/9000001' ], array_column( $items, 'url' ) );
+	}
+
+	/** Each call runs at most one activity scan and one catalog scan, both with a page size. */
+	public function test_each_call_runs_bounded_scans_once(): void {
+		$this->activity( 'review', $this->c['FX-C1'], 'Harbor Lights', '1998', 'publish' );
+		$scans = [];
+		$watch = static function ( \WP_Query $query ) use ( &$scans ): void {
+			if ( in_array( Games_Collector::POST_TYPE, (array) $query->get( 'post_type' ), true ) ) {
+				$scans[] = [ 'catalog', (int) $query->get( 'posts_per_page' ) ];
+			} elseif ( Game_Ref::META_KEY === $query->get( 'meta_key' ) ) {
+				$scans[] = [ 'activity', (int) $query->get( 'posts_per_page' ) ];
+			}
+		};
+		add_action( 'pre_get_posts', $watch );
+
+		Catalog_Collection::render( [ 'unplayed' => true ] );
+		$unplayed = $scans;
+		$scans    = [];
+		Catalog_Collection::record_ids( [ 'players' => 2 ] );
+		$ids_only = $scans;
+		remove_action( 'pre_get_posts', $watch );
+
+		$this->assertEqualsCanonicalizing(
+			[
+				[ 'catalog', Catalog_Collection::CATALOG_SCAN_LIMIT ],
+				[ 'activity', Catalog_Collection::ACTIVITY_SCAN_LIMIT ],
+			],
+			$unplayed
+		);
+		$this->assertSame( [ [ 'catalog', Catalog_Collection::CATALOG_SCAN_LIMIT ] ], $ids_only, 'record_ids() without unplayed scans no activity.' );
+		$this->assertGreaterThan( 0, Catalog_Collection::CATALOG_SCAN_LIMIT );
+		$this->assertGreaterThan( 0, Catalog_Collection::ACTIVITY_SCAN_LIMIT );
 	}
 }

@@ -561,6 +561,7 @@ final class GamesCollectorIntegrationTest extends WP_UnitTestCase {
 		$this->assertTrue( Games_Collector::is_public_record( get_post( $this->c['C1'] ) ) );
 		$this->assertNull( $this->rest_ref( $play )['catalog'] );
 	}
+
 	public function test_a_reader_who_can_read_a_published_record_keeps_the_reference(): void {
 		$this->fixtures();
 		$play = $this->play( $this->ref( 'bgg:boardgame:9000001', 'Harbor Lights', '1998', $this->c['C1'] ) );
