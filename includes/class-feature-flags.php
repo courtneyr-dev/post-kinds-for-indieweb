@@ -32,9 +32,10 @@ final class Feature_Flags {
 	 * @var array<string, bool>
 	 */
 	private static $defaults = [
-		'abilities_api'          => true,
-		'mcp_integration'        => true,
-		'atmosphere_integration' => true,
+		'abilities_api'                  => true,
+		'mcp_integration'                => true,
+		'atmosphere_integration'         => true,
+		'games_collector_catalog_writes' => false,
 	];
 
 	/**
