@@ -188,7 +188,7 @@ final class Games_Collector_Writer {
 			return self::busy();
 		}
 
-		$lock = self::work_lock( $work );
+		$lock = self::work_lock( '' !== $bgg_id ? 'bgg:' . $bgg_id : $work );
 		$held = Write_Once::claim( $lock, '__return_false' );
 		if ( ! is_string( $held ) ) {
 			Write_Once::release( $key, $token );
@@ -257,9 +257,12 @@ final class Games_Collector_Writer {
 	/**
 	 * The lock that serializes writes for one work across sources.
 	 *
+	 * Takes the BGG ID duplicate matching uses, so two refs that list one
+	 * game's IDs in different orders share a lock.
+	 *
 	 * @since 1.11.0
 	 *
-	 * @param string $work Work ID or `title:` plus the normalized title.
+	 * @param string $work `bgg:` plus the BGG ID when the ref has one, else the work ID or `title:` plus the normalized title.
 	 * @return string
 	 */
 	public static function work_lock( string $work ): string {

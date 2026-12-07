@@ -624,7 +624,7 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_held_work_lock_returns_busy_for_another_source(): void {
-		$token = Write_Once::claim( Games_Collector_Writer::work_lock( 'bgg:boardgame:9000001' ), '__return_true' );
+		$token = Write_Once::claim( Games_Collector_Writer::work_lock( 'bgg:9000001' ), '__return_true' );
 		$this->assertIsString( $token );
 
 		$result = Games_Collector_Writer::create_draft( $this->w1() );
