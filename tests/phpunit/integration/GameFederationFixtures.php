@@ -27,8 +27,8 @@ trait Game_Federation_Fixtures {
 	protected int $fx_c1 = 9000101;
 
 	/**
-	 * The private values: two player names, a score key, FX-A6's price and
-	 * the storage keys that hold them.
+	 * The private values: two player names, a score key and the storage
+	 * keys that hold them. FX-A6's price is checked by pattern below.
 	 *
 	 * @return array<string, string> Needle => what it is.
 	 */
@@ -38,7 +38,6 @@ trait Game_Federation_Fixtures {
 			'Fixture Player B'          => 'a player name',
 			'"score"'                   => 'a score',
 			'_pkiw_play_players'        => 'the players key',
-			'30.00'                     => 'the FX-A6 price',
 			'_pkiw_acquisition_price'   => 'the price key',
 			'_pkiw_game_ref'            => 'the game_ref key',
 			'_pkiw_game_classification' => 'the classification row',
@@ -55,6 +54,8 @@ trait Game_Federation_Fixtures {
 		foreach ( $this->private_values() as $needle => $what ) {
 			$this->assertStringNotContainsString( $needle, $payload, $surface . ' carries ' . $what . '.' );
 		}
+		// FX-A6's price as a number of its own: a time such as 03:08:30.000Z isn't one.
+		$this->assertDoesNotMatchRegularExpression( '/(?<![\\d:.])30\\.00(?!\\d)/', $payload, $surface . ' carries the FX-A6 price.' );
 		$this->assertStringNotContainsString( '9000101', $payload, $surface . ' carries the synthetic FX-C1 record ID.' );
 		$this->assertStringNotContainsString( 'gc_game', $payload, $surface . ' names the catalog post type.' );
 		$this->assertStringNotContainsString( '"catalog"', $payload, $surface . ' carries the game_ref catalog link.' );
