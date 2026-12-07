@@ -20,6 +20,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  * with a RAWG or Steam id is a video game even when it also has a BGG id. The
  * SQL is a CASE over EXISTS subqueries the plugin writes; no SQL comes from
  * outside code.
+ *
+ * An optional override key names a case outright and outranks every case:
+ * a post with an override row whose value is listed for a case files there,
+ * whatever case keys it has. The override compares bytes, in PHP and in SQL,
+ * so a value that differs only in case or trailing spaces doesn't match
+ * under MySQL's case- and pad-insensitive collations either.
  */
 final class Cases_Source implements Group_Source {
 
@@ -47,6 +53,20 @@ final class Cases_Source implements Group_Source {
 	private Label_Mode $label;
 
 	/**
+	 * Meta key whose value names a case outright, or '' for none.
+	 *
+	 * @var string
+	 */
+	private string $override_key = '';
+
+	/**
+	 * Case id => override values that file a post there, in precedence order.
+	 *
+	 * @var array<string, string[]>
+	 */
+	private array $override = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                  $id          Source id.
@@ -55,9 +75,11 @@ final class Cases_Source implements Group_Source {
 	 * @param Label_Mode|null         $label       Label mode for case ids. Default verbatim.
 	 * @param string|\Closure         $empty_label Label for posts in no case; '' uses the engine's.
 	 * @param bool                    $protected_in_empty Whether protected posts file into the empty group.
-	 * @throws \InvalidArgumentException On a malformed id or case id, or an empty case map or key list.
+	 * @param string                  $override_key Meta key whose value names a case outright; '' for none. Since 1.11.0.
+	 * @param array<string, string[]> $override     Case id => exact override values, in precedence order. Each id must be a case. Since 1.11.0.
+	 * @throws \InvalidArgumentException On a malformed id or case id, an empty case map or key list, or an override for an unknown case.
 	 */
-	public function __construct( string $id, array $cases, array $order = [], ?Label_Mode $label = null, $empty_label = '', bool $protected_in_empty = false ) {
+	public function __construct( string $id, array $cases, array $order = [], ?Label_Mode $label = null, $empty_label = '', bool $protected_in_empty = false, string $override_key = '', array $override = [] ) {
 		$this->init_basics( $id, $empty_label, $protected_in_empty );
 		if ( [] === $cases ) {
 			throw new \InvalidArgumentException( 'A cases group source needs at least one case.' );
@@ -75,6 +97,23 @@ final class Cases_Source implements Group_Source {
 		}
 		$this->order = array_values( array_intersect( array_map( 'strval', $order ), array_keys( $this->cases ) ) );
 		$this->label = $label ?? Label_Mode::verbatim();
+
+		if ( '' === $override_key ) {
+			return;
+		}
+		foreach ( $override as $case => $values ) {
+			$case = (string) $case;
+			if ( ! isset( $this->cases[ $case ] ) ) {
+				throw new \InvalidArgumentException( sprintf( 'Override case "%s" is not a case.', esc_html( $case ) ) );
+			}
+			$values = array_values( array_filter( array_map( 'strval', (array) $values ), static fn( string $value ): bool => '' !== $value ) );
+			if ( [] !== $values ) {
+				$this->override[ $case ] = $values;
+			}
+		}
+		if ( [] !== $this->override ) {
+			$this->override_key = $override_key;
+		}
 	}
 
 	/**
@@ -87,6 +126,12 @@ final class Cases_Source implements Group_Source {
 		global $wpdb;
 
 		$when = '';
+		foreach ( $this->override as $case => $values ) {
+			$when .= $wpdb->prepare(
+				" WHEN EXISTS (SELECT 1 FROM {$wpdb->postmeta} pkiw_o WHERE pkiw_o.post_id = {$wpdb->posts}.ID AND pkiw_o.meta_key = %s AND CAST(pkiw_o.meta_value AS BINARY) IN (" . implode( ', ', array_fill( 0, count( $values ), '%s' ) ) . ')) THEN %s',
+				...array_merge( [ $this->override_key ], $values, [ (string) $case ] )
+			);
+		}
 		foreach ( $this->cases as $case => $keys ) {
 			$when .= $wpdb->prepare(
 				" WHEN EXISTS (SELECT 1 FROM {$wpdb->postmeta} pkiw_m WHERE pkiw_m.post_id = {$wpdb->posts}.ID AND pkiw_m.meta_key IN (" . implode( ', ', array_fill( 0, count( $keys ), '%s' ) ) . ") AND TRIM(pkiw_m.meta_value) <> '') THEN %s",
@@ -107,7 +152,8 @@ final class Cases_Source implements Group_Source {
 	}
 
 	/**
-	 * A post's group: the first case it has a non-blank value for.
+	 * A post's group: the case its override row names, else the first case
+	 * it has a non-blank value for.
 	 *
 	 * @param \WP_Post       $post  Post.
 	 * @param \WP_Query|null $query Unused.
@@ -116,6 +162,14 @@ final class Cases_Source implements Group_Source {
 	public function group_of( \WP_Post $post, ?\WP_Query $query = null ): Archive_Group { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
 		if ( $this->is_protected( $post ) ) {
 			return new Archive_Group( '', '', '' );
+		}
+		if ( [] !== $this->override ) {
+			$rows = array_map( [ self::class, 'stored' ], (array) get_metadata_raw( 'post', (int) $post->ID, $this->override_key, false ) );
+			foreach ( $this->override as $case => $values ) {
+				if ( [] !== array_intersect( $rows, $values ) ) {
+					return new Archive_Group( (string) $case, (string) $case, (string) $case );
+				}
+			}
 		}
 		foreach ( $this->cases as $case => $keys ) {
 			foreach ( $keys as $key ) {

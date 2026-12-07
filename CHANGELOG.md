@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A play's `_pkiw_game_ref` classification now picks its group before its provider IDs, in `\PKIW\play_group()`, `play_facts()` and the play archive's SQL: `video` files it with video games, and `tabletop`, `card`, `dice`, `rpg`, `solo-rpg` and `journaling-rpg` with board games, so a solo journaling RPG with no IDs gets a board-game section. A play with no classification keeps its group. Saving a game_ref writes its classification to `_pkiw_game_classification`, the row both gates read; deleting the ref deletes it. `Grouping\Cases_Source` takes an optional override key whose exact value names a case before any case key.
 - The Watch Log pattern no longer sets the `tertiary`, `vivid-red` or `white` palette colors, px sizes or corner radii, so it takes its paint from the active theme. The poster keeps a 2:3 shape through `aspectRatio`.
 - AI suggestion routes validate the provider's answer against a JSON schema and return fixed error messages; provider error text is no longer passed through.
 
