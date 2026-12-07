@@ -76,6 +76,19 @@ class BoardGameGeek extends API_Base {
 	private string $api_token = '';
 
 	/**
+	 * BGG XML elements read as whole numbers, with the result field each
+	 * fills. Games Collector's importer writes `_gc_time` from the two play
+	 * times and `_gc_age` from `minage`.
+	 *
+	 * @var array<string, string>
+	 */
+	private const AGE_AND_TIME = [
+		'minplaytime' => 'min_play_time',
+		'maxplaytime' => 'max_play_time',
+		'minage'      => 'min_age',
+	];
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -215,6 +228,7 @@ class BoardGameGeek extends API_Base {
 				'min_players'  => $item['min_players'] ?? 0,
 				'max_players'  => $item['max_players'] ?? 0,
 				'play_time'    => $item['play_time'] ?? 0,
+				...self::age_and_time_fields( $item ),
 				'categories'   => $item['categories'] ?? [],
 				'mechanics'    => $item['mechanics'] ?? [],
 				'url'          => $this->get_game_url( $item['id'] ?? '', $item['type'] ?? 'boardgame' ),
@@ -455,6 +469,9 @@ class BoardGameGeek extends API_Base {
 			$result['play_time'] = (int) $pt_attrs->value;
 		}
 
+		// Play-time range and minimum age.
+		$result = array_merge( $result, self::read_age_and_time( $item ) );
+
 		// Statistics.
 		if ( isset( $item->statistics->ratings ) ) {
 			$ratings = $item->statistics->ratings;
@@ -494,6 +511,41 @@ class BoardGameGeek extends API_Base {
 		// get_by_id() calls this method directly, never normalize_result()
 		// (review round 2, BGG audit finding).
 		return $this->sanitize_normalized_result( $result, [ 'image', 'thumbnail' ] );
+	}
+
+	/**
+	 * Read the play-time range and minimum age from a thing item.
+	 *
+	 * A missing element gives 0, as a missing player count or play time does.
+	 *
+	 * @param \SimpleXMLElement $item Thing item.
+	 * @return array<string, int> `min_play_time`, `max_play_time` and `min_age`.
+	 */
+	private static function read_age_and_time( \SimpleXMLElement $item ): array {
+		$fields = array_fill_keys( self::AGE_AND_TIME, 0 );
+
+		foreach ( self::AGE_AND_TIME as $element => $field ) {
+			if ( isset( $item->{$element} ) ) {
+				$fields[ $field ] = (int) $item->{$element}->attributes()->value;
+			}
+		}
+
+		return $fields;
+	}
+
+	/**
+	 * The play-time range and minimum age from a parsed item.
+	 *
+	 * An item without them, such as a result cached before they were read,
+	 * gives 0 for each, as normalize_result() gives for a missing `play_time`.
+	 *
+	 * @param array<string, mixed> $item Parsed item.
+	 * @return array<string, mixed> `min_play_time`, `max_play_time` and `min_age`.
+	 */
+	private static function age_and_time_fields( array $item ): array {
+		$defaults = array_fill_keys( self::AGE_AND_TIME, 0 );
+
+		return array_merge( $defaults, array_intersect_key( $item, $defaults ) );
 	}
 
 	/**
