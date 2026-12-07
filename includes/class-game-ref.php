@@ -91,6 +91,16 @@ final class Game_Ref {
 	];
 
 	/**
+	 * Kinds whose game_ref never writes the play keys.
+	 *
+	 * The play keys are play facts. A review names its game in game_ref
+	 * alone, so it never joins a play group or a play count.
+	 *
+	 * @var string[]
+	 */
+	public const UNMIRRORED_KINDS = [ 'review' ];
+
+	/**
 	 * Snapshot fields, in stored order.
 	 *
 	 * @var string[]
@@ -494,6 +504,10 @@ final class Game_Ref {
 
 		$post_type = get_post_type( (int) $post_id );
 		if ( false === $post_type || ! registered_meta_key_exists( 'post', self::META_KEY, $post_type ) ) {
+			return;
+		}
+
+		if ( has_term( self::UNMIRRORED_KINDS, Taxonomy::TAXONOMY, (int) $post_id ) ) {
 			return;
 		}
 
