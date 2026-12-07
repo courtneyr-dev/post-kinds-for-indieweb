@@ -239,27 +239,53 @@ final class LookupGameSearchUrlTest extends ApiTestCase {
 	}
 
 	/**
+	 * Two RAWG games: one with a slug, one without.
+	 *
+	 * @var array<int, array<string, int|string>>
+	 */
+	private const RAWG_GAMES = [
+		[
+			'id'       => 9000008,
+			'slug'     => 'night-ferry',
+			'name'     => 'Night Ferry',
+			'released' => '2024-03-01',
+		],
+		[
+			'id'       => 9000016,
+			'slug'     => '',
+			'name'     => 'Fixture Night Ferry Without Slug',
+			'released' => '2024-04-01',
+		],
+	];
+
+	/**
+	 * RAWG rows by ID, with the URL each must carry.
+	 *
+	 * One ID lookup per case: RAWG::get_by_id() passes the ID as a second
+	 * argument that get_cache_key() ignores, so a second RAWG ID lookup in
+	 * one test reads the first one's cached game.
+	 *
+	 * @return array<string, array{int, string}>
+	 */
+	public function rawg_rows(): array {
+		return [
+			'FX-W8 with slug' => [ 9000008, 'https://rawg.io/games/night-ferry' ],
+			'no slug'         => [ 9000016, '' ],
+		];
+	}
+
+	/**
 	 * RAWG search rows carry the same `url` as the RAWG ID lookup: the
 	 * game's rawg.io page from its slug, or '' when RAWG sends no slug.
+	 *
+	 * @dataProvider rawg_rows
+	 *
+	 * @param int    $id  Synthetic RAWG ID.
+	 * @param string $url Expected URL.
 	 */
-	public function test_each_rawg_search_row_url_equals_the_id_lookup_url(): void {
-		$games = [
-			[
-				'id'       => 9000008,
-				'slug'     => 'night-ferry',
-				'name'     => 'Night Ferry',
-				'released' => '2024-03-01',
-			],
-			[
-				'id'       => 9000016,
-				'slug'     => '',
-				'name'     => 'Fixture Night Ferry Without Slug',
-				'released' => '2024-04-01',
-			],
-		];
-
-		$this->mock_http_response( 'api/games?', [ 'results' => $games ] );
-		foreach ( $games as $game ) {
+	public function test_a_rawg_search_row_url_equals_the_id_lookup_url( int $id, string $url ): void {
+		$this->mock_http_response( 'api/games?', [ 'results' => self::RAWG_GAMES ] );
+		foreach ( self::RAWG_GAMES as $game ) {
 			$this->mock_http_response( 'api/games/' . $game['id'], $game );
 		}
 
@@ -271,22 +297,21 @@ final class LookupGameSearchUrlTest extends ApiTestCase {
 		);
 
 		$this->assertCount( 2, $rows );
-		$expected = [
-			9000008 => 'https://rawg.io/games/night-ferry',
-			9000016 => '',
-		];
 		foreach ( $rows as $row ) {
 			$this->assertArrayHasKey( 'url', $row, 'Row ' . $row['id'] . ' has no url.' );
-			$this->assertSame( $expected[ $row['id'] ], $row['url'], 'Row ' . $row['id'] );
-
-			$by_id = $this->lookup(
-				[
-					'source' => 'rawg',
-					'id'     => (string) $row['id'],
-				]
-			);
-			$this->assertSame( $by_id['url'], $row['url'], 'Row ' . $row['id'] );
 		}
+		$matches = array_values( array_filter( $rows, static fn( array $row ): bool => $id === $row['id'] ) );
+		$this->assertCount( 1, $matches );
+		$this->assertSame( $url, $matches[0]['url'] );
+
+		$by_id = $this->lookup(
+			[
+				'source' => 'rawg',
+				'id'     => (string) $id,
+			]
+		);
+		$this->assertSame( $id, $by_id['id'] );
+		$this->assertSame( $by_id['url'], $matches[0]['url'] );
 		$this->assert_no_api_request( 'boardgamegeek.com' );
 	}
 }
