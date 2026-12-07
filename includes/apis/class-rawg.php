@@ -208,9 +208,10 @@ class RAWG extends API_Base {
 				'rating'     => $item['rating'] ?? 0,
 				'metacritic' => $item['metacritic'] ?? null,
 				'platforms'  => $platforms,
+				'url'        => ! empty( $item['slug'] ) ? 'https://rawg.io/games/' . $item['slug'] : '',
 				'source'     => 'rawg',
 			],
-			[ 'cover' ]
+			[ 'cover', 'url' ]
 		);
 	}
 

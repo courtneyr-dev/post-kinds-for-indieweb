@@ -245,11 +245,15 @@ class BoardGameGeek extends API_Base {
 	 * version keeps its own path and an RPG item cites rpggeek.com. Any
 	 * other type keeps the `/boardgame/` URL it had before.
 	 *
+	 * Public so the title-search rows in REST_API::lookup_game() cite the
+	 * same URL as the ID lookup without a request per row. It reads only
+	 * its arguments.
+	 *
 	 * @param string $id   Game ID.
 	 * @param string $type Game type.
 	 * @return string Game URL.
 	 */
-	private function get_game_url( string $id, string $type = 'boardgame' ): string {
+	public function get_game_url( string $id, string $type = 'boardgame' ): string {
 		if ( empty( $id ) ) {
 			return '';
 		}

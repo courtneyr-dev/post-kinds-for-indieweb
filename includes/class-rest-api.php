@@ -2117,6 +2117,8 @@ class REST_API {
 						'year'   => $item['year'],
 						'type'   => $item['type'],
 						'source' => 'bgg',
+						// The ID lookup's citation URL, built from the row alone.
+						'url'    => esc_url_raw( $api->get_game_url( (string) $item['id'], (string) $item['type'] ) ),
 					];
 
 					// Fetch full details for first 5 results to get cover images.
