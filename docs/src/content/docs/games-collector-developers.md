@@ -30,15 +30,13 @@ Every play, wish, acquisition, review and collection item stores one game refere
 }
 ```
 
-| Field | Values | Meaning |
-| --- | --- | --- |
-| `ids` | Zero or more `{provider, type, id}` | The work's provider IDs. Known pairs: `bgg:boardgame`, `bgg:boardgameexpansion`, `bgg:boardgameversion`, `rpggeek:rpgitem`, `videogamegeek:videogame`, `rawg:game`, `steam:app`, `igdb:game`. Post Kinds keeps an unknown pair as written. |
-| `catalog` | `{plugin: "games-collector", post_id}` or `null` | Set only when the author picked a catalog record. It's the only field that means "this is my copy". |
-| `classification` | `tabletop`, `card`, `dice`, `rpg`, `solo-rpg`, `journaling-rpg`, `video` or `""` | Outranks the ID-based grouping. Saving it writes the derived row `_pkiw_game_classification`. |
-| `snapshot` | `title`, `url`, `year`, `cover_url`, `cover_alt`, `captured_at` (strings) | The public copy at link time. It renders whenever live catalog data can't. |
-| `match` | `id`, `selected`, `unresolved` or `""` | How the game was matched: by provider ID, by the author's pick, or by title only. |
-| `expands` | `{provider, id}` or `null` | The base game an expansion expands. |
-| `standalone` | `true` or `false` | A standalone expansion. |
+- `ids` (zero or more `{provider, type, id}`): The work's provider IDs. Known pairs: `bgg:boardgame`, `bgg:boardgameexpansion`, `bgg:boardgameversion`, `rpggeek:rpgitem`, `videogamegeek:videogame`, `rawg:game`, `steam:app`, `igdb:game`. Post Kinds keeps an unknown pair as written.
+- `catalog` (`{plugin): "games-collector", post_id}` or `null`: Set only when the author picked a catalog record. It's the only field that means "this is my copy".
+- `classification` (`tabletop`, `card`, `dice`, `rpg`, `solo-rpg`, `journaling-rpg`, `video` or `""`): Outranks the ID-based grouping. Saving it writes the derived row `_pkiw_game_classification`.
+- `snapshot` (`title`, `url`, `year`, `cover_url`, `cover_alt`, `captured_at` (strings)): The public copy at link time. It renders whenever live catalog data can't.
+- `match` (`id`, `selected`, `unresolved` or `""`): How the game was matched: by provider ID, by the author's pick, or by title only.
+- `expands` (`{provider, id}` or `null`): The base game an expansion expands.
+- `standalone` (`true` or `false`): A standalone expansion.
 
 Post Kinds copies some IDs into its older per-provider keys so archives keep working: `_pkiw_play_bgg_id` (BGG board games and expansions), `_pkiw_play_rawg_id`, `_pkiw_play_steam_id` and `_pkiw_play_igdb_id`. Reviews don't get those copies.
 
@@ -57,13 +55,11 @@ Keep player names, scores and prices private. Use your own BGG token, never Game
 
 ## Filters
 
-| Filter | Receives | Use |
-| --- | --- | --- |
-| `pkiw_games_collector_active` | `bool`, default `defined( 'GC_VERSION' )` | Tell Post Kinds whether Games Collector counts as active. |
-| `pkiw_games_collector_version` | `string` version | Override the detected Games Collector version. Catalog writes need exactly `2.0.0`. |
-| `pkiw_lookup_game_sources` | `string[]`, default `[ 'bgg', 'rawg' ]` | Add a lookup source to the game route's `source` enum. Post Kinds adds `local` while Games Collector is active. |
-| `pkiw_lookup_game_pre` | `null` and the `WP_REST_Request` | Return results for your source before providers run. Return the first argument unchanged for any other source. |
-| `pkiw_feature_flag_games_collector_catalog_writes` | `null` | Return `true` to turn catalog writes on. The constant `PKIW_FLAG_GAMES_COLLECTOR_CATALOG_WRITES` wins over the filter, and the filter wins over the `pkiw_feature_flags` option. |
+- `pkiw_games_collector_active` receives `bool`, default `defined( 'GC_VERSION' )`. Tell Post Kinds whether Games Collector counts as active.
+- `pkiw_games_collector_version` receives `string` version. Override the detected Games Collector version. Catalog writes need exactly `2.0.0`.
+- `pkiw_lookup_game_sources` receives `string[]`, default `[ 'bgg', 'rawg' ]`. Add a lookup source to the game route's `source` enum. Post Kinds adds `local` while Games Collector is active.
+- `pkiw_lookup_game_pre` receives `null` and the `WP_REST_Request`. Return results for your source before providers run. Return the first argument unchanged for any other source.
+- `pkiw_feature_flag_games_collector_catalog_writes` receives `null`. Return `true` to turn catalog writes on. The constant `PKIW_FLAG_GAMES_COLLECTOR_CATALOG_WRITES` wins over the filter, and the filter wins over the `pkiw_feature_flags` option.
 
 A new lookup source pairs both lookup filters: register its name in `pkiw_lookup_game_sources`, then answer requests for it in `pkiw_lookup_game_pre`. `PKIW\Integrations\Games_Collector::add_source()` and `lookup()` (`includes/integrations/class-games-collector.php:166-167`) are the working example.
 
@@ -71,13 +67,26 @@ A new lookup source pairs both lookup filters: register its name in `pkiw_lookup
 
 Post Kinds registers five abilities through the WordPress Abilities API, only while Games Collector is active (`includes/abilities/class-abilities-manager.php:266`).
 
-| Ability | Input | Returns | Permission |
-| --- | --- | --- | --- |
-| `post-kinds/search-games` | `query` | `results`: public catalog records whose title matches, one per record | `edit_posts` |
-| `post-kinds/resolve-game` | `ref`: an ID or provider URL | The normalized `id`, `known`, `citation_url`, and `catalog`: the public records that hold that ID | `edit_posts` |
-| `post-kinds/link-game` | `catalog_post_id`, optional `game_ref` | A `game_ref` with `catalog` set, `match: selected` and a filled snapshot. Writes nothing. | `edit_posts` |
-| `post-kinds/preview-game` | `catalog_post_id` | `post_id`, `title`, `provider`, `provider_id`, `min_players`, `max_players`, `age`, `time`; no permalink | `edit_posts` |
-| `post-kinds/create-game-draft` | `source`, `game_ref`, optional `title`, `facts`, `new_copy` | `status` (`created`, `existing` or `match`), `post_id`, and `choices` (`link`, `new_copy`) on a match | The writer's gates must pass |
+- `post-kinds/search-games`
+  - Input: `query`.
+  - Returns: `results`, the public catalog records whose title matches, one per record.
+  - Permission: `edit_posts`.
+- `post-kinds/resolve-game`
+  - Input: `ref`: an ID or provider URL.
+  - Returns: The normalized `id`, `known`, `citation_url`, and `catalog`, the public records that hold that ID.
+  - Permission: `edit_posts`.
+- `post-kinds/link-game`
+  - Input: `catalog_post_id`, optional `game_ref`.
+  - Returns: A `game_ref` with `catalog` set, `match: selected` and a filled snapshot. Writes nothing.
+  - Permission: `edit_posts`.
+- `post-kinds/preview-game`
+  - Input: `catalog_post_id`.
+  - Returns: `post_id`, `title`, `provider`, `provider_id`, `min_players`, `max_players`, `age`, `time`; no permalink.
+  - Permission: `edit_posts`.
+- `post-kinds/create-game-draft`
+  - Input: `source`, `game_ref`, optional `title`, `facts`, `new_copy`.
+  - Returns: `status` (`created`, `existing` or `match`), `post_id`, and `choices` (`link`, `new_copy`) on a match.
+  - Permission: The writer's gates must pass.
 
 The four read abilities are public to MCP clients. `create-game-draft` isn't: its `mcp.public` is `false`. A numeric `source` must be a post the caller can edit. `link-game` and `preview-game` answer a record that is missing or unreadable with the same not-found error, and `link-game` returns `pkiw_game_link_mismatch` (409) when the record holds a different BGG ID than your `game_ref`.
 
