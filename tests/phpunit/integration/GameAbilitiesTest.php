@@ -305,7 +305,8 @@ final class GameAbilitiesTest extends WP_UnitTestCase {
 		$this->reset_abilities_registry();
 
 		foreach ( array_keys( self::MATRIX ) as $name ) {
-			$this->assertNull( wp_get_ability( $name ), "{$name} registered without Games Collector." );
+			// wp_has_ability(), not wp_get_ability(): the latter flags a missing name with _doing_it_wrong.
+			$this->assertFalse( wp_has_ability( $name ), "{$name} registered without Games Collector." );
 			$this->assertNotContains( $name, Abilities_Manager::get_ability_names() );
 		}
 		$this->assertCount( 38, Abilities_Manager::get_ability_names() );
