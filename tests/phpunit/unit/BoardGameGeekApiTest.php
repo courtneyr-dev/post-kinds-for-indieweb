@@ -152,6 +152,153 @@ class BoardGameGeekApiTest extends ApiTestCase {
 	}
 
 	/**
+	 * Synthetic thing XML for a fixture work (CONTRACT.md §9, IDs from 9000001).
+	 *
+	 * Pass null for a field to leave its element out of the response.
+	 *
+	 * @param string   $id          Synthetic BGG ID.
+	 * @param string   $title       Primary name.
+	 * @param int|null $minage      `minage` value, or null to omit it.
+	 * @param int|null $minplaytime `minplaytime` value, or null to omit it.
+	 * @param int|null $maxplaytime `maxplaytime` value, or null to omit it.
+	 * @param int      $playingtime `playingtime` value.
+	 * @return string XML.
+	 */
+	private function fixture_thing_xml( string $id, string $title, ?int $minage, ?int $minplaytime, ?int $maxplaytime, int $playingtime ): string {
+		$optional = '';
+		foreach ( [
+			'minage'      => $minage,
+			'minplaytime' => $minplaytime,
+			'maxplaytime' => $maxplaytime,
+		] as $element => $value ) {
+			if ( null !== $value ) {
+				$optional .= sprintf( '<%s value="%d"/>', $element, $value );
+			}
+		}
+
+		return '<?xml version="1.0" encoding="utf-8"?>
+<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+	<item type="boardgame" id="' . $id . '">
+		<name type="primary" sortindex="1" value="' . $title . '"/>
+		<yearpublished value="1998"/>
+		<minplayers value="2"/>
+		<maxplayers value="4"/>
+		<playingtime value="' . $playingtime . '"/>
+		' . $optional . '
+	</item>
+</items>';
+	}
+
+	/**
+	 * FX-W1: get_by_id reads BGG's minimum age and play-time range.
+	 */
+	public function test_get_by_id_reads_minimum_age_and_play_time_range(): void {
+		$this->mock_http_raw_response( 'boardgamegeek.com', $this->fixture_thing_xml( '9000001', 'Harbor Lights', 10, 45, 60, 60 ) );
+
+		$result = $this->api->get_by_id( '9000001' );
+
+		$this->assertIsArray( $result );
+		$this->assertArrayHasKey( 'min_age', $result );
+		$this->assertArrayHasKey( 'min_play_time', $result );
+		$this->assertArrayHasKey( 'max_play_time', $result );
+		$this->assertSame( 10, $result['min_age'] );
+		$this->assertSame( 45, $result['min_play_time'] );
+		$this->assertSame( 60, $result['max_play_time'] );
+		$this->assertSame( 60, $result['play_time'], 'play_time still reads playingtime.' );
+		$this->assertSame( 2, $result['min_players'] );
+		$this->assertSame( 4, $result['max_players'] );
+	}
+
+	/**
+	 * FX-W1 has a 45-60 minute range; FX-W2 plays in 90 minutes flat.
+	 *
+	 * @return array<string, array{string, int, int, int}>
+	 */
+	public function fixture_works(): array {
+		return [
+			'FX-W1 range'  => [ '9000001', 10, 45, 60 ],
+			'FX-W2 single' => [ '9000002', 12, 90, 90 ],
+		];
+	}
+
+	/**
+	 * normalize_result returns the three new fields, the shape `/lookup/game`
+	 * answers an ID lookup with.
+	 *
+	 * @dataProvider fixture_works
+	 *
+	 * @param string $id  Synthetic BGG ID.
+	 * @param int    $age Minimum age.
+	 * @param int    $min Minimum play time.
+	 * @param int    $max Maximum play time.
+	 */
+	public function test_normalize_result_returns_minimum_age_and_play_time_range( string $id, int $age, int $min, int $max ): void {
+		$this->mock_http_raw_response( 'boardgamegeek.com', $this->fixture_thing_xml( $id, 'Harbor Lights', $age, $min, $max, $max ) );
+
+		$normalized = $this->api->normalize_result( $this->api->get_by_id( $id ) );
+
+		$this->assertArrayHasKey( 'min_age', $normalized );
+		$this->assertArrayHasKey( 'min_play_time', $normalized );
+		$this->assertArrayHasKey( 'max_play_time', $normalized );
+		$this->assertSame( $age, $normalized['min_age'] );
+		$this->assertSame( $min, $normalized['min_play_time'] );
+		$this->assertSame( $max, $normalized['max_play_time'] );
+	}
+
+	/**
+	 * A missing or zero value comes back as 0, the value the parser returns
+	 * today for a missing `minplayers`, `maxplayers` or `playingtime`.
+	 *
+	 * @return array<string, array{?int}>
+	 */
+	public function missing_or_zero_values(): array {
+		return [
+			'element missing' => [ null ],
+			'value zero'      => [ 0 ],
+		];
+	}
+
+	/**
+	 * @dataProvider missing_or_zero_values
+	 *
+	 * @param int|null $value Value for all three elements, or null to omit them.
+	 */
+	public function test_missing_or_zero_age_and_time_return_zero( ?int $value ): void {
+		$this->mock_http_raw_response( 'boardgamegeek.com', $this->fixture_thing_xml( '9000016', 'Fixture Missing Facts', $value, $value, $value, 30 ) );
+
+		$result     = $this->api->get_by_id( '9000016' );
+		$normalized = $this->api->normalize_result( $result );
+
+		foreach ( [ 'min_age', 'min_play_time', 'max_play_time' ] as $field ) {
+			$this->assertArrayHasKey( $field, $result, "get_by_id() returns $field." );
+			$this->assertSame( 0, $result[ $field ], "get_by_id() $field." );
+			$this->assertArrayHasKey( $field, $normalized, "normalize_result() returns $field." );
+			$this->assertSame( 0, $normalized[ $field ], "normalize_result() $field." );
+		}
+	}
+
+	/**
+	 * normalize_result() given an item without the new fields, such as a
+	 * cached result from before this change, fills them with 0 the way it
+	 * fills a missing `play_time`.
+	 */
+	public function test_normalize_result_defaults_missing_fields_to_zero(): void {
+		$normalized = $this->api->normalize_result(
+			[
+				'id'   => '9000001',
+				'name' => 'Harbor Lights',
+				'type' => 'boardgame',
+			]
+		);
+
+		$this->assertSame( 0, $normalized['play_time'] );
+		foreach ( [ 'min_age', 'min_play_time', 'max_play_time' ] as $field ) {
+			$this->assertArrayHasKey( $field, $normalized );
+			$this->assertSame( 0, $normalized[ $field ] );
+		}
+	}
+
+	/**
 	 * Test get_by_id returns null for empty ID.
 	 */
 	public function test_get_by_id_returns_null_for_empty_id(): void {
