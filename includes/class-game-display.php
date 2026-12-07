@@ -107,7 +107,7 @@ final class Game_Display {
 	 * @return WP_Post|null
 	 */
 	private static function live_record( array $ref ): ?WP_Post {
-		if ( null === $ref['catalog'] || 'unresolved' === $ref['match'] || ! Games_Collector::active() ) {
+		if ( null === $ref['catalog'] || 'unresolved' === $ref['match'] ) {
 			return null;
 		}
 
