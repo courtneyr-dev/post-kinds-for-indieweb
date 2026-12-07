@@ -76,6 +76,10 @@ final class Abilities_Manager {
 		'post-kinds/get-public-location-fields',
 		'post-kinds/get-checkin-stats',
 		'post-kinds/list-venues',
+		'post-kinds/search-games',
+		'post-kinds/resolve-game',
+		'post-kinds/link-game',
+		'post-kinds/preview-game',
 	];
 
 	/**
@@ -259,6 +263,12 @@ final class Abilities_Manager {
 			$zine->register();
 		}
 
+		if ( Integrations\Games_Collector::active() && class_exists( __NAMESPACE__ . '\\Abilities\\Game_Abilities' ) ) {
+			$game                    = Abilities\Game_Abilities::instance();
+			$this->providers['game'] = $game;
+			$game->register();
+		}
+
 		/**
 		 * Fires after all post kind abilities are registered.
 		 *
@@ -303,7 +313,7 @@ final class Abilities_Manager {
 	 * @return array<int, string> Ability name strings.
 	 */
 	public static function get_ability_names(): array {
-		return [
+		$names = [
 			'post-kinds/list-kinds',
 			'post-kinds/list-kind-fields',
 			'post-kinds/create-post',
@@ -343,6 +353,9 @@ final class Abilities_Manager {
 			'post-kinds/get-checkin-stats',
 			'post-kinds/list-venues',
 		];
+
+		// Game abilities exist only while Games Collector is active.
+		return Integrations\Games_Collector::active() ? array_merge( $names, Abilities\Game_Abilities::NAMES ) : $names;
 	}
 
 	/**

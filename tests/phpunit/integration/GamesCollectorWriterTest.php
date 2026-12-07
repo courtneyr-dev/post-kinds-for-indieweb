@@ -624,7 +624,7 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 	}
 
 	public function test_a_held_work_lock_returns_busy_for_another_source(): void {
-		$token = Write_Once::claim( Games_Collector_Writer::work_lock( 'bgg:boardgame:9000001' ), '__return_true' );
+		$token = Write_Once::claim( Games_Collector_Writer::work_lock( 'bgg:9000001' ), '__return_true' );
 		$this->assertIsString( $token );
 
 		$result = Games_Collector_Writer::create_draft( $this->w1() );
@@ -633,6 +633,46 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 		$this->assertSame( 'pkiw_catalog_busy', $result->get_error_code() );
 		$this->assertSame( [], $this->catalog() );
 		$this->assertSame( 1, $this->lock_rows(), 'The refused call releases its own key.' );
+	}
+
+	/**
+	 * Review P3-3 on #652: duplicate matching reads the first BGG ID, so the
+	 * work lock must too. Two requests for one game whose refs list their
+	 * IDs in different orders run at once: the second starts while the first
+	 * is inside wp_insert_post, before `_gc_bgg_id` is stored, so only the
+	 * shared lock stops a second record.
+	 */
+	public function test_refs_listing_ids_in_another_order_share_the_bgg_work_lock(): void {
+		$bgg  = [ 'provider' => 'bgg', 'type' => 'boardgame', 'id' => '9000001' ];
+		$igdb = [ 'provider' => 'igdb', 'type' => 'game', 'id' => '9000011' ];
+
+		$first                    = $this->w1( self::UUID_K1 );
+		$first['game_ref']['ids'] = [ $igdb, $bgg ];
+		$second                   = $this->w1( self::UUID_2 );
+		$second['game_ref']['ids'] = [ $bgg, $igdb ];
+
+		$inner = null;
+		add_action(
+			'wp_insert_post',
+			function ( $post_id, $post ) use ( &$inner, $second ) {
+				if ( null === $inner && Games_Collector::POST_TYPE === $post->post_type ) {
+					$inner = Games_Collector_Writer::create_draft( $second );
+				}
+			},
+			10,
+			2
+		);
+
+		$outer = Games_Collector_Writer::create_draft( $first );
+
+		$this->assertSame( 'created', $outer['status'] ?? null );
+		$this->assertWPError( $inner, 'The second request must wait for the first, which holds the BGG ID\'s work lock.' );
+		$this->assertSame( 'pkiw_catalog_busy', $inner->get_error_code() );
+		$this->assertSame( [ $outer['post_id'] ], $this->catalog(), 'One game, one record.' );
+
+		$retry = Games_Collector_Writer::create_draft( $second );
+		$this->assertSame( 'match', $retry['status'] ?? null, 'Once the first write settles, the second request matches it (D4).' );
+		$this->assertSame( $outer['post_id'], $retry['post_id'] );
 	}
 
 	public function test_a_stale_key_is_taken_over(): void {
