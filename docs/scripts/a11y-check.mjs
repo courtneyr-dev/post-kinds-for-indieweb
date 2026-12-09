@@ -13,6 +13,8 @@ const PAGES = process.env.A11Y_PAGES
 			'settings/',
 			'common-tasks/',
 			'faq/',
+			'games-collector/',
+			'games-collector-developers/',
 			'this-page-does-not-exist/',
 	  ];
 
