@@ -113,7 +113,8 @@ class RAWG extends API_Base {
 			return [];
 		}
 
-		$cache_key = $this->get_cache_key( 'search_' . wp_json_encode( [ $query, $page, $per_page ] ) );
+		$encoded   = wp_json_encode( [ $query, $page, $per_page ] );
+		$cache_key = 'search_' . ( is_string( $encoded ) ? $encoded : $query . '_' . $page . '_' . $per_page );
 		$cached    = $this->get_cache( $cache_key );
 
 		if ( null !== $cached ) {
@@ -157,7 +158,7 @@ class RAWG extends API_Base {
 			return null;
 		}
 
-		$cache_key = $this->get_cache_key( 'game_' . $id );
+		$cache_key = 'game_' . $id;
 		$cached    = $this->get_cache( $cache_key );
 
 		if ( null !== $cached ) {
@@ -405,7 +406,7 @@ class RAWG extends API_Base {
 			return [];
 		}
 
-		$cache_key = $this->get_cache_key( 'platforms' );
+		$cache_key = 'platforms';
 		$cached    = $this->get_cache( $cache_key );
 
 		if ( null !== $cached ) {
