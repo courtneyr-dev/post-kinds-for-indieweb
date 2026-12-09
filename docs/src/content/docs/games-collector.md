@@ -3,7 +3,7 @@ title: Games Collector
 description: "How Post Kinds works with Games Collector 2.0.0: who owns each record, BGG setup, wishes versus ownership, collections, privacy, and safe removal."
 ---
 
-Post Kinds logs what you do with games: plays, wishes, acquisitions, reviews and collections. [Games Collector](https://wordpress.org/plugins/games-collector/) keeps the catalog of games you own. With both active, a play can point at your own copy of a game, and Post Kinds can start a catalog draft for a game you just got. Neither plugin needs the other. This page describes Post Kinds at commit `10bb4cb0` with Games Collector 2.0.0. For the data format and hooks, see [Games Collector for developers](/post-kinds-for-indieweb/games-collector-developers/).
+Post Kinds logs what you do with games: plays, wishes, acquisitions, reviews and collections. [Games Collector](https://wordpress.org/plugins/games-collector/) keeps the catalog of games you own. With both active, a play can point at your own copy of a game, and Post Kinds can start a catalog draft for a game you just got. Neither plugin needs the other. This page describes Post Kinds at commit `ca0f57fa` with Games Collector 2.0.0. For the data format and hooks, see [Games Collector for developers](/post-kinds-for-indieweb/games-collector-developers/).
 
 ## Who owns which data
 

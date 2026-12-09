@@ -3,7 +3,7 @@ title: Games Collector for developers
 description: "The game_ref format, identity rules, abilities, filters, REST route and catalog writer a plugin uses to work with Post Kinds and Games Collector."
 ---
 
-This page is for plugin and theme developers who want to read or write game data that Post Kinds and Games Collector share. It documents Post Kinds at commit `10bb4cb0`. For what site owners see, read [Games Collector](/post-kinds-for-indieweb/games-collector/) first.
+This page is for plugin and theme developers who want to read or write game data that Post Kinds and Games Collector share. It documents Post Kinds at commit `ca0f57fa`. For what site owners see, read [Games Collector](/post-kinds-for-indieweb/games-collector/) first.
 
 A compatible integration follows three ownership lines: Games Collector owns catalog records (`gc_game`), Post Kinds owns activities and their game references, and only Post Kinds' catalog writer creates `gc_game` posts, as drafts. Your code reads and writes game references, calls the abilities or the writer, and never inserts a `gc_game` itself.
 
