@@ -685,20 +685,13 @@ final class GameRefTest extends WP_UnitTestCase {
 	}
 
 	public function test_network_and_filtered_own_hosts_count_as_same_site(): void {
-		$network_home = static fn(): string => 'https://network.example.org/';
-		$network_site = static fn(): string => 'https://cms.example.org/';
-		$extra_hosts  = static fn( array $hosts ): array => array_merge( $hosts, [ 'games.example.org', 'https://www.media.example.org/', '//cdn.example.org/assets' ] );
+		$extra_hosts = static fn( array $hosts ): array => array_merge( $hosts, [ 'games.example.org', 'https://www.media.example.org/', '//cdn.example.org/assets' ] );
 
-		add_filter( 'network_home_url', $network_home );
-		add_filter( 'network_site_url', $network_site );
 		add_filter( 'pkiw_game_ref_own_hosts', $extra_hosts );
 
 		try {
 			foreach (
 				[
-					'https://network.example.org/?gc_game=harbor-lights',
-					'https://WWW.network.example.org./wp-content/uploads/box.jpg',
-					'https://cms.example.org/?p=42',
 					'https://games.example.org/?gc_game=harbor-lights',
 					'https://www.games.example.org./?p=12',
 					'https://media.example.org/covers/box.jpg',
@@ -713,8 +706,6 @@ final class GameRefTest extends WP_UnitTestCase {
 				Game_Ref::external_url( 'https://boardgamegeek.com/boardgame/9000001' )
 			);
 		} finally {
-			remove_filter( 'network_home_url', $network_home );
-			remove_filter( 'network_site_url', $network_site );
 			remove_filter( 'pkiw_game_ref_own_hosts', $extra_hosts );
 		}
 

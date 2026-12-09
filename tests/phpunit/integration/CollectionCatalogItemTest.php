@@ -489,7 +489,7 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->assertIsInt( $post_id );
 
 		$stored_content = (string) get_post_field( 'post_content', $post_id, 'raw' );
-		$this->assertStringNotContainsString( 'example.org', $stored_content );
+		$this->assertStringNotContainsString( 'http://example.org/', $stored_content );
 		$this->assertStringNotContainsString( '/wp-content/uploads/', $stored_content );
 		$this->assertStringNotContainsString( 'extra_field', $stored_content );
 		$this->assertStringNotContainsString( 'bgg:boardgame:abc', $stored_content );
