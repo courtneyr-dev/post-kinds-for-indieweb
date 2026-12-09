@@ -687,7 +687,7 @@ final class GameRefTest extends WP_UnitTestCase {
 	public function test_network_and_filtered_own_hosts_count_as_same_site(): void {
 		$network_home = static fn(): string => 'https://network.example.org/';
 		$network_site = static fn(): string => 'https://cms.example.org/';
-		$extra_hosts  = static fn( array $hosts ): array => array_merge( $hosts, [ 'games.example.org', 'https://www.media.example.org/' ] );
+		$extra_hosts  = static fn( array $hosts ): array => array_merge( $hosts, [ 'games.example.org', 'https://www.media.example.org/', '//cdn.example.org/assets' ] );
 
 		add_filter( 'network_home_url', $network_home );
 		add_filter( 'network_site_url', $network_site );
@@ -702,6 +702,7 @@ final class GameRefTest extends WP_UnitTestCase {
 					'https://games.example.org/?gc_game=harbor-lights',
 					'https://www.games.example.org./?p=12',
 					'https://media.example.org/covers/box.jpg',
+					'https://cdn.example.org/covers/box.jpg',
 				] as $same_site
 			) {
 				$this->assertSame( '', Game_Ref::external_url( $same_site ), $same_site );

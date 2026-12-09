@@ -517,5 +517,27 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$second_ref = $inner[1]['attrs']['gameRef'] ?? [];
 		$this->assertSame( 'https://boardgamegeek.com/boardgame/9000001', $second_ref['snapshot']['url'] ?? null );
 		$this->assertSame( self::FX_C1_COVER, $second_ref['snapshot']['cover_url'] ?? null );
+
+		// Unicode-escaped gameRef key cannot bypass the fast-path, and non-array gameRef is unset.
+		$unicode_bypass = '<!-- wp:post-kinds-indieweb/collection-item {"\u0067ameRef":{"snapshot":{"title":"Escaped","url":"http://example.org/?gc_game=harbor-lights"}},"source":"Escaped"} /-->'
+			. '<!-- wp:post-kinds-indieweb/collection-item {"gameRef":"bad","title":"Kept"} /-->';
+		$post_id_2      = wp_insert_post(
+			wp_slash(
+				[
+					'post_status'  => 'publish',
+					'post_title'   => 'Unicode and non-array edge',
+					'post_content' => $unicode_bypass,
+				]
+			),
+			true
+		);
+		$this->assertIsInt( $post_id_2 );
+
+		$stored_2 = (string) get_post_field( 'post_content', $post_id_2, 'raw' );
+		$this->assertStringNotContainsString( 'example.org', $stored_2 );
+		$blocks_2 = parse_blocks( $stored_2 );
+		$this->assertSame( '', $blocks_2[0]['attrs']['gameRef']['snapshot']['url'] ?? null );
+		$this->assertArrayNotHasKey( 'gameRef', $blocks_2[1]['attrs'] ?? [] );
+		$this->assertSame( 'Kept', $blocks_2[1]['attrs']['title'] ?? null );
 	}
 }

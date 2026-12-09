@@ -165,7 +165,7 @@ final class Games_Collector_Writer {
 
 		if ( str_starts_with( $source, 'post:' ) ) {
 			$source_id = (int) substr( $source, 5 );
-			if ( ! current_user_can( 'edit_post', $source_id ) ) {
+			if ( $source_id <= 0 || 'post:' . $source_id !== $source || ! current_user_can( 'edit_post', $source_id ) ) {
 				return new WP_Error( 'pkiw_catalog_source_forbidden', __( 'You can\'t edit that source post.', 'post-kinds-for-indieweb-in-block-themes' ), [ 'status' => 403 ] );
 			}
 		}

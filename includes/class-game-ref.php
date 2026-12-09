@@ -578,6 +578,13 @@ final class Game_Ref {
 	}
 
 	/**
+	 * Per-request memoization of multisite host lookups.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $network_host_cache = [];
+
+	/**
 	 * Whether a normalized host belongs to this site, its configured hosts, or
 	 * a sibling site on the same multisite network.
 	 *
@@ -590,18 +597,27 @@ final class Game_Ref {
 		}
 
 		if ( is_multisite() && function_exists( 'get_sites' ) ) {
+			if ( array_key_exists( $host, self::$network_host_cache ) ) {
+				return self::$network_host_cache[ $host ];
+			}
+
 			$sites = get_sites(
 				[
 					'domain__in'             => [ $host, 'www.' . $host ],
+					'network_id'             => null,
 					'number'                 => 1,
 					'fields'                 => 'ids',
 					'update_site_cache'      => false,
 					'update_site_meta_cache' => false,
 				]
 			);
-			if ( is_array( $sites ) && [] !== $sites ) {
-				return true;
+			$found = is_array( $sites ) && [] !== $sites;
+			if ( count( self::$network_host_cache ) >= 200 ) {
+				self::$network_host_cache = [];
 			}
+			self::$network_host_cache[ $host ] = $found;
+
+			return $found;
 		}
 
 		return false;
@@ -663,7 +679,13 @@ final class Game_Ref {
 				if ( '' === $entry ) {
 					continue;
 				}
-				$candidate = str_contains( $entry, '://' ) ? self::bare_host( $entry ) : self::bare_host( 'https://' . $entry );
+				if ( str_starts_with( $entry, '//' ) ) {
+					$candidate = self::bare_host( 'https:' . $entry );
+				} elseif ( str_contains( $entry, '://' ) ) {
+					$candidate = self::bare_host( $entry );
+				} else {
+					$candidate = self::bare_host( 'https://' . ltrim( $entry, '/' ) );
+				}
 				if ( '' !== $candidate ) {
 					$base_hosts[] = $candidate;
 				}

@@ -274,7 +274,7 @@ final class Collection_Items {
 	 */
 	public static function sanitize_collection_item_game_refs( array $data ): array {
 		$raw = $data['post_content'] ?? '';
-		if ( ! is_string( $raw ) || ! str_contains( $raw, self::ITEM_BLOCK ) || ! str_contains( $raw, 'gameRef' ) ) {
+		if ( ! is_string( $raw ) || ! str_contains( $raw, self::ITEM_BLOCK ) ) {
 			return $data;
 		}
 
@@ -305,10 +305,15 @@ final class Collection_Items {
 				is_array( $block['attrs'] ?? null ) &&
 				array_key_exists( 'gameRef', $block['attrs'] )
 			) {
-				$sanitized = Game_Ref::sanitize( $block['attrs']['gameRef'] );
-				if ( $sanitized !== $block['attrs']['gameRef'] ) {
-					$blocks[ $index ]['attrs']['gameRef'] = $sanitized;
-					$changed                              = true;
+				if ( ! is_array( $block['attrs']['gameRef'] ) ) {
+					unset( $blocks[ $index ]['attrs']['gameRef'] );
+					$changed = true;
+				} else {
+					$sanitized = Game_Ref::sanitize( $block['attrs']['gameRef'] );
+					if ( $sanitized !== $block['attrs']['gameRef'] ) {
+						$blocks[ $index ]['attrs']['gameRef'] = $sanitized;
+						$changed                              = true;
+					}
 				}
 			}
 
