@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 use PKIW\Checkin_Map;
 use PKIW\Follow_Archive;
+use PKIW\Plugin;
 use PKIW\Taxonomy;
 
 /**
@@ -45,6 +46,23 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
+
+		// WordPress 7.2's WP_UnitTestCase_Base::set_up_before_class() calls
+		// _delete_all_data(), wiping plugin-seeded terms created during
+		// bootstrap while leaving default_term_kind pointing at the deleted ID.
+		$taxonomy = Plugin::get_instance()->get_taxonomy();
+		$this->assertInstanceOf( Taxonomy::class, $taxonomy, 'Post Kinds taxonomy component is loaded' );
+		if (
+			! is_array( term_exists( 'photo', Taxonomy::TAXONOMY ) )
+			|| ! is_array( term_exists( 'note', Taxonomy::TAXONOMY ) )
+		) {
+			$taxonomy->create_default_terms();
+		}
+		$note = term_exists( 'note', Taxonomy::TAXONOMY );
+		if ( ! is_array( $note ) ) {
+			$this->fail( "Kind 'note' term is missing after seeding." );
+		}
+		update_option( 'default_term_' . Taxonomy::TAXONOMY, (int) $note['term_id'] );
 
 		$GLOBALS['wp_rest_server'] = null;
 		delete_option( self::OPTION );
