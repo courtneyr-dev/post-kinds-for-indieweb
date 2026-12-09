@@ -200,7 +200,88 @@ function drop_game_classification( $meta_ids, $post_id, $meta_key ): void { // p
 		return;
 	}
 
-	delete_post_meta( (int) $post_id, PLAY_CLASSIFICATION_META );
+	$post_id = (int) $post_id;
+	if ( 0 === $post_id ) {
+		delete_post_meta_by_key( PLAY_CLASSIFICATION_META );
+		return;
+	}
+
+	if ( metadata_exists( 'post', $post_id, Game_Ref::META_KEY ) && game_ref_registered_for( $post_id ) ) {
+		$classification = Game_Ref::sanitize( get_post_meta( $post_id, Game_Ref::META_KEY, true ) )['classification'];
+		if ( '' !== $classification ) {
+			update_post_meta( $post_id, PLAY_CLASSIFICATION_META, $classification );
+			return;
+		}
+	}
+
+	delete_post_meta( $post_id, PLAY_CLASSIFICATION_META );
+}
+
+/**
+ * Mirror `_pkiw_game_classification` for posts carrying `_pkiw_game_ref`.
+ *
+ * Syncs missing, drifted, or orphaned classification rows in bounded batches
+ * so plays saved before the mirror existed sort into the right archive group.
+ *
+ * @since 1.11.0
+ *
+ * @param int $limit Maximum posts to update per call (1 to 1000).
+ * @return int Number of posts updated or cleaned.
+ */
+function backfill_game_classifications( int $limit = 200 ): int {
+	global $wpdb;
+
+	$limit   = max( 1, min( 1000, $limit ) );
+	$updated = 0;
+	$scanned = 0;
+	$last_id = 0;
+
+	while ( $updated < $limit && $scanned < 5000 ) {
+		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Bounded backfill scan over _pkiw_game_ref rows.
+			$wpdb->prepare(
+				"SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND post_id > %d ORDER BY post_id ASC LIMIT 200",
+				Game_Ref::META_KEY,
+				$last_id
+			)
+		);
+		if ( ! is_array( $post_ids ) || [] === $post_ids ) {
+			break;
+		}
+
+		foreach ( $post_ids as $raw_id ) {
+			$post_id = (int) $raw_id;
+			$last_id = $post_id;
+			++$scanned;
+
+			if ( $post_id <= 0 || ! game_ref_registered_for( $post_id ) ) {
+				continue;
+			}
+
+			$expected = Game_Ref::sanitize( get_post_meta( $post_id, Game_Ref::META_KEY, true ) )['classification'];
+			$exists   = metadata_exists( 'post', $post_id, PLAY_CLASSIFICATION_META );
+			$current  = $exists ? (string) get_post_meta( $post_id, PLAY_CLASSIFICATION_META, true ) : '';
+
+			if ( '' === $expected ) {
+				if ( $exists ) {
+					delete_post_meta( $post_id, PLAY_CLASSIFICATION_META );
+					++$updated;
+				}
+			} elseif ( ! $exists || $current !== $expected ) {
+				update_post_meta( $post_id, PLAY_CLASSIFICATION_META, $expected );
+				++$updated;
+			}
+
+			if ( $updated >= $limit ) {
+				break;
+			}
+		}
+
+		if ( count( $post_ids ) < 200 ) {
+			break;
+		}
+	}
+
+	return $updated;
 }
 
 /**

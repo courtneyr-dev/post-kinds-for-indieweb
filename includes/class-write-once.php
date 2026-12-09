@@ -46,6 +46,70 @@ final class Write_Once {
 	public const STALE_AFTER = 300;
 
 	/**
+	 * Seconds to retain a settled key before daily pruning removes it (30 days).
+	 *
+	 * @since 1.11.0
+	 * @var int
+	 */
+	public const SETTLED_TTL = 2592000;
+
+	/**
+	 * WP-Cron hook that prunes expired write-once rows.
+	 *
+	 * @since 1.11.0
+	 * @var string
+	 */
+	public const PRUNE_HOOK = 'pkiw_prune_write_once';
+
+	/**
+	 * Register daily pruning hooks and deactivation cleanup.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @return void
+	 */
+	public static function register(): void {
+		add_action( self::PRUNE_HOOK, [ self::class, 'run_scheduled_prune' ], 10, 0 );
+		add_action( 'admin_init', [ self::class, 'ensure_scheduled' ], 10, 0 );
+		add_action( 'pkiw_deactivate', [ self::class, 'unschedule' ], 10, 0 );
+	}
+
+	/**
+	 * Schedule the daily pruning event if it isn't already scheduled.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @return void
+	 */
+	public static function ensure_scheduled(): void {
+		if ( ! wp_next_scheduled( self::PRUNE_HOOK ) ) {
+			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::PRUNE_HOOK );
+		}
+	}
+
+	/**
+	 * Clear the daily pruning event.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @return void
+	 */
+	public static function unschedule(): void {
+		wp_clear_scheduled_hook( self::PRUNE_HOOK );
+	}
+
+	/**
+	 * Cron callback for bounded write-once row pruning.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @return void
+	 */
+	public static function run_scheduled_prune(): void {
+		self::prune();
+	}
+
+	/**
 	 * The option row holding a key.
 	 *
 	 * @since 1.11.0
@@ -90,7 +154,7 @@ final class Write_Once {
 			return null;
 		}
 
-		if ( 1 === preg_match( '/^done:(\d+)$/', $stored, $done ) ) {
+		if ( 1 === preg_match( '/^done:(\d+)(?::(\d+))?$/', $stored, $done ) ) {
 			$id = (int) $done[1];
 			if ( $id > 0 && $exists( $id ) ) {
 				return $id;
@@ -126,7 +190,7 @@ final class Write_Once {
 
 		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Keys bypass the options cache.
 			$wpdb->options,
-			[ 'option_value' => 'done:' . $post_id ],
+			[ 'option_value' => 'done:' . $post_id . ':' . time() ],
 			[
 				'option_name'  => self::option_name( $key ),
 				'option_value' => $token,
@@ -156,5 +220,84 @@ final class Write_Once {
 			],
 			[ '%s', '%s' ]
 		);
+	}
+
+	/**
+	 * Delete expired settled rows, stale pending claims, and orphaned legacy rows.
+	 *
+	 * Scans `pkiw_once_*` options in bounded `option_id` chunks and deletes
+	 * with a compare-and-swap match on `option_value` so a concurrent claim
+	 * takeover is never removed.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param int $older_than Settled row TTL in seconds. Defaults to 30 days.
+	 * @param int $limit      Maximum rows to delete per run (1 to 500).
+	 * @return int Number of deleted rows.
+	 */
+	public static function prune( int $older_than = self::SETTLED_TTL, int $limit = 100 ): int {
+		global $wpdb;
+
+		$older_than = max( 0, $older_than );
+		$limit      = max( 1, min( 500, $limit ) );
+		$like       = $wpdb->esc_like( self::PREFIX ) . '%';
+		$now        = time();
+		$deleted    = 0;
+		$scanned    = 0;
+		$last_id    = 0;
+
+		while ( $deleted < $limit && $scanned < 2000 ) {
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Keys bypass the options cache.
+				$wpdb->prepare(
+					"SELECT option_id, option_name, option_value FROM {$wpdb->options} WHERE option_id > %d AND option_name LIKE %s ORDER BY option_id ASC LIMIT 200",
+					$last_id,
+					$like
+				)
+			);
+			if ( ! is_array( $rows ) || [] === $rows ) {
+				break;
+			}
+
+			foreach ( $rows as $row ) {
+				$last_id = (int) $row->option_id;
+				++$scanned;
+				$value = (string) $row->option_value;
+
+				$should_delete = false;
+				if ( 1 === preg_match( '/^done:(\d+):(\d+)$/', $value, $done ) ) {
+					$should_delete = (int) $done[1] <= 0 || (int) $done[2] <= $now - $older_than;
+				} elseif ( 1 === preg_match( '/^done:(\d+)$/', $value, $legacy ) ) {
+					$id            = (int) $legacy[1];
+					$should_delete = $id <= 0 || ! ( get_post( $id ) instanceof \WP_Post );
+				} elseif ( 1 === preg_match( '/^pending:(\d+):/', $value, $pending ) ) {
+					$should_delete = (int) $pending[1] < $now - self::STALE_AFTER;
+				}
+
+				if ( ! $should_delete ) {
+					continue;
+				}
+
+				$removed = $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-swap delete on exact stored value.
+					$wpdb->options,
+					[
+						'option_name'  => (string) $row->option_name,
+						'option_value' => $value,
+					],
+					[ '%s', '%s' ]
+				);
+				if ( is_int( $removed ) && $removed > 0 ) {
+					$deleted += $removed;
+					if ( $deleted >= $limit ) {
+						break;
+					}
+				}
+			}
+
+			if ( count( $rows ) < 200 ) {
+				break;
+			}
+		}
+
+		return $deleted;
 	}
 }
