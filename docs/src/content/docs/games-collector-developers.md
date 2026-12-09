@@ -113,7 +113,7 @@ Call `PKIW\Integrations\Games_Collector_Writer` instead of writing `gc_game` pos
 | `pkiw_catalog_type_missing` | 409 | The `gc_game` post type isn't registered. |
 | `pkiw_catalog_forbidden` | 403 | The user lacks the `gc_game` `create_posts` capability. |
 
-`Games_Collector_Writer::create_draft( $request )` takes `source` (an activity post ID or a client UUID), `game_ref`, and optional `title`, `facts` (`min_players`, `max_players`, `age`, `min_time`, `max_time`) and `new_copy`. It returns `status` and `post_id`, or a `WP_Error`: a closed gate, `pkiw_catalog_invalid_source` (400), `pkiw_catalog_no_title` (400) or `pkiw_catalog_busy` (409, retry later).
+`Games_Collector_Writer::create_draft( $request )` takes `source` (an activity post ID or a client UUID), `game_ref`, and optional `title`, `facts` (`min_players`, `max_players`, `age`, `min_time`, `max_time`) and `new_copy`. When `source` is a post ID, the caller must hold `edit_post` on that post. It returns `status` and `post_id`, or a `WP_Error`: a closed gate, `pkiw_catalog_invalid_source` (400), `pkiw_catalog_source_forbidden` (403), `pkiw_catalog_no_title` (400) or `pkiw_catalog_busy` (409, retry later).
 
 It writes one `wp_insert_post` draft, then only `_gc_min_players`, `_gc_max_players`, `_gc_age`, `_gc_time` (`45` or `45-60`), `_gc_bgg_id` and `_gc_link` (`https://www.boardgamegeek.com/boardgame/<id>/`), each left out when 0. No terms, images or other meta. The same `source` and work return the first draft as `existing`. A record with the same `_gc_bgg_id` in any status except auto-draft or inherit returns `match` and writes nothing, unless `new_copy` is `true`.
 
@@ -137,9 +137,9 @@ An unknown key or a value that doesn't parse returns nothing, so a typo never wi
 ## Known limits
 
 - The duplicate check tells a user who can create catalog drafts the post ID of an existing private record.
-- A Collection item's `gameRef` attribute isn't sanitized on save, and Micropub `q=source` returns raw post content to a token holder who can't edit the post. Both are tracked follow-ups.
+- Micropub `q=source` returns raw post content to a token holder who can't edit the post. Collection item `gameRef` attributes are sanitized on save via `Game_Ref::sanitize()`.
 - A Micropub client that creates a post with a raw, non-`mp-` property such as `price` or `players` gets it stored, and `q=source` returns it to any token holder. Outpost sends neither. This is an accepted gap.
-- `Game_Ref::external_url()` treats a sibling site on a multisite network as external. Pantheon hosts need `PANTHEON_SITE_NAME`, and a custom platform domain that isn't the home or site URL isn't caught.
+- `Game_Ref::external_url()` drops links to the site's own hosts, multisite network and sibling sites, and Pantheon hosts when `PANTHEON_SITE_NAME` is set. Register any other custom platform or CDN host with the `pkiw_game_ref_own_hosts` filter.
 - `delete_post_meta_by_key( '_pkiw_game_ref' )` leaves each `_pkiw_game_classification` row, and no backfill writes that row for a classified reference saved through REST before it existed.
 - Uninstall leaves the writer's `pkiw_once_` rows in the options table.
 - BGG title search labels expansions `boardgame`, and RAWG's lookup cache key leaves out the ID and the query.

@@ -163,6 +163,13 @@ final class Games_Collector_Writer {
 			return new WP_Error( 'pkiw_catalog_invalid_source', __( 'A catalog write needs its source activity ID or client UUID.', 'post-kinds-for-indieweb-in-block-themes' ), [ 'status' => 400 ] );
 		}
 
+		if ( str_starts_with( $source, 'post:' ) ) {
+			$source_id = (int) substr( $source, 5 );
+			if ( ! current_user_can( 'edit_post', $source_id ) ) {
+				return new WP_Error( 'pkiw_catalog_source_forbidden', __( 'You can\'t edit that source post.', 'post-kinds-for-indieweb-in-block-themes' ), [ 'status' => 403 ] );
+			}
+		}
+
 		$ref   = Game_Ref::sanitize( $request['game_ref'] ?? [] );
 		$title = sanitize_text_field( (string) ( $request['title'] ?? '' ) );
 		if ( '' === $title ) {
