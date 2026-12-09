@@ -654,4 +654,60 @@ final class PlayClassificationGroupTest extends WP_UnitTestCase {
 			$this->assertSame( $expected, Grouped_Archive::group_of_post( 'play', $id )->key(), "The archive's group for {$label}." );
 		}
 	}
+
+	/** #647 P3-a: delete_post_meta_by_key( '_pkiw_game_ref' ) drops all mirrored classifications. */
+	public function test_delete_post_meta_by_key_drops_all_mirrored_classifications(): void {
+		$board = $this->play_with_ref( [ 'classification' => 'tabletop' ] );
+		$video = $this->play_with_ref( [ 'classification' => 'video' ] );
+
+		$this->assertSame( 'tabletop', get_post_meta( $board, \PKIW\PLAY_CLASSIFICATION_META, true ) );
+		$this->assertSame( 'video', get_post_meta( $video, \PKIW\PLAY_CLASSIFICATION_META, true ) );
+
+		delete_post_meta_by_key( Game_Ref::META_KEY );
+
+		$this->assertFalse( metadata_exists( 'post', $board, \PKIW\PLAY_CLASSIFICATION_META ) );
+		$this->assertFalse( metadata_exists( 'post', $video, \PKIW\PLAY_CLASSIFICATION_META ) );
+	}
+
+	/** #647 P3-a: deleting one of multiple _pkiw_game_ref rows keeps the remaining row's classification. */
+	public function test_deleting_one_of_two_game_ref_rows_keeps_remaining_classification(): void {
+		$id    = $this->kind_post( 'play' );
+		$first = add_post_meta( $id, Game_Ref::META_KEY, [ 'classification' => 'video' ], false );
+		add_post_meta( $id, Game_Ref::META_KEY, [ 'classification' => 'card' ], false );
+		$this->assertIsInt( $first );
+
+		delete_metadata_by_mid( 'post', $first );
+
+		$this->assertSame( 'card', get_post_meta( $id, \PKIW\PLAY_CLASSIFICATION_META, true ) );
+	}
+
+	/** #647 P3-a: backfill_game_classifications() syncs missing, drifted, and cleared classifications idempotently. */
+	public function test_backfill_game_classifications_mirrors_missing_and_drifted_rows_idempotently(): void {
+		$missing = $this->kind_post( 'play' );
+		$drifted = $this->kind_post( 'play' );
+		$orphan  = $this->kind_post( 'play' );
+
+		remove_action( 'added_post_meta', '\\PKIW\\mirror_game_classification', 10 );
+		remove_action( 'updated_post_meta', '\\PKIW\\mirror_game_classification', 10 );
+		try {
+			add_post_meta( $missing, Game_Ref::META_KEY, [ 'classification' => 'journaling-rpg' ], true );
+			add_post_meta( $drifted, Game_Ref::META_KEY, [ 'classification' => 'card' ], true );
+			add_post_meta( $drifted, \PKIW\PLAY_CLASSIFICATION_META, 'video', true );
+			add_post_meta( $orphan, Game_Ref::META_KEY, [ 'ids' => [ 'bgg:boardgame:9000001' ] ], true );
+			add_post_meta( $orphan, \PKIW\PLAY_CLASSIFICATION_META, 'tabletop', true );
+		} finally {
+			add_action( 'added_post_meta', '\\PKIW\\mirror_game_classification', 10, 4 );
+			add_action( 'updated_post_meta', '\\PKIW\\mirror_game_classification', 10, 4 );
+		}
+
+		$this->assertFalse( metadata_exists( 'post', $missing, \PKIW\PLAY_CLASSIFICATION_META ) );
+
+		$updated = \PKIW\backfill_game_classifications( 200 );
+
+		$this->assertSame( 3, $updated );
+		$this->assertSame( 'journaling-rpg', get_post_meta( $missing, \PKIW\PLAY_CLASSIFICATION_META, true ) );
+		$this->assertSame( 'card', get_post_meta( $drifted, \PKIW\PLAY_CLASSIFICATION_META, true ) );
+		$this->assertFalse( metadata_exists( 'post', $orphan, \PKIW\PLAY_CLASSIFICATION_META ) );
+		$this->assertSame( 0, \PKIW\backfill_game_classifications( 200 ), 'Second run is a no-op.' );
+	}
 }
