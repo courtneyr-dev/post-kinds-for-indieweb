@@ -36,6 +36,7 @@ delete_option( 'pkiw_atmosphere' );
 delete_option( 'pkiw_title_slug_pass' );
 delete_option( 'pkiw_title_slug_pass_cursor' );
 delete_option( 'pkiw_title_slug_pass_lock' );
+delete_option( 'pkiw_write_once_prune_cursor' );
 
 // OAuth tokens for each service.
 $pkiw_for_indieweb_oauth_services = [ 'trakt', 'simkl', 'foursquare', 'untappd' ];
@@ -65,13 +66,14 @@ foreach ( $pkiw_for_indieweb_legacy_keys as $pkiw_for_indieweb_key ) {
 	delete_option( 'pkiw_' . $pkiw_for_indieweb_key );
 }
 
-// Clean up transients.
+// Clean up transients and write-once idempotency rows.
 global $wpdb;
 $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-		'_transient_pkiw_%',
-		'_transient_timeout_pkiw_%'
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+		$wpdb->esc_like( '_transient_pkiw_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_pkiw_' ) . '%',
+		$wpdb->esc_like( 'pkiw_once_' ) . '%'
 	)
 );
 
@@ -92,3 +94,4 @@ delete_option( 'pkiw_activated' );
 wp_clear_scheduled_hook( 'pkiw_process_import' );
 wp_clear_scheduled_hook( 'pkiw_scheduled_sync' );
 wp_clear_scheduled_hook( 'pkiw_public_eligibility_recount' );
+wp_clear_scheduled_hook( 'pkiw_prune_write_once' );

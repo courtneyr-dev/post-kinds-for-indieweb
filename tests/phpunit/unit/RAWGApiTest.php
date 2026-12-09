@@ -201,6 +201,76 @@ class RAWGApiTest extends ApiTestCase {
 	}
 
 	/**
+	 * Different search queries and pages must not share one cache entry.
+	 */
+	public function test_search_cache_key_varies_by_query_and_page(): void {
+		$this->mock_http_response(
+			'search=Zelda',
+			[
+				'count'   => 1,
+				'results' => [
+					[
+						'id'       => 9000021,
+						'slug'     => 'zelda-fixture',
+						'name'     => 'Zelda Fixture',
+						'released' => '2023-05-12',
+					],
+				],
+			]
+		);
+		$this->mock_http_response(
+			'search=Catan',
+			[
+				'count'   => 1,
+				'results' => [
+					[
+						'id'       => 9000022,
+						'slug'     => 'catan-fixture',
+						'name'     => 'Catan Fixture',
+						'released' => '2024-01-10',
+					],
+				],
+			]
+		);
+
+		$first  = $this->api->search( 'Zelda' );
+		$second = $this->api->search( 'Catan' );
+
+		$this->assertSame( 'Zelda Fixture', $first[0]['name'] ?? '' );
+		$this->assertSame( 'Catan Fixture', $second[0]['name'] ?? '' );
+	}
+
+	/**
+	 * Different game IDs must not share one cache entry.
+	 */
+	public function test_get_by_id_cache_key_varies_by_id(): void {
+		$this->mock_http_response(
+			'games/9000111',
+			[
+				'id'       => 9000111,
+				'slug'     => 'fixture-alpha',
+				'name'     => 'Fixture Alpha',
+				'released' => '2022-04-01',
+			]
+		);
+		$this->mock_http_response(
+			'games/9000222',
+			[
+				'id'       => 9000222,
+				'slug'     => 'fixture-beta',
+				'name'     => 'Fixture Beta',
+				'released' => '2025-02-01',
+			]
+		);
+
+		$first  = $this->api->get_by_id( '9000111' );
+		$second = $this->api->get_by_id( '9000222' );
+
+		$this->assertSame( 'Fixture Alpha', $first['title'] ?? '' );
+		$this->assertSame( 'Fixture Beta', $second['title'] ?? '' );
+	}
+
+	/**
 	 * Test is_configured returns false without key.
 	 */
 	public function test_is_configured_returns_false_without_key(): void {

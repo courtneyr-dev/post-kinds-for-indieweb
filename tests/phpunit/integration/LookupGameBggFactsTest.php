@@ -213,9 +213,45 @@ final class LookupGameBggFactsTest extends ApiTestCase {
 
 		$this->assertCount( 1, $data );
 		$this->assertSame(
-			[ 'cover', 'designers', 'id', 'publishers', 'source', 'thumbnail', 'title', 'type', 'year' ],
+			[ 'cover', 'designers', 'id', 'publishers', 'source', 'thumbnail', 'title', 'type', 'url', 'year' ],
 			self::sorted_keys( $data[0] )
 		);
+	}
+
+	/**
+	 * BGG search labels expansions `boardgame`; top-5 detail enrichment supplies
+	 * the real `boardgameexpansion` type so the search row cites `/boardgameexpansion/`.
+	 */
+	public function test_bgg_search_expansion_row_uses_detail_type_for_type_and_url(): void {
+		$this->mock_http_raw_response(
+			'xmlapi2/search',
+			'<?xml version="1.0" encoding="utf-8"?>
+<items total="1"><item type="boardgame" id="9000004"><name type="primary" value="Harbor Lights: Lone Keeper"/><yearpublished value="2023"/></item></items>'
+		);
+		$this->mock_http_raw_response(
+			'xmlapi2/thing',
+			'<?xml version="1.0" encoding="utf-8"?>
+<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
+	<item type="boardgameexpansion" id="9000004">
+		<name type="primary" sortindex="1" value="Harbor Lights: Lone Keeper"/>
+		<yearpublished value="2023"/>
+		<minplayers value="1"/>
+		<maxplayers value="4"/>
+		<playingtime value="45"/>
+	</item>
+</items>'
+		);
+
+		$data = $this->lookup(
+			[
+				'source' => 'bgg',
+				'q'      => 'Lone Keeper',
+			]
+		);
+
+		$this->assertCount( 1, $data );
+		$this->assertSame( 'boardgameexpansion', $data[0]['type'] );
+		$this->assertSame( 'https://boardgamegeek.com/boardgameexpansion/9000004', $data[0]['url'] );
 	}
 
 	/**

@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace PKIW\Integrations;
 
+use PKIW\APIs\BoardGameGeek;
 use PKIW\Game_Ref;
 use WP_Error;
 use WP_Post;
@@ -352,6 +353,42 @@ final class Games_Collector {
 			&& self::POST_TYPE === $post->post_type
 			&& 'publish' === $post->post_status
 			&& '' === (string) $post->post_password;
+	}
+
+	/**
+	 * Title and BGG link of a public catalog record (catalog rule 7).
+	 *
+	 * For a live-query collection item that no public activity links, so
+	 * it has no snapshot. Null unless Games Collector is active and the
+	 * record is public (is_public_record()): drafts, pending, scheduled,
+	 * private, trashed and password-protected records give nothing, not
+	 * even a title. A public record gives the same fields to every
+	 * viewer, logged in or not.
+	 *
+	 * The link is BoardGameGeek::get_game_url() for the record's
+	 * `_gc_bgg_id`, typed `boardgame`: Games Collector doesn't type the ID,
+	 * and its own `_gc_link` uses the `/boardgame/` path. An ID that isn't
+	 * a positive whole number gives no link. Nothing else is read: no
+	 * artwork, no other `_gc_` field, never the record's permalink
+	 * (catalog rule 6).
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param mixed $post Post object.
+	 * @return array{title: string, url: string}|null Null when hidden or naming nothing.
+	 */
+	public static function public_citation( $post ): ?array {
+		if ( ! self::active() || ! self::is_public_record( $post ) ) {
+			return null;
+		}
+
+		$bgg_id = trim( (string) get_post_meta( $post->ID, '_gc_bgg_id', true ) );
+		$fields = [
+			'title' => self::record_title( $post ),
+			'url'   => 1 === preg_match( '/^[1-9][0-9]*$/', $bgg_id ) ? ( new BoardGameGeek() )->get_game_url( $bgg_id, 'boardgame' ) : '',
+		];
+
+		return '' === $fields['title'] && '' === $fields['url'] ? null : $fields;
 	}
 
 	/**

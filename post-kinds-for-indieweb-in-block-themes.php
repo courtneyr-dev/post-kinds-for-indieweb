@@ -234,6 +234,8 @@ function activate(): void {
 
 	// Flush rewrite rules after feed and taxonomy registration on the next init.
 	update_option( 'pkiw_flush_rewrite', true );
+
+	Write_Once::ensure_scheduled();
 }
 
 /**
@@ -246,6 +248,7 @@ function deactivate(): void {
 	flush_rewrite_rules();
 
 	wp_clear_scheduled_hook( Trakt_Token_Refresher::CRON_HOOK );
+	Write_Once::unschedule();
 }
 
 // Register activation and deactivation hooks.

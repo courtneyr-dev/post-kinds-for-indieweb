@@ -50,6 +50,7 @@ final class Collection_Items {
 		add_filter( 'pkiw_stream_card_kind_render', [ self::class, 'stream_card' ], 10, 4 );
 		add_filter( 'render_block_core/group', [ self::class, 'drop_empty_cabinet' ], 10, 2 );
 		add_filter( 'get_block_type_variations', [ self::class, 'cabinet_variation' ], 10, 2 );
+		add_filter( 'wp_insert_post_data', [ self::class, 'sanitize_collection_item_game_refs' ], 10, 1 );
 
 		if ( did_action( 'init' ) ) {
 			self::register_style();
@@ -257,6 +258,71 @@ final class Collection_Items {
 	 */
 	public static function reset_cache(): void {
 		self::$items_cache = [];
+	}
+
+	/**
+	 * Sanitize `gameRef` attributes on `collection-item` blocks before saving.
+	 *
+	 * Keeps same-site URLs, invalid provider IDs, and unknown keys out of
+	 * stored post content even when a block is hand-edited or written through
+	 * REST.
+	 *
+	 * @since 1.11.0
+	 *
+	 * @param array<string, mixed> $data Slashed post data from `wp_insert_post()`.
+	 * @return array<string, mixed>
+	 */
+	public static function sanitize_collection_item_game_refs( array $data ): array {
+		$raw = $data['post_content'] ?? '';
+		if ( ! is_string( $raw ) || ! str_contains( $raw, self::ITEM_BLOCK ) ) {
+			return $data;
+		}
+
+		$blocks  = parse_blocks( wp_unslash( $raw ) );
+		$changed = false;
+		$blocks  = self::sanitize_item_blocks( $blocks, $changed );
+		if ( $changed ) {
+			$data['post_content'] = wp_slash( serialize_blocks( $blocks ) );
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Walk parsed blocks recursively and sanitize any `collection-item` `gameRef`.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks  Parsed blocks.
+	 * @param bool                             $changed Set true when any block changed.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function sanitize_item_blocks( array $blocks, bool &$changed ): array {
+		foreach ( $blocks as $index => $block ) {
+			if ( ! is_array( $block ) ) {
+				continue;
+			}
+			if (
+				self::ITEM_BLOCK === ( $block['blockName'] ?? '' ) &&
+				is_array( $block['attrs'] ?? null ) &&
+				array_key_exists( 'gameRef', $block['attrs'] )
+			) {
+				if ( ! is_array( $block['attrs']['gameRef'] ) ) {
+					unset( $blocks[ $index ]['attrs']['gameRef'] );
+					$changed = true;
+				} else {
+					$sanitized = Game_Ref::sanitize( $block['attrs']['gameRef'] );
+					if ( $sanitized !== $block['attrs']['gameRef'] ) {
+						$blocks[ $index ]['attrs']['gameRef'] = $sanitized;
+						$changed                              = true;
+					}
+				}
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) && is_array( $block['innerBlocks'] ) ) {
+				$blocks[ $index ]['innerBlocks'] = self::sanitize_item_blocks( $block['innerBlocks'], $changed );
+			}
+		}
+
+		return $blocks;
 	}
 
 	/**
