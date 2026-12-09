@@ -604,7 +604,6 @@ final class Game_Ref {
 			$sites = get_sites(
 				[
 					'domain__in'             => [ $host, 'www.' . $host ],
-					'network_id'             => null,
 					'number'                 => 1,
 					'fields'                 => 'ids',
 					'update_site_cache'      => false,
