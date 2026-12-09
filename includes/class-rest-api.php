@@ -2121,7 +2121,7 @@ class REST_API {
 						'url'    => esc_url_raw( $api->get_game_url( (string) $item['id'], (string) $item['type'] ) ),
 					];
 
-					// Fetch full details for first 5 results to get cover images.
+					// Fetch full details for first 5 results to get cover images and real thing types.
 					if ( $count < 5 ) {
 						$details = $api->get_by_id( $item['id'] );
 						if ( $details ) {
@@ -2129,6 +2129,10 @@ class REST_API {
 							$result['thumbnail']  = $details['thumbnail'] ?? '';
 							$result['designers']  = $details['designers'] ?? [];
 							$result['publishers'] = $details['publishers'] ?? [];
+							if ( ! empty( $details['type'] ) ) {
+								$result['type'] = (string) $details['type'];
+								$result['url']  = esc_url_raw( $api->get_game_url( (string) $item['id'], $result['type'] ) );
+							}
 						}
 					}
 
