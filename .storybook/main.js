@@ -24,6 +24,15 @@ export default {
 	core: { disableTelemetry: true },
 	viteFinal: ( config ) => ( {
 		...config,
+		resolve: {
+			...config.resolve,
+			dedupe: [
+				...( config.resolve?.dedupe ?? [] ),
+				'@wordpress/rich-text',
+				'@wordpress/data',
+				'@wordpress/blocks',
+			],
+		},
 		plugins: [ jsxInJs, ...( config.plugins ?? [] ) ],
 		// `storybook dev` pre-bundles dependencies without the plugin above.
 		optimizeDeps: {
