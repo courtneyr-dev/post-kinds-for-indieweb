@@ -687,8 +687,8 @@ final class PlayClassificationGroupTest extends WP_UnitTestCase {
 		$drifted = $this->kind_post( 'play' );
 		$orphan  = $this->kind_post( 'play' );
 
-		remove_action( 'added_post_meta', '\\PKIW\\mirror_game_classification', 10 );
-		remove_action( 'updated_post_meta', '\\PKIW\\mirror_game_classification', 10 );
+		remove_action( 'added_post_meta', 'PKIW\\mirror_game_classification', 10 );
+		remove_action( 'updated_post_meta', 'PKIW\\mirror_game_classification', 10 );
 		try {
 			add_post_meta( $missing, Game_Ref::META_KEY, [ 'classification' => 'journaling-rpg' ], true );
 			add_post_meta( $drifted, Game_Ref::META_KEY, [ 'classification' => 'card' ], true );
@@ -696,8 +696,8 @@ final class PlayClassificationGroupTest extends WP_UnitTestCase {
 			add_post_meta( $orphan, Game_Ref::META_KEY, [ 'ids' => [ 'bgg:boardgame:9000001' ] ], true );
 			add_post_meta( $orphan, \PKIW\PLAY_CLASSIFICATION_META, 'tabletop', true );
 		} finally {
-			add_action( 'added_post_meta', '\\PKIW\\mirror_game_classification', 10, 4 );
-			add_action( 'updated_post_meta', '\\PKIW\\mirror_game_classification', 10, 4 );
+			add_action( 'added_post_meta', 'PKIW\\mirror_game_classification', 10, 4 );
+			add_action( 'updated_post_meta', 'PKIW\\mirror_game_classification', 10, 4 );
 		}
 
 		$this->assertFalse( metadata_exists( 'post', $missing, \PKIW\PLAY_CLASSIFICATION_META ) );
