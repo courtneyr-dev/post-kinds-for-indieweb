@@ -139,12 +139,6 @@ parameters:
 			path: includes/apis/class-openlibrary.php
 
 		-
-			message: '#^Method PKIW\\APIs\\API_Base\:\:get_cache_key\(\) invoked with 2 parameters, 1 required\.$#'
-			identifier: arguments.count
-			count: 3
-			path: includes/apis/class-rawg.php
-
-		-
 			message: '#^Method PKIW\\APIs\\Simkl\:\:get_recent_activity\(\) should return array\<int, array\<string, mixed\>\> but returns array\<string, mixed\>\.$#'
 			identifier: return.type
 			count: 1
