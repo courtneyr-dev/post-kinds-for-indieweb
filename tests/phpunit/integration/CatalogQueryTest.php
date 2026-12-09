@@ -336,8 +336,9 @@ final class CatalogQueryTest extends WP_UnitTestCase {
 
 	/**
 	 * Each listed record shows the snapshot of the newest public activity
-	 * that links it. A record no public activity links has no snapshot, so
-	 * it shows nothing: never its live title, a catalog URL or an image.
+	 * that links it. With Games Collector inactive, as in this class, a
+	 * record no public activity links shows nothing: never its live title,
+	 * a catalog URL or an image. CatalogQueryUnlinkedTest covers rule 7.
 	 */
 	public function test_live_items_show_public_snapshots_and_no_catalog_url(): void {
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg', 0 );
