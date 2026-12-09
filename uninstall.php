@@ -36,6 +36,7 @@ delete_option( 'pkiw_atmosphere' );
 delete_option( 'pkiw_title_slug_pass' );
 delete_option( 'pkiw_title_slug_pass_cursor' );
 delete_option( 'pkiw_title_slug_pass_lock' );
+delete_option( 'pkiw_write_once_prune_cursor' );
 
 // OAuth tokens for each service.
 $pkiw_for_indieweb_oauth_services = [ 'trakt', 'simkl', 'foursquare', 'untappd' ];
@@ -70,8 +71,8 @@ global $wpdb;
 $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->prepare(
 		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-		'_transient_pkiw_%',
-		'_transient_timeout_pkiw_%',
+		$wpdb->esc_like( '_transient_pkiw_' ) . '%',
+		$wpdb->esc_like( '_transient_timeout_pkiw_' ) . '%',
 		$wpdb->esc_like( 'pkiw_once_' ) . '%'
 	)
 );

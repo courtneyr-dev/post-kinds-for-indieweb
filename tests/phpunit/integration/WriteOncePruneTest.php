@@ -19,6 +19,9 @@ final class WriteOncePruneTest extends WP_UnitTestCase {
 	public function tear_down(): void {
 		global $wpdb;
 		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", 'pkiw\_once\_%' ) );
+		if ( defined( Write_Once::class . '::CURSOR_OPTION' ) ) {
+			delete_option( Write_Once::CURSOR_OPTION );
+		}
 		if ( defined( Write_Once::class . '::PRUNE_HOOK' ) ) {
 			wp_clear_scheduled_hook( Write_Once::PRUNE_HOOK );
 		}
@@ -113,5 +116,21 @@ final class WriteOncePruneTest extends WP_UnitTestCase {
 		$uninstall = (string) file_get_contents( dirname( __DIR__, 3 ) . '/uninstall.php' );
 		$this->assertStringContainsString( 'pkiw_once_', $uninstall );
 		$this->assertStringContainsString( 'pkiw_prune_write_once', $uninstall );
+		$this->assertStringContainsString( 'pkiw_write_once_prune_cursor', $uninstall );
+	}
+
+	public function test_prune_advances_rolling_cursor_across_limited_runs(): void {
+		$post_id = self::factory()->post->create();
+		$expired = 'done:' . $post_id . ':' . ( time() - ( 35 * DAY_IN_SECONDS ) );
+
+		$this->put_raw_option( 'sec05|cursor-a', $expired );
+		$this->put_raw_option( 'sec05|cursor-b', $expired );
+
+		$this->assertSame( 1, Write_Once::prune( Write_Once::SETTLED_TTL, 1 ) );
+		$this->assertNotSame( '', (string) get_option( Write_Once::CURSOR_OPTION, '' ), 'Partial run persists cursor.' );
+
+		$this->assertSame( 1, Write_Once::prune( Write_Once::SETTLED_TTL, 1 ) );
+		$this->assertSame( 0, Write_Once::prune( Write_Once::SETTLED_TTL, 10 ) );
+		$this->assertFalse( get_option( Write_Once::CURSOR_OPTION ), 'Reaching EOF clears the cursor.' );
 	}
 }

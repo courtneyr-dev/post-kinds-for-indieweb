@@ -62,6 +62,17 @@ final class Write_Once {
 	public const PRUNE_HOOK = 'pkiw_prune_write_once';
 
 	/**
+	 * Option storing the rolling `option_name` cursor between prune runs.
+	 *
+	 * Deliberately does not start with `pkiw_once_` so the prune query never
+	 * scans or deletes its own cursor.
+	 *
+	 * @since 1.11.0
+	 * @var string
+	 */
+	public const CURSOR_OPTION = 'pkiw_write_once_prune_cursor';
+
+	/**
 	 * Register daily pruning hooks and deactivation cleanup.
 	 *
 	 * @since 1.11.0
@@ -71,7 +82,6 @@ final class Write_Once {
 	public static function register(): void {
 		add_action( self::PRUNE_HOOK, [ self::class, 'run_scheduled_prune' ], 10, 0 );
 		add_action( 'admin_init', [ self::class, 'ensure_scheduled' ], 10, 0 );
-		add_action( 'pkiw_deactivate', [ self::class, 'unschedule' ], 10, 0 );
 	}
 
 	/**
@@ -225,9 +235,10 @@ final class Write_Once {
 	/**
 	 * Delete expired settled rows, stale pending claims, and orphaned legacy rows.
 	 *
-	 * Scans `pkiw_once_*` options in bounded `option_id` chunks and deletes
-	 * with a compare-and-swap match on `option_value` so a concurrent claim
-	 * takeover is never removed.
+	 * Scans `pkiw_once_*` options in bounded `option_name` index order using a
+	 * rolling cursor so live legacy rows never starve newer expired entries.
+	 * Deletes use a compare-and-swap match on `option_value` so a concurrent
+	 * claim takeover is never removed.
 	 *
 	 * @since 1.11.0
 	 *
@@ -244,22 +255,35 @@ final class Write_Once {
 		$now        = time();
 		$deleted    = 0;
 		$scanned    = 0;
-		$last_id    = 0;
+		$cursor     = (string) get_option( self::CURSOR_OPTION, '' );
+		$reached_end = false;
 
 		while ( $deleted < $limit && $scanned < 2000 ) {
-			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Keys bypass the options cache.
+			$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Keys bypass the options cache; option_name has a unique index.
 				$wpdb->prepare(
-					"SELECT option_id, option_name, option_value FROM {$wpdb->options} WHERE option_id > %d AND option_name LIKE %s ORDER BY option_id ASC LIMIT 200",
-					$last_id,
+					"SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name > %s AND option_name LIKE %s ORDER BY option_name ASC LIMIT 200",
+					$cursor,
 					$like
 				)
 			);
 			if ( ! is_array( $rows ) || [] === $rows ) {
+				$reached_end = true;
 				break;
 			}
 
+			$legacy_ids = [];
 			foreach ( $rows as $row ) {
-				$last_id = (int) $row->option_id;
+				if ( 1 === preg_match( '/^done:(\d+)$/', (string) $row->option_value, $legacy ) && (int) $legacy[1] > 0 ) {
+					$legacy_ids[] = (int) $legacy[1];
+				}
+			}
+			if ( [] !== $legacy_ids ) {
+				_prime_post_caches( array_values( array_unique( $legacy_ids ) ), false, false );
+			}
+
+			$hit_limit = false;
+			foreach ( $rows as $row ) {
+				$cursor = (string) $row->option_name;
 				++$scanned;
 				$value = (string) $row->option_value;
 
@@ -280,7 +304,7 @@ final class Write_Once {
 				$removed = $wpdb->delete( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Compare-and-swap delete on exact stored value.
 					$wpdb->options,
 					[
-						'option_name'  => (string) $row->option_name,
+						'option_name'  => $cursor,
 						'option_value' => $value,
 					],
 					[ '%s', '%s' ]
@@ -288,14 +312,26 @@ final class Write_Once {
 				if ( is_int( $removed ) && $removed > 0 ) {
 					$deleted += $removed;
 					if ( $deleted >= $limit ) {
+						$hit_limit = true;
 						break;
 					}
 				}
 			}
 
-			if ( count( $rows ) < 200 ) {
+			if ( $hit_limit ) {
 				break;
 			}
+
+			if ( count( $rows ) < 200 ) {
+				$reached_end = true;
+				break;
+			}
+		}
+
+		if ( $reached_end ) {
+			delete_option( self::CURSOR_OPTION );
+		} else {
+			update_option( self::CURSOR_OPTION, $cursor, false );
 		}
 
 		return $deleted;
