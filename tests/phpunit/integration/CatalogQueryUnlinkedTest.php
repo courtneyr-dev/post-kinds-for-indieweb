@@ -247,11 +247,15 @@ final class CatalogQueryUnlinkedTest extends WP_UnitTestCase {
 		$this->assertSame( $password, get_post_field( 'post_password', $record ), 'fixture password' );
 		$needles = [ $title, 'boardgame/' . $bgg_id, $bgg_id ];
 
+		$author = self::factory()->user->create( [ 'role' => 'administrator' ] );
+		wp_set_current_user( $author );
 		$collection = self::factory()->post->create(
 			[
 				'post_status'  => 'publish',
+				'post_author'  => $author,
 				// wp_insert_post() unslashes content; slash it so the `\u0026` that
-				// serialize_block_attributes() writes for `&` survives storage.
+				// serialize_block_attributes() writes for `&` survives storage, and
+				// save as an administrator so anonymous kses doesn't turn `&` into `&amp;`.
 				'post_content' => wp_slash(
 					'<!-- wp:group {"className":"pkiw-collection"} --><div class="wp-block-group pkiw-collection">'
 					. '<!-- wp:post-kinds-indieweb/collection-item ' . serialize_block_attributes(
@@ -270,6 +274,7 @@ final class CatalogQueryUnlinkedTest extends WP_UnitTestCase {
 				),
 			]
 		);
+		wp_set_current_user( 0 );
 		wp_set_object_terms( $collection, 'collection', Taxonomy::TAXONOMY );
 		$stored = parse_blocks( (string) get_post_field( 'post_content', $collection ) );
 		$this->assertSame( $title, $stored[0]['innerBlocks'][0]['attrs']['gameRef']['snapshot']['title'] ?? null, 'fixture: the curated snapshot stores the title intact' );
