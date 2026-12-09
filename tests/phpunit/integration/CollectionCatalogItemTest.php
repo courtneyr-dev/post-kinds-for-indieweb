@@ -457,4 +457,65 @@ final class CollectionCatalogItemTest extends WP_UnitTestCase {
 		$this->assertInstanceOf( WP_Block_Type::class, $type );
 		$this->assertSame( [ 'type' => 'object' ], $type->attributes['gameRef'] ?? null );
 	}
+
+	/** Q21: saving a post sanitizes curated collection-item gameRef attributes before storage. */
+	public function test_saving_a_collection_item_sanitizes_game_ref_in_stored_post_content(): void {
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'editor' ] ) );
+		$image = $this->featured_image( $this->c['FX-C1'], 0 );
+
+		$dirty_ref                            = $this->fx_c1_ref();
+		$dirty_ref['ids']                     = [ 'https://boardgamegeek.com/boardgame/9000001/harbor-lights', 'bgg:boardgame:abc' ];
+		$dirty_ref['snapshot']['title']       = 'Harbor & "Lights" \'98';
+		$dirty_ref['snapshot']['url']         = (string) get_permalink( $this->c['FX-C1'] );
+		$dirty_ref['snapshot']['cover_url']   = (string) wp_get_attachment_url( $image );
+		$dirty_ref['extra_field']             = 'should-be-dropped';
+
+		$clean_ref = $this->fx_c1_ref();
+		$content   = '<!-- wp:group {"className":"pkiw-collection"} --><div class="wp-block-group pkiw-collection">'
+			. $this->item( [ 'gameRef' => $dirty_ref, 'source' => 'Shelf one' ] )
+			. $this->item( [ 'gameRef' => $clean_ref ] )
+			. '</div><!-- /wp:group -->';
+
+		$post_id = wp_insert_post(
+			wp_slash(
+				[
+					'post_status'  => 'publish',
+					'post_title'   => 'Curated games',
+					'post_content' => $content,
+				]
+			),
+			true
+		);
+		$this->assertIsInt( $post_id );
+
+		$stored_content = (string) get_post_field( 'post_content', $post_id, 'raw' );
+		$this->assertStringNotContainsString( 'example.org', $stored_content );
+		$this->assertStringNotContainsString( '/wp-content/uploads/', $stored_content );
+		$this->assertStringNotContainsString( 'extra_field', $stored_content );
+		$this->assertStringNotContainsString( 'bgg:boardgame:abc', $stored_content );
+
+		$parsed = parse_blocks( $stored_content );
+		$inner  = $parsed[0]['innerBlocks'] ?? [];
+		$this->assertCount( 2, $inner );
+
+		$first_ref = $inner[0]['attrs']['gameRef'] ?? [];
+		$this->assertSame( 'Harbor & "Lights" \'98', $first_ref['snapshot']['title'] ?? null );
+		$this->assertSame( '', $first_ref['snapshot']['url'] ?? null );
+		$this->assertSame( '', $first_ref['snapshot']['cover_url'] ?? null );
+		$this->assertSame(
+			[
+				[
+					'provider' => 'bgg',
+					'type'     => 'boardgame',
+					'id'       => '9000001',
+				],
+			],
+			$first_ref['ids'] ?? null
+		);
+		$this->assertSame( 'Shelf one', $inner[0]['attrs']['source'] ?? null );
+
+		$second_ref = $inner[1]['attrs']['gameRef'] ?? [];
+		$this->assertSame( 'https://boardgamegeek.com/boardgame/9000001', $second_ref['snapshot']['url'] ?? null );
+		$this->assertSame( self::FX_C1_COVER, $second_ref['snapshot']['cover_url'] ?? null );
+	}
 }

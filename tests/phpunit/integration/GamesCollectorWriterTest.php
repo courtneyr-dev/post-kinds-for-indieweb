@@ -684,6 +684,39 @@ final class GamesCollectorWriterTest extends WP_UnitTestCase {
 		$this->assertSame( 'created', Games_Collector_Writer::create_draft( $this->w4() )['status'] );
 	}
 
+	/** SEC-03: direct writer calls enforce edit_post on numeric source post IDs. */
+	public function test_a_contributor_cannot_key_a_catalog_draft_on_someone_elses_post(): void {
+		$editor_post = self::factory()->post->create(
+			[
+				'post_author' => get_current_user_id(),
+				'post_status' => 'publish',
+			]
+		);
+
+		$contributor = self::factory()->user->create( [ 'role' => 'contributor' ] );
+		wp_set_current_user( $contributor );
+		$this->assertFalse( current_user_can( 'edit_post', $editor_post ) );
+
+		foreach ( [ $editor_post, (string) $editor_post, 99999999 ] as $source ) {
+			$request           = $this->w1();
+			$request['source'] = $source;
+			$result            = Games_Collector_Writer::create_draft( $request );
+
+			$this->assert_refused( $result, 'pkiw_catalog_source_forbidden' );
+			$this->assertSame( 403, $result->get_error_data()['status'] );
+		}
+
+		$own_draft = self::factory()->post->create(
+			[
+				'post_author' => $contributor,
+				'post_status' => 'draft',
+			]
+		);
+		$own_req           = $this->w1();
+		$own_req['source'] = $own_draft;
+		$this->assertSame( 'created', Games_Collector_Writer::create_draft( $own_req )['status'] );
+	}
+
 	/**
 	 * Meta keys on a post, sorted.
 	 *
