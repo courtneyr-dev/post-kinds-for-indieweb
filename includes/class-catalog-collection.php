@@ -10,7 +10,9 @@
  *   (Games_Collector::is_public_row()), Games Collector active or not.
  * - The live query: a saved filter over public catalog records by
  *   attribute, players, time and owned-but-unplayed. It reads no curated
- *   item and adds nothing to one.
+ *   item and adds nothing to one. A record a public activity links shows
+ *   that activity's snapshot; any other public record shows only its
+ *   title and BGG link (catalog rule 7).
  *
  * Artwork rule (Games Collector contract, question Q3, reuse off): the
  * only image either source prints is a snapshot's external cover URL.
@@ -203,8 +205,10 @@ final class Catalog_Collection {
 	 * Each item has the keys Collection_Items::resolve_item() returns.
 	 * Its title, citation URL, year and cover come from the snapshot of
 	 * the newest published, password-free activity that links the
-	 * record. A record no such activity links has no snapshot and no
-	 * item: no live record field ever prints.
+	 * record. A record no such activity links prints only its title and
+	 * BGG link, from Games_Collector::public_citation(), and only while
+	 * Games Collector is active (catalog rule 7). No other live record
+	 * field prints, and a record that isn't public prints nothing.
 	 *
 	 * @since 1.11.0
 	 *
@@ -278,12 +282,13 @@ final class Catalog_Collection {
 	 *
 	 * Reads at most CATALOG_SCAN_LIMIT records and, when the filter or
 	 * the caller needs it, one activity scan of at most
-	 * ACTIVITY_SCAN_LIMIT. With $with_snapshot, a record counts toward
-	 * the cap only when a public activity snapshot names it, so records
-	 * without one never crowd out later records that have one.
+	 * ACTIVITY_SCAN_LIMIT. With $with_snapshot, each record carries
+	 * display fields: its public activity snapshot, else its title and
+	 * BGG link (rule 7). A record with neither counts toward no cap, so
+	 * it never crowds out later records that print.
 	 *
 	 * @param mixed $raw           Raw filter.
-	 * @param bool  $with_snapshot Keep only records with snapshot fields.
+	 * @param bool  $with_snapshot Keep only records with display fields.
 	 * @return array<int, array{id: int, fields: array<string, string>|null}>
 	 */
 	private static function matches_for( mixed $raw, bool $with_snapshot ): array {
@@ -322,7 +327,10 @@ final class Catalog_Collection {
 			}
 			$fields = $links['snapshots'][ $post->ID ] ?? null;
 			if ( $with_snapshot && null === $fields ) {
-				continue;
+				$fields = self::citation_fields( $post );
+				if ( null === $fields ) {
+					continue;
+				}
 			}
 			$matches[] = [
 				'id'     => $post->ID,
@@ -448,6 +456,30 @@ final class Catalog_Collection {
 		];
 
 		return '' === $fields['title'] && '' === $fields['url'] ? null : $fields;
+	}
+
+	/**
+	 * Display fields for a public record no public activity links.
+	 *
+	 * Title and BGG link only, from Games_Collector::public_citation()
+	 * (catalog rule 7): no year, no cover, no alt text.
+	 *
+	 * @param \WP_Post $post Catalog record.
+	 * @return array{title: string, url: string, year: string, cover_url: string, cover_alt: string}|null
+	 */
+	private static function citation_fields( \WP_Post $post ): ?array {
+		$citation = Games_Collector::public_citation( $post );
+		if ( null === $citation ) {
+			return null;
+		}
+
+		return [
+			'title'     => $citation['title'],
+			'url'       => $citation['url'],
+			'year'      => '',
+			'cover_url' => '',
+			'cover_alt' => '',
+		];
 	}
 
 	/**
