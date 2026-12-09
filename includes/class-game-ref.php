@@ -557,10 +557,10 @@ final class Game_Ref {
 	 * An http(s) URL on another site, or ''.
 	 *
 	 * A snapshot holds external citation and cover URLs. A URL on one of
-	 * this site's own hosts (own_hosts()), with or without `www.` or a
-	 * trailing dot, could be a catalog permalink or a catalog record's
-	 * image, so it's dropped (catalog rule 6). Another host on the same
-	 * domain is external, a multisite sibling included.
+	 * this site's own hosts (own_hosts()) or a sibling site on the same
+	 * multisite network, with or without `www.` or a trailing dot, could be a
+	 * catalog permalink or a catalog record's image, so it's dropped
+	 * (catalog rule 6).
 	 *
 	 * @since 1.11.0
 	 *
@@ -574,12 +574,58 @@ final class Game_Ref {
 			return '';
 		}
 
-		return in_array( $host, self::own_hosts(), true ) ? '' : $url;
+		return self::is_own_host( $host ) ? '' : $url;
 	}
 
 	/**
-	 * This site's own hosts, bare: home, site and uploads, plus its
-	 * Pantheon platform hosts when the Pantheon constants name the site.
+	 * Per-request memoization of multisite host lookups.
+	 *
+	 * @var array<string, bool>
+	 */
+	private static array $network_host_cache = [];
+
+	/**
+	 * Whether a normalized host belongs to this site, its configured hosts, or
+	 * a sibling site on the same multisite network.
+	 *
+	 * @param string $host Bare, lower-cased host.
+	 * @return bool
+	 */
+	private static function is_own_host( string $host ): bool {
+		if ( in_array( $host, self::own_hosts(), true ) ) {
+			return true;
+		}
+
+		if ( is_multisite() && function_exists( 'get_sites' ) ) {
+			if ( array_key_exists( $host, self::$network_host_cache ) ) {
+				return self::$network_host_cache[ $host ];
+			}
+
+			$sites = get_sites(
+				[
+					'domain__in'             => [ $host, 'www.' . $host ],
+					'number'                 => 1,
+					'fields'                 => 'ids',
+					'update_site_cache'      => false,
+					'update_site_meta_cache' => false,
+				]
+			);
+			$found = is_array( $sites ) && [] !== $sites;
+			if ( count( self::$network_host_cache ) >= 200 ) {
+				self::$network_host_cache = [];
+			}
+			self::$network_host_cache[ $host ] = $found;
+
+			return $found;
+		}
+
+		return false;
+	}
+
+	/**
+	 * This site's own hosts, bare: home, site, network, and uploads, plus its
+	 * Pantheon platform hosts when the Pantheon constants name the site and
+	 * any extra hosts added via `pkiw_game_ref_own_hosts`.
 	 *
 	 * Content cloned between Pantheon environments carries the dev, test
 	 * and live `pantheonsite.io` hosts, and a multidev carries its own.
@@ -590,7 +636,16 @@ final class Game_Ref {
 	 */
 	private static function own_hosts(): array {
 		$uploads = wp_get_upload_dir();
-		$hosts   = array_map( static fn( string $url ): string => self::bare_host( $url ), [ home_url(), site_url(), (string) ( $uploads['baseurl'] ?? '' ) ] );
+		$hosts   = array_map(
+			static fn( string $url ): string => self::bare_host( $url ),
+			[
+				home_url(),
+				site_url(),
+				network_home_url(),
+				network_site_url(),
+				(string) ( $uploads['baseurl'] ?? '' ),
+			]
+		);
 
 		$site = defined( 'PANTHEON_SITE_NAME' ) ? strtolower( (string) constant( 'PANTHEON_SITE_NAME' ) ) : '';
 		if ( 1 === preg_match( '/^[a-z0-9-]+$/', $site ) ) {
@@ -601,7 +656,42 @@ final class Game_Ref {
 			}
 		}
 
-		return array_values( array_filter( $hosts ) );
+		$base_hosts = array_values( array_unique( array_filter( $hosts ) ) );
+
+		/**
+		 * Filters additional hosts treated as same-site for `game_ref` snapshots.
+		 *
+		 * Entries may be bare hostnames or full URLs. The site's built-in hosts
+		 * are always kept so a filter cannot weaken same-site checks.
+		 *
+		 * @since 1.11.0
+		 *
+		 * @param string[] $hosts Site's normalized own hosts.
+		 */
+		$filtered = apply_filters( 'pkiw_game_ref_own_hosts', $base_hosts );
+		if ( is_array( $filtered ) ) {
+			foreach ( $filtered as $entry ) {
+				if ( ! is_string( $entry ) ) {
+					continue;
+				}
+				$entry = trim( $entry );
+				if ( '' === $entry ) {
+					continue;
+				}
+				if ( str_starts_with( $entry, '//' ) ) {
+					$candidate = self::bare_host( 'https:' . $entry );
+				} elseif ( str_contains( $entry, '://' ) ) {
+					$candidate = self::bare_host( $entry );
+				} else {
+					$candidate = self::bare_host( 'https://' . ltrim( $entry, '/' ) );
+				}
+				if ( '' !== $candidate ) {
+					$base_hosts[] = $candidate;
+				}
+			}
+		}
+
+		return array_values( array_unique( $base_hosts ) );
 	}
 
 	/**
