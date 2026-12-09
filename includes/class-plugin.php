@@ -462,6 +462,9 @@ final class Plugin {
 		// Wishes keep no catalog record; a wish converts to one acquisition.
 		Game_Activity::register();
 
+		// Write-once idempotency keys: prune settled/stale option rows daily.
+		Write_Once::register();
+
 		// Featured image from kind artwork (sideloads once per URL,
 		// respects editorial choice — see Featured_Artwork).
 		if ( class_exists( __NAMESPACE__ . '\\Featured_Artwork' ) ) {
