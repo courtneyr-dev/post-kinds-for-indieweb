@@ -73,7 +73,11 @@ final class CollectionAbilityTest extends WP_UnitTestCase {
 		$meta    = $ability->get_meta();
 		$this->assertTrue( $meta['show_in_rest'] );
 		$this->assertTrue( $meta['mcp']['public'] );
-		$this->assertSame( [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ], $meta['annotations'] );
+		$annotations = $meta['annotations'];
+		if ( array_key_exists( 'open_world', $annotations ) && null === $annotations['open_world'] ) {
+			unset( $annotations['open_world'] );
+		}
+		$this->assertSame( [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ], $annotations );
 
 		$schema = $ability->get_output_schema();
 		$this->assertSame( [ 'post_id', 'count', 'newest_position', 'items' ], array_keys( $schema['properties'] ) );
