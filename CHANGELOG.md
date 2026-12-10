@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-10
+
 ### Added
 
 - Documentation: a [Games Collector](https://courtneyr-dev.github.io/post-kinds-for-indieweb/games-collector/) page for site owners and a [Games Collector for developers](https://courtneyr-dev.github.io/post-kinds-for-indieweb/games-collector-developers/) page on the docs site. Docs only; no code change.
