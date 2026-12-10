@@ -1,11 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Post Kinds for IndieWeb">
-  <title>Post Kinds for IndieWeb — plugin icon (four trail planks)</title>
-  <rect width="256" height="256" fill="#1c2e25"></rect>
-  <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
-  <rect x="78" y="40" width="14" height="170" fill="#faf6ec"></rect>
-  <rect x="58" y="202" width="54" height="12" fill="#faf6ec"></rect>
-  <path d="M 92 52 L 160 52 L 178 63 L 160 74 L 92 74 Z" fill="#faf6ec"></path>
-  <path d="M 92 88 L 176 88 L 194 99 L 176 110 L 92 110 Z" fill="#faf6ec"></path>
-  <path d="M 92 124 L 150 124 L 168 135 L 150 146 L 92 146 Z" fill="#a87a3e"></path>
-  <path d="M 92 160 L 168 160 L 186 171 L 168 182 L 92 182 Z" fill="#faf6ec"></path>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Post Kinds for IndieWeb">
+  <title>Post Kinds for IndieWeb — IndieWeb block-kind cards mark</title>
+  <rect width="128" height="128" fill="#F0FAFF" />
+  <g fill="#0088CC">
+    <!-- Top response/kind bar with IndieWeb node cutout -->
+    <path fill-rule="evenodd" d="M 32 24 H 96 A 9 9 0 0 1 105 33 V 48 A 9 9 0 0 1 96 57 H 32 A 9 9 0 0 1 23 48 V 33 A 9 9 0 0 1 32 24 Z M 40 34 A 6.5 6.5 0 1 0 40 47 A 6.5 6.5 0 1 0 40 34 Z" />
+    <!-- Bottom-left stacked kind tile -->
+    <rect x="23" y="65" width="38" height="39" rx="9" />
+    <!-- Bottom-right overlapping card frame (echoing indieweb-post-kinds stack) -->
+    <path fill-rule="evenodd" d="M 76 65 H 96 A 9 9 0 0 1 105 74 V 95 A 9 9 0 0 1 96 104 H 76 A 9 9 0 0 1 67 95 V 74 A 9 9 0 0 1 76 65 Z M 86 77.5 A 6.5 6.5 0 1 0 86 90.5 A 6.5 6.5 0 1 0 86 77.5 Z" />
+  </g>
 </svg>
