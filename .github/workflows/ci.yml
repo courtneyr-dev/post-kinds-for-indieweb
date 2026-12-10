@@ -125,7 +125,7 @@ jobs:
         uses: actions/checkout@v7
 
       # `bin/install-wp-tests.sh` checks out the WP test fixtures via
-      # subversion, which isn't on the default ubuntu-latest image.
+      # subversion, which isn't on the default ubuntu-24.04 image.
       - name: Install Subversion
         # A hung apt mirror or a held dpkg lock once kept this step running for
         # an hour. Each try is capped, the lock wait is bounded, and three
