@@ -1,12 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Post Kinds for IndieWeb">
-  <title>Post Kinds for IndieWeb — IndieWeb block-kind cards mark</title>
-  <rect width="128" height="128" fill="#F0FAFF" />
-  <g fill="#0088CC">
-    <!-- Top response/kind bar with IndieWeb node cutout -->
-    <path fill-rule="evenodd" d="M 32 24 H 96 A 9 9 0 0 1 105 33 V 48 A 9 9 0 0 1 96 57 H 32 A 9 9 0 0 1 23 48 V 33 A 9 9 0 0 1 32 24 Z M 40 34 A 6.5 6.5 0 1 0 40 47 A 6.5 6.5 0 1 0 40 34 Z" />
-    <!-- Bottom-left stacked kind tile -->
-    <rect x="23" y="65" width="38" height="39" rx="9" />
-    <!-- Bottom-right overlapping card frame (echoing indieweb-post-kinds stack) -->
-    <path fill-rule="evenodd" d="M 76 65 H 96 A 9 9 0 0 1 105 74 V 95 A 9 9 0 0 1 96 104 H 76 A 9 9 0 0 1 67 95 V 74 A 9 9 0 0 1 76 65 Z M 86 77.5 A 6.5 6.5 0 1 0 86 90.5 A 6.5 6.5 0 1 0 86 77.5 Z" />
+  <title>Post Kinds for IndieWeb — zine-printed IndieWeb block-kind cards mark</title>
+  <rect width="128" height="128" fill="#fbfaf5" />
+  <!-- Hard 4px no-blur Russian Violet print shadows -->
+  <g fill="#241c4a">
+    <rect x="26" y="26" width="80" height="34" rx="9" />
+    <rect x="26" y="69" width="37" height="37" rx="9" />
+    <rect x="70" y="69" width="37" height="37" rx="9" />
   </g>
+  <!-- Top response bar (Cerulean) with punched ivory IndieWeb node cutout -->
+  <rect x="22" y="22" width="80" height="34" rx="9" fill="#126782" stroke="#241c4a" stroke-width="3" />
+  <circle cx="39" cy="39" r="6.5" fill="#fbfaf5" stroke="#241c4a" stroke-width="3" />
+  <!-- Bottom-left kind tile (UT Orange) -->
+  <rect x="22" y="65" width="37" height="37" rx="9" fill="#fb8500" stroke="#241c4a" stroke-width="3" />
+  <!-- Bottom-right kind card (Selective Yellow) with punched ivory IndieWeb node cutout -->
+  <rect x="66" y="65" width="37" height="37" rx="9" fill="#ffb703" stroke="#241c4a" stroke-width="3" />
+  <circle cx="84.5" cy="83.5" r="6.5" fill="#fbfaf5" stroke="#241c4a" stroke-width="3" />
 </svg>
