@@ -1,15 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Post Kinds for IndieWeb">
-  <title>Post Kinds for IndieWeb — plugin icon (pine-framed overlapping IndieWeb kind cards)</title>
+  <title>Post Kinds for IndieWeb - plugin icon (pine-framed overlapping IndieWeb kind cards)</title>
   <rect width="256" height="256" fill="#1c2e25"></rect>
   <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
-  <!-- Back lower-left IndieWeb Post Kinds card in warm orange -->
-  <rect x="46" y="96" width="114" height="114" rx="18" fill="#e86a24"></rect>
-  <!-- Uniform 14px pine separation channel -->
-  <rect x="82" y="32" width="142" height="142" rx="28" fill="#1c2e25"></rect>
-  <!-- Front upper-right kind card in ivory with IndieWeb node cutout + trail-plank motif -->
-  <rect x="96" y="46" width="114" height="114" rx="18" fill="#faf6ec"></rect>
-  <circle cx="122" cy="72" r="10" fill="#1c2e25"></circle>
-  <path d="M 142 63 H 184 L 195 72 L 184 81 H 142 Z" fill="#1c2e25"></path>
-  <rect x="112" y="96" width="76" height="16" rx="4" fill="#d9581a"></rect>
-  <path d="M 112 122 H 168 L 180 131 L 168 140 H 112 Z" fill="#855c2a"></path>
+  <!-- Back lower-left IndieWeb card in warm orange with a uniform 12px cutout channel -->
+  <path d="M 62 96 H 84 V 142 A 30 30 0 0 0 114 172 H 160 V 194 A 18 18 0 0 1 142 212 H 62 A 18 18 0 0 1 44 194 V 114 A 18 18 0 0 1 62 96 Z" fill="#e66420"></path>
+  <!-- Front upper-right kind card in ivory with IndieWeb node cutout and three pointed trail planks -->
+  <rect x="96" y="44" width="116" height="116" rx="18" fill="#faf6ec"></rect>
+  <circle cx="122" cy="70" r="10" fill="#1c2e25"></circle>
+  <path d="M 142 61 H 184 L 195 70 L 184 79 H 142 Z" fill="#1c2e25"></path>
+  <path d="M 112 92 H 184 L 196 102 L 184 112 H 112 Z" fill="#e66420"></path>
+  <path d="M 112 124 H 166 L 178 133 L 166 142 H 112 Z" fill="#2a4a39"></path>
 </svg>
