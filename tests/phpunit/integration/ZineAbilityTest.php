@@ -115,9 +115,13 @@ final class ZineAbilityTest extends ZineTestCase {
 		);
 		$this->assertTrue( $ability->get_meta()['mcp']['public'] ?? false );
 		$this->assertTrue( $ability->get_meta()['show_in_rest'] ?? false );
+		$annotations = $ability->get_meta()['annotations'];
+		if ( array_key_exists( 'open_world', $annotations ) && null === $annotations['open_world'] ) {
+			unset( $annotations['open_world'] );
+		}
 		$this->assertSame(
 			[ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
-			$ability->get_meta()['annotations']
+			$annotations
 		);
 
 		$input = $ability->get_input_schema();

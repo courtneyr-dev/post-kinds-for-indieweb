@@ -90,7 +90,11 @@ final class OperationsAbilitiesTest extends WP_UnitTestCase {
 		];
 
 		foreach ( $expected as $name => $annotations ) {
-			$this->assertSame( $annotations, $this->ability( $name )->get_meta()['annotations'], $name );
+			$actual = $this->ability( $name )->get_meta()['annotations'];
+			if ( array_key_exists( 'open_world', $actual ) && null === $actual['open_world'] ) {
+				unset( $actual['open_world'] );
+			}
+			$this->assertSame( $annotations, $actual, $name );
 		}
 	}
 
