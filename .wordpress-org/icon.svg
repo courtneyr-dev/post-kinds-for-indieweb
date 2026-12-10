@@ -1,18 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Post Kinds for IndieWeb">
-  <title>Post Kinds for IndieWeb — zine-printed IndieWeb block-kind cards mark</title>
-  <rect width="128" height="128" fill="#fbfaf5" />
-  <!-- Hard 4px no-blur Russian Violet print shadows -->
-  <g fill="#241c4a">
-    <rect x="26" y="26" width="80" height="34" rx="9" />
-    <rect x="26" y="69" width="37" height="37" rx="9" />
-    <rect x="70" y="69" width="37" height="37" rx="9" />
-  </g>
-  <!-- Top response bar (Cerulean) with punched ivory IndieWeb node cutout -->
-  <rect x="22" y="22" width="80" height="34" rx="9" fill="#126782" stroke="#241c4a" stroke-width="3" />
-  <circle cx="39" cy="39" r="6.5" fill="#fbfaf5" stroke="#241c4a" stroke-width="3" />
-  <!-- Bottom-left kind tile (UT Orange) -->
-  <rect x="22" y="65" width="37" height="37" rx="9" fill="#fb8500" stroke="#241c4a" stroke-width="3" />
-  <!-- Bottom-right kind card (Selective Yellow) with punched ivory IndieWeb node cutout -->
-  <rect x="66" y="65" width="37" height="37" rx="9" fill="#ffb703" stroke="#241c4a" stroke-width="3" />
-  <circle cx="84.5" cy="83.5" r="6.5" fill="#fbfaf5" stroke="#241c4a" stroke-width="3" />
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Post Kinds for IndieWeb">
+  <title>Post Kinds for IndieWeb — plugin icon (pine-framed overlapping IndieWeb kind cards)</title>
+  <rect width="256" height="256" fill="#1c2e25"></rect>
+  <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
+  <!-- Back lower-left IndieWeb Post Kinds card in warm orange -->
+  <rect x="46" y="96" width="114" height="114" rx="18" fill="#e86a24"></rect>
+  <!-- Uniform 14px pine separation channel -->
+  <rect x="82" y="32" width="142" height="142" rx="28" fill="#1c2e25"></rect>
+  <!-- Front upper-right kind card in ivory with IndieWeb node cutout + trail-plank motif -->
+  <rect x="96" y="46" width="114" height="114" rx="18" fill="#faf6ec"></rect>
+  <circle cx="122" cy="72" r="10" fill="#1c2e25"></circle>
+  <path d="M 142 63 H 184 L 195 72 L 184 81 H 142 Z" fill="#1c2e25"></path>
+  <rect x="112" y="96" width="76" height="16" rx="4" fill="#d9581a"></rect>
+  <path d="M 112 122 H 168 L 180 131 L 168 140 H 112 Z" fill="#855c2a"></path>
 </svg>
