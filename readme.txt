@@ -4,7 +4,7 @@ Tags: indieweb, post-kinds, microformats, block-editor, scrobbling
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.10.7
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,12 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 9. Standard.site record panel on a Bookmark Card, showing the cited page's own title, publication, description, and tags read from AT Protocol
 
 == Changelog ==
+
+= 1.11.0 =
+* Added: Games Collector interoperability (game identity normalization, tabletop/RPG play classification, collection live-query snapshots, opt-in catalog draft writer and abilities, and docs).
+* Added: Daymark Marks settings (`pkiw_daymark_marks`) for classification, archive inclusion, and microformats semantics.
+* Added: Watch block bindings, Watch card class contract, AI readiness endpoint, and attached-media photo gallery projection.
+* Fixed: WordPress 7.2 compatibility and WordPress 7.3+ multiline `_pad_term_counts()` SQL privacy filtering.
 
 = 1.10.7 =
 * Fix Craft and Wish card selection for mixed-kind posts in archives and the Stream.
@@ -398,6 +404,9 @@ Security
 * Fixed: like, reply, repost, bookmark, favorite, listen, watch, and read posts expose the correct microformats2 markup, so webmention receivers and feed readers recognize them as their kind.
 
 == Upgrade Notice ==
+
+= 1.11.0 =
+Adds Games Collector and Daymark interoperability, Watch block bindings, AI readiness status, and WordPress 7.2 / 7.3 compatibility.
 
 = 1.10.7 =
 Fixes mixed-kind Craft and Wish cards in archives and the Stream.
