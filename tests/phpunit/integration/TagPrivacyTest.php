@@ -1104,16 +1104,28 @@ final class TagPrivacyTest extends WP_UnitTestCase {
 			remove_filter( 'query', $capture, PHP_INT_MAX );
 		}
 
-		$prefix  = "SELECT object_id, term_taxonomy_id FROM {$wpdb->term_relationships} INNER JOIN {$wpdb->posts} ON object_id = ID WHERE term_taxonomy_id IN (";
-		$matches = array_values( array_filter( $queries, static fn( string $query ): bool => str_starts_with( $query, $prefix ) ) );
+		$prefix    = "SELECT object_id, term_taxonomy_id FROM {$wpdb->term_relationships} INNER JOIN {$wpdb->posts} ON object_id = ID WHERE term_taxonomy_id IN (";
+		$normalize = static fn( string $query ): string => preg_replace( '/\s+/', ' ', trim( $query ) ) ?? $query;
+		$matches   = array_values( array_filter( $queries, static fn( string $query ): bool => str_starts_with( $normalize( $query ), $prefix ) ) );
 		$this->assertNotEmpty( $matches, 'O-15 degradation guard: core padded-count SQL prefix changed.' );
 		$this->assertStringContainsString( ' AND ID NOT IN ( SELECT pkiw_padded_post.ID ', $matches[0], 'O-15 query filter did not match core padding SQL.' );
 
 		$near_miss = $prefix . "1) AND post_type IN ('post') AND post_status = 'publish' ";
 		$this->assertSame( $near_miss, Public_Eligibility::filter_padded_term_query( $near_miss ), 'O-15 degradation guard must return changed core SQL byte for byte.' );
+		$multiline_query = "\n\t\t\t\tSELECT object_id, term_taxonomy_id\n\t\t\t\tFROM {$wpdb->term_relationships}\n\t\t\t\tINNER JOIN {$wpdb->posts}\n\t\t\t\tON object_id = ID\n\t\t\t\tWHERE term_taxonomy_id IN ( 1,2 )\n\t\t\t\tAND post_type IN ( 'post','page' )\n\t\t\t\tAND post_status = 'publish'\n\t\t\t";
+		$this->assertStringContainsString( ' AND ID NOT IN ( SELECT pkiw_padded_post.ID ', Public_Eligibility::filter_padded_term_query( $multiline_query ), 'WordPress 7.3+ multiline prepared padded-count SQL must match.' );
+		$multiline_spaced = "\r\n\t\t\t\tSELECT object_id, term_taxonomy_id\r\n\t\t\t\tFROM {$wpdb->term_relationships}\r\n\t\t\t\tINNER JOIN {$wpdb->posts}\r\n\t\t\t\tON object_id = ID\r\n\t\t\t\tWHERE term_taxonomy_id IN ( 1, 2 )\r\n\t\t\t\tAND post_type IN ( 'post', 'page' )\r\n\t\t\t\tAND post_status = 'publish'\r\n\t\t\t";
+		$this->assertStringContainsString( ' AND ID NOT IN ( SELECT pkiw_padded_post.ID ', Public_Eligibility::filter_padded_term_query( $multiline_spaced ), 'CRLF multiline SQL with comma-space lists must match.' );
+		foreach ( [ $multiline_query . 'AND 1=1', $multiline_query . "\n", $prefix . "1 )\n\t\t\t\tAND post_type IN ( 'post' )\n\t\t\t\tAND post_status = 'publish'\n\t\t\t" ] as $multiline_near_miss ) {
+			$this->assertSame( $multiline_near_miss, Public_Eligibility::filter_padded_term_query( $multiline_near_miss ), 'Changed or mixed multiline core SQL must return byte for byte.' );
+		}
 		foreach ( [ ',1', '1,', '1,,2', '' ] as $bad_ids ) {
 			$bad = $prefix . $bad_ids . ") AND post_type IN ('post') AND post_status = 'publish'";
 			$this->assertSame( $bad, Public_Eligibility::filter_padded_term_query( $bad ), 'Malformed ID list ' . $bad_ids );
+		}
+		foreach ( [ ',1', '1,', '1,,2', '1 2', '1 ,2', '1,  2', '' ] as $bad_ids ) {
+			$bad_multi = "\n\t\t\t\tSELECT object_id, term_taxonomy_id\n\t\t\t\tFROM {$wpdb->term_relationships}\n\t\t\t\tINNER JOIN {$wpdb->posts}\n\t\t\t\tON object_id = ID\n\t\t\t\tWHERE term_taxonomy_id IN ( {$bad_ids} )\n\t\t\t\tAND post_type IN ( 'post' )\n\t\t\t\tAND post_status = 'publish'\n\t\t\t";
+			$this->assertSame( $bad_multi, Public_Eligibility::filter_padded_term_query( $bad_multi ), 'Malformed multiline ID list ' . $bad_ids );
 		}
 		$this->assertSame( 'SELECT 1', Public_Eligibility::filter_padded_term_query( 'SELECT 1' ) );
 	}
@@ -1122,9 +1134,13 @@ final class TagPrivacyTest extends WP_UnitTestCase {
 		global $wpdb;
 
 		$this->hidden( 'publish', 'secret', 'tag', 'R7 long list hidden' );
+		$ids    = implode( ',', range( 1, 10000 ) );
 		$prefix = "SELECT object_id, term_taxonomy_id FROM {$wpdb->term_relationships} INNER JOIN {$wpdb->posts} ON object_id = ID WHERE term_taxonomy_id IN (";
-		$query  = $prefix . implode( ',', range( 1, 10000 ) ) . ") AND post_type IN ('post', 'page') AND post_status = 'publish'";
+		$query  = $prefix . $ids . ") AND post_type IN ('post', 'page') AND post_status = 'publish'";
 		$this->assertStringContainsString( ' AND ID NOT IN ( SELECT pkiw_padded_post.ID ', Public_Eligibility::filter_padded_term_query( $query ), 'R7-B2: a regex hit the PCRE JIT stack limit at 8,192 IDs.' );
+
+		$multiline = "\n\t\t\t\tSELECT object_id, term_taxonomy_id\n\t\t\t\tFROM {$wpdb->term_relationships}\n\t\t\t\tINNER JOIN {$wpdb->posts}\n\t\t\t\tON object_id = ID\n\t\t\t\tWHERE term_taxonomy_id IN ( {$ids} )\n\t\t\t\tAND post_type IN ( 'post','page' )\n\t\t\t\tAND post_status = 'publish'\n\t\t\t";
+		$this->assertStringContainsString( ' AND ID NOT IN ( SELECT pkiw_padded_post.ID ', Public_Eligibility::filter_padded_term_query( $multiline ), 'R7-B2: multiline matcher must handle 10,000 IDs without PCRE backtracking.' );
 	}
 
 	public function test_nested_get_terms_and_list_exclusions_keep_padding_filtered(): void {
