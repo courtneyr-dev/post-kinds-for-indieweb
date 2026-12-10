@@ -2,24 +2,24 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Post Kinds for IndieWeb in Block Themes 1.10.7\n"
+"Project-Id-Version: Post Kinds for IndieWeb in Block Themes 1.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/post-kinds-for-indieweb-in-block-themes\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-26T12:19:35+00:00\n"
+"POT-Creation-Date: 2026-12-10T14:17:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-kinds-for-indieweb-in-block-themes\n"
 
 #. Plugin Name of the plugin
 #: post-kinds-for-indieweb-in-block-themes.php
-#: includes/admin/class-admin.php:366
-#: includes/class-block-bindings.php:386
-#: includes/class-plugin.php:1075
-#: includes/class-plugin.php:1357
+#: includes/admin/class-admin.php:376
+#: includes/class-block-bindings.php:815
+#: includes/class-plugin.php:1099
+#: includes/class-plugin.php:1381
 msgid "Post Kinds for IndieWeb in Block Themes"
 msgstr ""
 
@@ -44,7 +44,7 @@ msgid "https://courtneyr.dev"
 msgstr ""
 
 #: build/blocks/acquisition-card/render.php:54
-#: includes/class-acquisition-archive.php:153
+#: includes/class-acquisition-archive.php:156
 #: build/blocks.js:8
 msgid "Acquired"
 msgstr ""
@@ -56,13 +56,13 @@ msgid "from %s"
 msgstr ""
 
 #: build/blocks/bookmark-card/render.php:47
-#: build/blocks/reply-card/render.php:49
+#: build/blocks/reply-card/render.php:51
 #: build/blocks/repost-card/render.php:47
 msgid "Original link"
 msgstr ""
 
 #: build/blocks/bookmark-card/render.php:64
-#: includes/admin/class-admin.php:897
+#: includes/admin/class-admin.php:942
 #: includes/admin/class-settings-page.php:1621
 msgid "Bookmark"
 msgstr ""
@@ -79,6 +79,8 @@ msgstr ""
 #: build/blocks/checkin-dashboard/render.php:164
 #: build/blocks/checkin-dashboard/render.php:170
 #: build/blocks/checkin-dashboard/render.php:230
+#: includes/admin/class-admin.php:922
+#: includes/admin/class-settings-page.php:785
 #: includes/admin/class-settings-page.php:1631
 #: includes/functions-card-render.php:655
 msgid "Check-in"
@@ -108,32 +110,33 @@ msgstr ""
 #: build/blocks/checkin-dashboard/render.php:126
 #: includes/admin/class-admin.php:225
 #: includes/admin/class-admin.php:226
-#: includes/admin/class-checkin-dashboard.php:220
+#: includes/admin/class-checkin-dashboard.php:202
+#: includes/admin/class-checkin-dashboard.php:227
 #: build/blocks.js:10
 msgid "Check-ins"
 msgstr ""
 
 #: build/blocks/checkin-dashboard/render.php:130
-#: includes/admin/class-checkin-dashboard.php:224
+#: includes/admin/class-checkin-dashboard.php:231
 #: includes/class-venue-taxonomy.php:138
 #: build/blocks.js:10
 msgid "Venues"
 msgstr ""
 
 #: build/blocks/checkin-dashboard/render.php:138
-#: includes/admin/class-checkin-dashboard.php:155
+#: includes/admin/class-checkin-dashboard.php:158
 #: build/blocks.js:10
 msgid "Grid"
 msgstr ""
 
 #: build/blocks/checkin-dashboard/render.php:142
-#: includes/admin/class-checkin-dashboard.php:159
+#: includes/admin/class-checkin-dashboard.php:162
 #: build/blocks.js:10
 msgid "Map"
 msgstr ""
 
 #: build/blocks/checkin-dashboard/render.php:146
-#: includes/admin/class-checkin-dashboard.php:163
+#: includes/admin/class-checkin-dashboard.php:166
 #: build/blocks.js:10
 msgid "Timeline"
 msgstr ""
@@ -152,7 +155,7 @@ msgid "Map requires JavaScript to display."
 msgstr ""
 
 #: build/blocks/checkins-feed/render.php:202
-#: includes/admin/class-checkin-dashboard.php:129
+#: includes/admin/class-checkin-dashboard.php:132
 msgid "No check-ins found."
 msgstr ""
 
@@ -191,7 +194,7 @@ msgstr ""
 #: build/blocks/comic-card/render.php:70
 #: includes/admin/class-import-page.php:213
 #: includes/admin/class-meta-boxes.php:209
-#: includes/admin/class-quick-post.php:327
+#: includes/admin/class-quick-post.php:328
 #: includes/admin/class-settings-page.php:561
 #: includes/class-wrapped-stats.php:846
 #: includes/functions-card-labels.php:102
@@ -268,49 +271,49 @@ msgid "Time spent"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:26
-#: includes/admin/class-quick-post.php:773
+#: includes/admin/class-quick-post.php:774
 #: includes/class-kind-archive-layouts.php:1540
 #: build/blocks.js:7
 msgid "Coffee"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:27
-#: includes/admin/class-quick-post.php:774
+#: includes/admin/class-quick-post.php:775
 #: includes/class-kind-archive-layouts.php:1541
 #: build/blocks.js:7
 msgid "Tea"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:28
-#: includes/admin/class-quick-post.php:775
+#: includes/admin/class-quick-post.php:776
 #: includes/class-kind-archive-layouts.php:1542
 #: build/blocks.js:7
 msgid "Beer"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:29
-#: includes/admin/class-quick-post.php:776
+#: includes/admin/class-quick-post.php:777
 #: includes/class-kind-archive-layouts.php:1543
 #: build/blocks.js:7
 msgid "Wine"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:30
-#: includes/admin/class-quick-post.php:777
+#: includes/admin/class-quick-post.php:778
 #: includes/class-kind-archive-layouts.php:1544
 #: build/blocks.js:7
 msgid "Cocktail"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:31
-#: includes/admin/class-quick-post.php:780
+#: includes/admin/class-quick-post.php:781
 #: includes/class-kind-archive-layouts.php:1545
 #: build/blocks.js:7
 msgid "Juice"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:32
-#: includes/admin/class-quick-post.php:779
+#: includes/admin/class-quick-post.php:780
 #: includes/class-kind-archive-layouts.php:1546
 #: build/blocks.js:7
 msgid "Soda"
@@ -323,14 +326,14 @@ msgid "Smoothie"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:34
-#: includes/admin/class-quick-post.php:781
+#: includes/admin/class-quick-post.php:782
 #: includes/class-kind-archive-layouts.php:1548
 #: build/blocks.js:7
 msgid "Water"
 msgstr ""
 
 #: build/blocks/drink-card/render.php:35
-#: includes/admin/class-admin.php:885
+#: includes/admin/class-admin.php:930
 #: includes/admin/class-settings-page.php:1641
 #: includes/class-kind-archive-layouts.php:1535
 msgid "Drink"
@@ -371,7 +374,7 @@ msgid "%s event"
 msgstr ""
 
 #: build/blocks/exercise-card/render.php:57
-#: includes/admin/class-admin.php:949
+#: includes/admin/class-admin.php:994
 #: includes/class-exercise-medals.php:252
 msgid "Exercise"
 msgstr ""
@@ -387,26 +390,26 @@ msgid "Splits"
 msgstr ""
 
 #: build/blocks/exercise-card/render.php:120
-#: includes/admin/class-webhooks-page.php:670
+#: includes/admin/class-webhooks-page.php:680
 #: build/blocks.js:8
 msgid "Time"
 msgstr ""
 
 #: build/blocks/favorite-card/render.php:57
-#: includes/admin/class-admin.php:893
+#: includes/admin/class-admin.php:938
 msgid "Favorite"
 msgstr ""
 
 #: build/blocks/jam-card/render.php:77
 #: build/blocks/jam-card/render.php:118
-#: includes/admin/class-admin.php:913
+#: includes/admin/class-admin.php:958
 #: includes/admin/class-settings-page.php:1651
 #: includes/class-jam-archive.php:196
 msgid "Jam"
 msgstr ""
 
 #: build/blocks/like-card/render.php:111
-#: includes/admin/class-admin.php:889
+#: includes/admin/class-admin.php:934
 #: includes/admin/class-settings-page.php:1611
 msgid "Like"
 msgstr ""
@@ -417,7 +420,7 @@ msgstr ""
 
 #: build/blocks/listen-card/render.php:77
 #: build/blocks/listen-card/render.php:120
-#: includes/admin/class-admin.php:861
+#: includes/admin/class-admin.php:906
 #: includes/admin/class-settings-page.php:782
 #: includes/admin/class-settings-page.php:1646
 #: includes/class-listen-archive.php:262
@@ -426,7 +429,7 @@ msgstr ""
 
 #: build/blocks/mood-card/render.php:40
 #: build/blocks/mood-card/render.php:44
-#: includes/admin/class-admin.php:921
+#: includes/admin/class-admin.php:966
 #: includes/admin/class-settings-page.php:1686
 #: includes/class-mood-vocabulary.php:554
 #: includes/functions-stream-card.php:2365
@@ -448,19 +451,19 @@ msgid "Box art for %s"
 msgstr ""
 
 #: build/blocks/play-card/render.php:131
-#: includes/admin/class-quick-post.php:649
+#: includes/admin/class-quick-post.php:650
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Platform"
 msgstr ""
 
 #: build/blocks/play-card/render.php:134
-#: includes/admin/class-import-page.php:711
+#: includes/admin/class-import-page.php:712
 #: includes/admin/class-meta-boxes.php:204
-#: includes/admin/class-quick-post.php:324
-#: includes/admin/class-quick-post.php:669
+#: includes/admin/class-quick-post.php:325
+#: includes/admin/class-quick-post.php:670
 #: includes/admin/class-settings-page.php:1589
-#: includes/admin/class-webhooks-page.php:672
+#: includes/admin/class-webhooks-page.php:682
 #: includes/class-issue-archive.php:332
 #: assets/js/issue-fields-editor.js:80
 #: build/blocks.js:2
@@ -491,13 +494,13 @@ msgid "Buy"
 msgstr ""
 
 #: build/blocks/play-card/render.php:202
-#: includes/admin/class-admin.php:873
+#: includes/admin/class-admin.php:918
 #: includes/admin/class-settings-page.php:1661
 msgid "Play"
 msgstr ""
 
 #: build/blocks/read-card/render.php:63
-#: includes/admin/class-admin.php:869
+#: includes/admin/class-admin.php:914
 #: includes/admin/class-settings-page.php:784
 #: includes/admin/class-settings-page.php:1666
 msgid "Read"
@@ -515,20 +518,20 @@ msgstr ""
 msgid "%1$d of %2$d pages (%3$d%%)"
 msgstr ""
 
-#: build/blocks/reply-card/render.php:66
-#: includes/admin/class-admin.php:901
+#: build/blocks/reply-card/render.php:68
+#: includes/admin/class-admin.php:946
 #: includes/admin/class-settings-page.php:1606
 msgid "Reply"
 msgstr ""
 
 #: build/blocks/repost-card/render.php:64
-#: includes/admin/class-admin.php:905
+#: includes/admin/class-admin.php:950
 #: includes/admin/class-settings-page.php:1616
 msgid "Repost"
 msgstr ""
 
 #: build/blocks/rsvp-card/render.php:83
-#: includes/admin/class-admin.php:909
+#: includes/admin/class-admin.php:954
 #: includes/admin/class-meta-boxes.php:286
 #: includes/admin/class-settings-page.php:1626
 #: includes/class-rsvp-archive.php:513
@@ -542,7 +545,7 @@ msgid "RSVPed %s"
 msgstr ""
 
 #: build/blocks/sleep-card/render.php:48
-#: includes/admin/class-admin.php:973
+#: includes/admin/class-admin.php:1018
 msgid "Sleep"
 msgstr ""
 
@@ -555,7 +558,7 @@ msgid "Moon phase"
 msgstr ""
 
 #: build/blocks/sleep-card/render.php:72
-#: includes/admin/class-import-page.php:710
+#: includes/admin/class-import-page.php:711
 #: includes/admin/class-syndication-page.php:502
 #: includes/admin/class-syndication-page.php:538
 #: includes/class-issue-archive.php:336
@@ -595,31 +598,34 @@ msgid "Poster for %s"
 msgstr ""
 
 #: build/blocks/watch-card/render.php:118
-#: includes/admin/class-admin.php:865
+#: includes/admin/class-admin.php:910
 #: includes/admin/class-settings-page.php:783
 #: includes/admin/class-settings-page.php:1656
+#: includes/class-block-bindings.php:1270
 msgid "Watch"
 msgstr ""
 
 #: build/blocks/watch-card/render.php:152
 #: includes/admin/class-meta-boxes.php:166
-#: includes/admin/class-quick-post.php:266
+#: includes/admin/class-quick-post.php:267
+#: includes/class-block-bindings.php:308
+#: includes/class-block-bindings.php:1008
 #: build/blocks.js:2
 #: build/index.js:1
 msgid "Rewatch"
 msgstr ""
 
 #: build/blocks/wish-card/render.php:77
-#: includes/admin/class-admin.php:917
+#: includes/admin/class-admin.php:962
 #: includes/admin/class-settings-page.php:1691
 msgid "Wish"
 msgstr ""
 
 #: build/blocks/wish-card/render.php:115
 #: includes/admin/class-meta-boxes.php:110
-#: includes/admin/class-quick-post.php:770
-#: includes/admin/class-quick-post.php:920
-#: includes/admin/class-webhooks-page.php:596
+#: includes/admin/class-quick-post.php:771
+#: includes/admin/class-quick-post.php:921
+#: includes/admin/class-webhooks-page.php:606
 #: includes/class-presentation.php:228
 #: build/blocks.js:2
 #: build/blocks.js:8
@@ -629,14 +635,14 @@ msgid "Type"
 msgstr ""
 
 #: build/blocks/wish-card/render.php:120
-#: includes/admin/class-quick-post.php:1036
+#: includes/admin/class-quick-post.php:1037
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Price"
 msgstr ""
 
 #: build/blocks/wish-card/render.php:125
-#: includes/admin/class-quick-post.php:940
+#: includes/admin/class-quick-post.php:941
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Priority"
@@ -677,7 +683,7 @@ msgid "Kind slug to get fields for."
 msgstr ""
 
 #: includes/abilities/class-core-abilities.php:230
-#: includes/admin/class-quick-post.php:1145
+#: includes/admin/class-quick-post.php:1146
 msgid "Create Post"
 msgstr ""
 
@@ -771,8 +777,8 @@ msgstr ""
 #: includes/abilities/class-operations-abilities.php:657
 #: includes/abilities/class-operations-abilities.php:662
 #: includes/abilities/class-operations-abilities.php:701
-#: includes/class-ai-enhancements.php:255
-#: includes/class-ai-enhancements.php:318
+#: includes/class-ai-enhancements.php:484
+#: includes/class-ai-enhancements.php:538
 msgid "Post not found."
 msgstr ""
 
@@ -794,6 +800,73 @@ msgstr ""
 
 #: includes/abilities/class-follow-abilities.php:54
 msgid "Gets public follows grouped by first letter."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:96
+msgid "Search Games"
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:97
+msgid "Searches public Games Collector records by title. Each record is its own result."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:125
+msgid "Resolve Game"
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:126
+msgid "Normalizes a game ID or provider URL and lists the public catalog records that hold it."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:164
+msgid "Link Game"
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:165
+msgid "Returns a game_ref that links one public catalog record. Writes nothing."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:191
+msgid "Preview Game"
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:192
+msgid "Gets the facts of one public catalog record, with no catalog permalink."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:229
+msgid "Create Game Draft"
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:230
+msgid "Creates a draft Games Collector record, or returns the record a matching BGG ID already has. Needs the catalog-writes opt-in."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:237
+msgid "The source activity post ID, or a client UUID."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:255
+msgid "True only after the user confirms a second copy of a matched work."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:316
+msgid "Give a game ID as provider:type:id or a provider URL."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:343
+msgid "That catalog record holds a different game."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:405
+#: includes/integrations/class-games-collector-writer.php:169
+msgid "You can't edit that source post."
+msgstr ""
+
+#: includes/abilities/class-game-abilities.php:510
+#: includes/class-rest-api.php:2079
+#: includes/integrations/class-games-collector.php:237
+msgid "Game not found."
 msgstr ""
 
 #: includes/abilities/class-lookup-abilities.php:126
@@ -877,7 +950,7 @@ msgid "Search for video games or board games by title."
 msgstr ""
 
 #: includes/abilities/class-lookup-abilities.php:225
-#: includes/class-meta-fields.php:979
+#: includes/class-meta-fields.php:985
 msgid "Game title."
 msgstr ""
 
@@ -1189,7 +1262,7 @@ msgstr ""
 
 #: includes/admin/class-admin.php:165
 #: includes/admin/class-admin.php:166
-#: includes/admin/class-admin.php:412
+#: includes/admin/class-admin.php:422
 #: assets/js/quote-index-editor.js:169
 msgid "Settings"
 msgstr ""
@@ -1234,8 +1307,8 @@ msgid "Testing connection..."
 msgstr ""
 
 #: includes/admin/class-admin.php:331
-#: includes/admin/class-admin.php:1034
-#: includes/class-rest-api.php:2850
+#: includes/admin/class-admin.php:1079
+#: includes/class-rest-api.php:2904
 msgid "Connection successful!"
 msgstr ""
 
@@ -1267,7 +1340,7 @@ msgid "An error occurred."
 msgstr ""
 
 #: includes/admin/class-admin.php:338
-#: includes/class-rest-api.php:2822
+#: includes/class-rest-api.php:2876
 msgid "Settings saved."
 msgstr ""
 
@@ -1275,54 +1348,81 @@ msgstr ""
 msgid "Copied to clipboard!"
 msgstr ""
 
+#. translators: 1: import source name, 2: approximate item count.
+#: includes/admin/class-admin.php:341
+#, php-format
+msgid "Preview ready: %1$s, about %2$s items."
+msgstr ""
+
+#: includes/admin/class-admin.php:342
+msgid "Loading preview…"
+msgstr ""
+
+#: includes/admin/class-admin.php:343
+#: includes/admin/class-api-settings.php:471
+#: includes/admin/class-api-settings.php:641
+msgid "Connected"
+msgstr ""
+
+#: includes/admin/class-admin.php:344
+#: includes/admin/class-api-settings.php:473
+#: includes/admin/class-import-page.php:406
+msgid "Not connected"
+msgstr ""
+
 #. translators: %s: Plugin name wrapped in strong tags.
-#: includes/admin/class-admin.php:365
+#: includes/admin/class-admin.php:375
 #, php-format
 msgid "%s requires IndieBlocks to be installed and activated for full functionality."
 msgstr ""
 
-#: includes/admin/class-admin.php:374
+#: includes/admin/class-admin.php:384
 msgid "Settings saved successfully."
 msgstr ""
 
 #. translators: %1$d: number of imports, %2$s: URL to import page.
-#: includes/admin/class-admin.php:387
+#: includes/admin/class-admin.php:397
 #, php-format
 msgid "%1$d import is currently running. <a href=\"%2$s\">View progress</a>"
 msgid_plural "%1$d imports are currently running. <a href=\"%2$s\">View progress</a>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-admin.php:877
-#: includes/admin/class-settings-page.php:785
-msgid "Checkin"
+#. translators: 1: Service name, 2: submitted value, 3: saved value.
+#: includes/admin/class-admin.php:886
+#, php-format
+msgid "%1$s minimum watch percentage was %2$s. It was saved as %3$d, because it must be a whole number from 0 to 100."
 msgstr ""
 
-#: includes/admin/class-admin.php:881
+#: includes/admin/class-admin.php:888
+msgid "empty"
+msgstr ""
+
+#: includes/admin/class-admin.php:926
 #: includes/admin/class-settings-page.php:1636
 msgid "Eat"
 msgstr ""
 
-#: includes/admin/class-admin.php:925
+#: includes/admin/class-admin.php:970
 #: includes/admin/class-settings-page.php:1696
 msgid "Acquisition"
 msgstr ""
 
-#: includes/admin/class-admin.php:929
+#: includes/admin/class-admin.php:974
 msgid "Recipe"
 msgstr ""
 
-#: includes/admin/class-admin.php:933
+#: includes/admin/class-admin.php:978
 #: includes/admin/class-settings-page.php:1583
 msgid "Audio"
 msgstr ""
 
-#: includes/admin/class-admin.php:937
+#: includes/admin/class-admin.php:982
 #: includes/admin/class-settings-page.php:1588
 msgid "Quote"
 msgstr ""
 
-#: includes/admin/class-admin.php:941
+#: includes/admin/class-admin.php:986
 #: includes/class-tag-archive.php:235
 #: includes/class-tag-archive.php:378
 #: includes/class-tag-archive.php:380
@@ -1330,151 +1430,151 @@ msgstr ""
 msgid "Tag"
 msgstr ""
 
-#: includes/admin/class-admin.php:945
+#: includes/admin/class-admin.php:990
 msgid "Weather"
 msgstr ""
 
-#: includes/admin/class-admin.php:953
+#: includes/admin/class-admin.php:998
 msgid "Trip"
 msgstr ""
 
-#: includes/admin/class-admin.php:957
+#: includes/admin/class-admin.php:1002
 msgid "Itinerary"
 msgstr ""
 
-#: includes/admin/class-admin.php:961
+#: includes/admin/class-admin.php:1006
 msgid "Follow"
 msgstr ""
 
-#: includes/admin/class-admin.php:965
+#: includes/admin/class-admin.php:1010
 #: includes/class-issue-archive.php:113
 #: includes/class-issue-archive.php:328
 msgid "Issue"
 msgstr ""
 
-#: includes/admin/class-admin.php:969
+#: includes/admin/class-admin.php:1014
 #: patterns/question.php:21
 msgid "Question"
 msgstr ""
 
-#: includes/admin/class-admin.php:977
+#: includes/admin/class-admin.php:1022
 msgid "Craft"
 msgstr ""
 
-#: includes/admin/class-admin.php:981
+#: includes/admin/class-admin.php:1026
 msgid "Chicken"
 msgstr ""
 
-#: includes/admin/class-admin.php:985
+#: includes/admin/class-admin.php:1030
 #: includes/class-comic-strip.php:669
 msgid "Comics"
 msgstr ""
 
-#: includes/admin/class-admin.php:989
-#: includes/class-collection-items.php:346
-#: includes/class-collection-items.php:469
+#: includes/admin/class-admin.php:1034
+#: includes/class-collection-items.php:423
+#: includes/class-collection-items.php:569
 msgid "Collection"
 msgstr ""
 
-#: includes/admin/class-admin.php:993
+#: includes/admin/class-admin.php:1038
 msgid "Presentation"
 msgstr ""
 
-#: includes/admin/class-admin.php:1016
-#: includes/admin/class-admin.php:1128
-#: includes/admin/class-admin.php:1181
-#: includes/admin/class-admin.php:1263
-#: includes/admin/class-admin.php:1322
-#: includes/admin/class-admin.php:1367
-#: includes/admin/class-api-settings.php:886
-#: includes/admin/class-api-settings.php:1372
-#: includes/admin/class-api-settings.php:1446
-#: includes/admin/class-api-settings.php:1497
-#: includes/admin/class-api-settings.php:1534
-#: includes/admin/class-import-page.php:791
-#: includes/admin/class-import-page.php:968
-#: includes/admin/class-import-page.php:1000
-#: includes/admin/class-import-page.php:1413
-#: includes/admin/class-quick-post.php:1208
-#: includes/admin/class-quick-post.php:1506
+#: includes/admin/class-admin.php:1061
+#: includes/admin/class-admin.php:1173
+#: includes/admin/class-admin.php:1226
+#: includes/admin/class-admin.php:1308
+#: includes/admin/class-admin.php:1381
+#: includes/admin/class-admin.php:1426
+#: includes/admin/class-api-settings.php:895
+#: includes/admin/class-api-settings.php:1381
+#: includes/admin/class-api-settings.php:1455
+#: includes/admin/class-api-settings.php:1506
+#: includes/admin/class-api-settings.php:1543
+#: includes/admin/class-import-page.php:792
+#: includes/admin/class-import-page.php:969
+#: includes/admin/class-import-page.php:1001
+#: includes/admin/class-import-page.php:1414
+#: includes/admin/class-quick-post.php:1209
+#: includes/admin/class-quick-post.php:1507
 #: includes/admin/class-syndication-page.php:178
 #: includes/admin/class-syndication-page.php:189
-#: includes/admin/class-webhooks-page.php:756
-#: includes/admin/class-webhooks-page.php:788
-#: includes/admin/class-webhooks-page.php:805
-#: includes/admin/class-webhooks-page.php:848
+#: includes/admin/class-webhooks-page.php:766
+#: includes/admin/class-webhooks-page.php:798
+#: includes/admin/class-webhooks-page.php:815
+#: includes/admin/class-webhooks-page.php:858
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-admin.php:1022
+#: includes/admin/class-admin.php:1067
 msgid "No API specified."
 msgstr ""
 
-#: includes/admin/class-admin.php:1041
+#: includes/admin/class-admin.php:1086
 msgid "Server error: "
 msgstr ""
 
-#: includes/admin/class-admin.php:1056
+#: includes/admin/class-admin.php:1101
 msgid "API is not enabled."
 msgstr ""
 
-#: includes/admin/class-admin.php:1077
+#: includes/admin/class-admin.php:1122
 msgid "Unknown API."
 msgstr ""
 
-#: includes/admin/class-admin.php:1082
+#: includes/admin/class-admin.php:1127
 msgid "API class not found."
 msgstr ""
 
-#: includes/admin/class-admin.php:1094
+#: includes/admin/class-admin.php:1139
 msgid "Connection test failed. Please check your credentials."
 msgstr ""
 
 #. translators: 1: Error class name, 2: Error message, 3: File, 4: Line number
-#: includes/admin/class-admin.php:1109
+#: includes/admin/class-admin.php:1154
 #, php-format
 msgid "%1$s: %2$s in %3$s:%4$d"
 msgstr ""
 
 #. translators: %d: Number of cache entries cleared
-#: includes/admin/class-admin.php:1165
+#: includes/admin/class-admin.php:1210
 #, php-format
 msgid "Cleared %d cached entries."
 msgstr ""
 
-#: includes/admin/class-admin.php:1188
-#: includes/admin/class-quick-post.php:1513
+#: includes/admin/class-admin.php:1233
+#: includes/admin/class-quick-post.php:1514
 msgid "Type and query are required."
 msgstr ""
 
-#: includes/admin/class-admin.php:1246
+#: includes/admin/class-admin.php:1291
 msgid "Location required for venue search."
 msgstr ""
 
-#: includes/admin/class-admin.php:1251
+#: includes/admin/class-admin.php:1296
 msgid "No API available for this media type."
 msgstr ""
 
-#: includes/admin/class-admin.php:1269
-#: includes/admin/class-import-page.php:974
+#: includes/admin/class-admin.php:1314
+#: includes/admin/class-import-page.php:975
 msgid "Import ID required."
 msgstr ""
 
-#: includes/admin/class-admin.php:1328
+#: includes/admin/class-admin.php:1387
 msgid "Foursquare sync service not available."
 msgstr ""
 
-#: includes/admin/class-admin.php:1332
+#: includes/admin/class-admin.php:1391
 msgid "Foursquare not connected. Please authorize first."
 msgstr ""
 
 #. translators: %d: Number of checkins imported
-#: includes/admin/class-admin.php:1346
+#: includes/admin/class-admin.php:1405
 #, php-format
 msgid "Imported %d new checkins."
 msgstr ""
 
-#: includes/admin/class-admin.php:1379
+#: includes/admin/class-admin.php:1438
 msgid "Disconnected from Foursquare."
 msgstr ""
 
@@ -1646,7 +1746,7 @@ msgstr ""
 
 #: includes/admin/class-api-settings.php:391
 #: includes/admin/class-meta-boxes.php:654
-#: includes/admin/class-quick-post.php:926
+#: includes/admin/class-quick-post.php:927
 #: includes/admin/class-settings-page.php:1907
 #: includes/class-wish-archive.php:186
 #: build/blocks.js:2
@@ -1671,7 +1771,7 @@ msgstr ""
 
 #: includes/admin/class-api-settings.php:395
 #: includes/admin/class-meta-boxes.php:305
-#: includes/admin/class-quick-post.php:614
+#: includes/admin/class-quick-post.php:615
 #: includes/class-venue-taxonomy.php:432
 #: build/blocks.js:7
 #: build/blocks.js:8
@@ -1701,279 +1801,288 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:471
-#: includes/admin/class-api-settings.php:632
-msgid "Connected"
+#. translators: %s: service name, read only by screen readers.
+#: includes/admin/class-api-settings.php:489
+#: includes/admin/class-webhooks-page.php:248
+#, php-format
+msgid "Enable %s"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:473
-#: includes/admin/class-import-page.php:406
-msgid "Not Connected"
-msgstr ""
-
-#: includes/admin/class-api-settings.php:506
+#: includes/admin/class-api-settings.php:515
 msgid "No configuration needed."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:524
+#: includes/admin/class-api-settings.php:533
 msgid "Test Connection"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:531
-#: includes/admin/class-webhooks-page.php:398
+#: includes/admin/class-api-settings.php:540
+#: includes/admin/class-webhooks-page.php:408
 msgid "Documentation"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:537
+#: includes/admin/class-api-settings.php:546
 msgid "Get API Key"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:585
+#: includes/admin/class-api-settings.php:594
 msgid "Toggle password visibility"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:627
+#: includes/admin/class-api-settings.php:636
 msgid "OAuth Connection"
 msgstr ""
 
 #. translators: %s: Username
-#: includes/admin/class-api-settings.php:639
-#: includes/admin/class-api-settings.php:762
+#: includes/admin/class-api-settings.php:648
+#: includes/admin/class-api-settings.php:771
 #, php-format
 msgid "as %s"
 msgstr ""
 
 #. translators: %s: Expiration date
-#: includes/admin/class-api-settings.php:651
+#: includes/admin/class-api-settings.php:660
 #, php-format
 msgid "(expires %s)"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:661
-#: includes/admin/class-api-settings.php:776
+#: includes/admin/class-api-settings.php:670
+#: includes/admin/class-api-settings.php:785
 #: includes/admin/class-settings-page.php:2204
 msgid "Disconnect"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:665
+#: includes/admin/class-api-settings.php:674
 msgid "Refresh Token"
 msgstr ""
 
 #. translators: %s: reason Trakt gave, such as "session not found".
-#: includes/admin/class-api-settings.php:681
+#: includes/admin/class-api-settings.php:690
 #, php-format
 msgid "Trakt ended this connection (%s). Click Connect to Trakt to sign in again."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:689
+#: includes/admin/class-api-settings.php:698
 msgid "Redirect URI:"
-msgstr ""
-
-#. translators: %s: Service name
-#: includes/admin/class-api-settings.php:696
-#, php-format
-msgid "Copy this URL to your %s app settings as the Redirect URI."
 msgstr ""
 
 #. translators: %s: Service name
 #: includes/admin/class-api-settings.php:705
 #, php-format
+msgid "Copy this URL to your %s app settings as the Redirect URI."
+msgstr ""
+
+#. translators: %s: Service name
+#: includes/admin/class-api-settings.php:714
+#, php-format
 msgid "Connect to %s"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:750
+#: includes/admin/class-api-settings.php:759
 msgid "Scrobbling Authorization"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:755
+#: includes/admin/class-api-settings.php:764
 msgid "Authorized"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:771
+#: includes/admin/class-api-settings.php:780
 msgid "You can scrobble listen posts to Last.fm."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:782
+#: includes/admin/class-api-settings.php:791
 msgid "To scrobble listen posts to Last.fm, you need to authorize this application."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:793
+#: includes/admin/class-api-settings.php:802
 msgid "Connect to Last.fm"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:797
+#: includes/admin/class-api-settings.php:806
 msgid "Please save your API Key and Shared Secret first, then you can connect."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:893
+#: includes/admin/class-api-settings.php:902
 msgid "Missing API or authorization code."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:926
+#: includes/admin/class-api-settings.php:935
 msgid "OAuth not supported for this API."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:942
+#: includes/admin/class-api-settings.php:951
 msgid "The Trakt sign-in expired. Please click Connect again."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:977
-#: includes/admin/class-api-settings.php:1033
-#: includes/admin/class-api-settings.php:1076
-#: includes/admin/class-api-settings.php:1151
+#: includes/admin/class-api-settings.php:986
+#: includes/admin/class-api-settings.php:1042
+#: includes/admin/class-api-settings.php:1085
+#: includes/admin/class-api-settings.php:1160
 msgid "No access token received."
 msgstr ""
 
 #. translators: %s: error description returned by Trakt.
-#: includes/admin/class-api-settings.php:979
+#: includes/admin/class-api-settings.php:988
 #, php-format
 msgid "Trakt did not issue a token: %s"
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1378
+#: includes/admin/class-api-settings.php:1387
 msgid "No token received from Last.fm."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1392
-#: includes/admin/class-api-settings.php:1471
+#: includes/admin/class-api-settings.php:1401
+#: includes/admin/class-api-settings.php:1480
 msgid "OAuth state check failed. Please try connecting again."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1402
+#: includes/admin/class-api-settings.php:1411
 msgid "Last.fm API credentials not configured."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1412
+#: includes/admin/class-api-settings.php:1421
 msgid "Failed to get Last.fm session key."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1502
+#: includes/admin/class-api-settings.php:1511
 msgid "Token refresh is not supported for this API."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1509
+#: includes/admin/class-api-settings.php:1518
 msgid "Trakt token refreshed."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1512
+#: includes/admin/class-api-settings.php:1521
 msgid "A refresh is already running. Reload the page in a minute."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1516
+#: includes/admin/class-api-settings.php:1525
 msgid "Trakt needs you to sign in again. Reload the page and click Connect to Trakt."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1519
+#: includes/admin/class-api-settings.php:1528
 msgid "Trakt did not answer. Your connection is unchanged; try again later."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1542
+#: includes/admin/class-api-settings.php:1551
 msgid "Missing API or Client ID."
 msgstr ""
 
-#: includes/admin/class-api-settings.php:1562
+#: includes/admin/class-api-settings.php:1571
 msgid "Could not generate OAuth URL."
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:128
-#: includes/admin/class-checkin-dashboard.php:200
+#: includes/admin/class-checkin-dashboard.php:131
+#: includes/admin/class-checkin-dashboard.php:207
 msgid "Loading check-ins..."
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:130
+#: includes/admin/class-checkin-dashboard.php:133
 #: build/blocks.js:1
 msgid "View on map"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:131
+#: includes/admin/class-checkin-dashboard.php:134
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:132
+#: includes/admin/class-checkin-dashboard.php:135
 #: includes/admin/class-syndication-page.php:597
 msgid "View"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:133
+#: includes/admin/class-checkin-dashboard.php:136
 msgid "Total Check-ins"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:134
+#: includes/admin/class-checkin-dashboard.php:137
 msgid "Unique Venues"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:135
-#: includes/admin/class-checkin-dashboard.php:228
-#: includes/admin/class-checkin-dashboard.php:247
+#: includes/admin/class-checkin-dashboard.php:138
+#: includes/admin/class-checkin-dashboard.php:235
+#: includes/admin/class-checkin-dashboard.php:254
 #: build/blocks.js:10
 msgid "Countries"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:136
-#: includes/admin/class-checkin-dashboard.php:232
-#: includes/admin/class-checkin-dashboard.php:255
+#: includes/admin/class-checkin-dashboard.php:139
+#: includes/admin/class-checkin-dashboard.php:239
+#: includes/admin/class-checkin-dashboard.php:262
 msgid "Cities"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:151
+#: includes/admin/class-checkin-dashboard.php:154
 msgid "Check-in Dashboard"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:170
+#: includes/admin/class-checkin-dashboard.php:172
+msgid "Filter by year"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:174
 msgid "All Years"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:180
-msgid "All Venue Types"
-msgstr ""
-
-#: includes/admin/class-checkin-dashboard.php:181
-msgid "Restaurants"
-msgstr ""
-
-#: includes/admin/class-checkin-dashboard.php:182
-msgid "Cafes"
-msgstr ""
-
 #: includes/admin/class-checkin-dashboard.php:183
-msgid "Bars"
-msgstr ""
-
-#: includes/admin/class-checkin-dashboard.php:184
-msgid "Hotels"
+msgid "Filter by venue type"
 msgstr ""
 
 #: includes/admin/class-checkin-dashboard.php:185
-msgid "Airports"
+msgid "All Venue Types"
 msgstr ""
 
 #: includes/admin/class-checkin-dashboard.php:186
-msgid "Parks"
+msgid "Restaurants"
 msgstr ""
 
 #: includes/admin/class-checkin-dashboard.php:187
-msgid "Museums"
+msgid "Cafes"
 msgstr ""
 
 #: includes/admin/class-checkin-dashboard.php:188
-msgid "Stores"
+msgid "Bars"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:189
+msgid "Hotels"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:190
+msgid "Airports"
 msgstr ""
 
 #: includes/admin/class-checkin-dashboard.php:191
+msgid "Parks"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:192
+msgid "Museums"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:193
+msgid "Stores"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:196
+msgid "Search venues"
+msgstr ""
+
+#: includes/admin/class-checkin-dashboard.php:197
 msgid "Search venues..."
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:216
+#: includes/admin/class-checkin-dashboard.php:223
 msgid "Overview"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:239
-msgid "Most Visited"
+#: includes/admin/class-checkin-dashboard.php:246
+msgid "Most visited"
 msgstr ""
 
-#: includes/admin/class-checkin-dashboard.php:241
-#: includes/admin/class-checkin-dashboard.php:249
-#: includes/admin/class-checkin-dashboard.php:257
+#: includes/admin/class-checkin-dashboard.php:248
+#: includes/admin/class-checkin-dashboard.php:256
+#: includes/admin/class-checkin-dashboard.php:264
 msgid "Loading..."
 msgstr ""
 
@@ -2059,21 +2168,22 @@ msgid "Anime"
 msgstr ""
 
 #: includes/admin/class-import-page.php:190
-#: includes/class-block-bindings.php:190
+#: includes/class-block-bindings.php:265
+#: includes/class-block-bindings.php:557
 msgid "Watch Status"
 msgstr ""
 
 #: includes/admin/class-import-page.php:193
-#: includes/admin/class-quick-post.php:672
-#: includes/class-block-bindings.php:534
-#: includes/functions-play.php:192
+#: includes/admin/class-quick-post.php:673
+#: includes/class-block-bindings.php:1084
+#: includes/functions-play.php:403
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Completed"
 msgstr ""
 
 #: includes/admin/class-import-page.php:194
-#: includes/class-block-bindings.php:613
+#: includes/class-block-bindings.php:1173
 msgid "Currently Watching"
 msgstr ""
 
@@ -2083,7 +2193,7 @@ msgstr ""
 
 #: includes/admin/class-import-page.php:196
 #: includes/admin/class-import-page.php:217
-#: includes/admin/class-import-page.php:502
+#: includes/admin/class-import-page.php:503
 #: includes/class-follow-archive.php:794
 #: includes/class-listen-archive.php:490
 #: includes/class-quote-archive.php:582
@@ -2097,7 +2207,8 @@ msgid "Import your reading history from Hardcover."
 msgstr ""
 
 #: includes/admin/class-import-page.php:210
-#: includes/class-block-bindings.php:224
+#: includes/class-block-bindings.php:382
+#: includes/class-block-bindings.php:554
 #: build/blocks.js:2
 #: build/blocks.js:7
 msgid "Reading Status"
@@ -2105,7 +2216,7 @@ msgstr ""
 
 #: includes/admin/class-import-page.php:214
 #: includes/admin/class-meta-boxes.php:208
-#: includes/admin/class-quick-post.php:326
+#: includes/admin/class-quick-post.php:327
 #: includes/admin/class-settings-page.php:560
 #: includes/functions-card-labels.php:100
 #: build/blocks.js:2
@@ -2194,7 +2305,7 @@ msgid "Active Imports"
 msgstr ""
 
 #: includes/admin/class-import-page.php:386
-msgid "Start New Import"
+msgid "Start new import"
 msgstr ""
 
 #: includes/admin/class-import-page.php:388
@@ -2206,7 +2317,7 @@ msgid "Preview"
 msgstr ""
 
 #: includes/admin/class-import-page.php:425
-#: includes/admin/class-import-page.php:462
+#: includes/admin/class-import-page.php:463
 msgid "Start Import"
 msgstr ""
 
@@ -2227,211 +2338,215 @@ msgstr ""
 msgid "Import Preview"
 msgstr ""
 
-#: includes/admin/class-import-page.php:453
+#: includes/admin/class-import-page.php:448
+msgid "Close"
+msgstr ""
+
+#: includes/admin/class-import-page.php:454
 msgid "Loading preview..."
 msgstr ""
 
-#: includes/admin/class-import-page.php:459
-#: includes/admin/class-import-page.php:672
+#: includes/admin/class-import-page.php:460
+#: includes/admin/class-import-page.php:673
 #: build/blocks.js:7
 msgid "Cancel"
 msgstr ""
 
-#: includes/admin/class-import-page.php:470
-msgid "Import History"
+#: includes/admin/class-import-page.php:471
+msgid "Import history"
 msgstr ""
 
-#: includes/admin/class-import-page.php:488
+#: includes/admin/class-import-page.php:489
 msgid "Import:"
 msgstr ""
 
-#: includes/admin/class-import-page.php:495
+#: includes/admin/class-import-page.php:496
 msgid "Last 1 (Test)"
 msgstr ""
 
-#: includes/admin/class-import-page.php:509
+#: includes/admin/class-import-page.php:510
 #: assets/js/quote-index-editor.js:119
 msgid "Last"
 msgstr ""
 
-#: includes/admin/class-import-page.php:517
+#: includes/admin/class-import-page.php:518
 msgid "items"
 msgstr ""
 
-#: includes/admin/class-import-page.php:529
+#: includes/admin/class-import-page.php:530
 msgid "Publish immediately"
 msgstr ""
 
-#: includes/admin/class-import-page.php:533
+#: includes/admin/class-import-page.php:534
 msgid "Warning: Posts will be published to your site immediately. Leave unchecked to create drafts for review."
 msgstr ""
 
 #. translators: 1: Processed count, 2: Total count
-#: includes/admin/class-import-page.php:662
+#: includes/admin/class-import-page.php:663
 #, php-format
 msgid "%1$d of %2$d items"
 msgstr ""
 
-#: includes/admin/class-import-page.php:690
+#: includes/admin/class-import-page.php:691
 msgid "No imports have been run yet."
 msgstr ""
 
-#: includes/admin/class-import-page.php:709
-#: includes/admin/class-webhooks-page.php:595
-#: includes/admin/class-webhooks-page.php:671
+#: includes/admin/class-import-page.php:710
+#: includes/admin/class-webhooks-page.php:605
+#: includes/admin/class-webhooks-page.php:681
 #: build/blocks.js:8
 msgid "Source"
 msgstr ""
 
-#: includes/admin/class-import-page.php:712
+#: includes/admin/class-import-page.php:713
 msgid "Items"
 msgstr ""
 
-#: includes/admin/class-import-page.php:713
+#: includes/admin/class-import-page.php:714
 msgid "Posts Created"
 msgstr ""
 
-#: includes/admin/class-import-page.php:714
+#: includes/admin/class-import-page.php:715
 msgid "Duplicates Skipped"
 msgstr ""
 
-#: includes/admin/class-import-page.php:799
-#: includes/admin/class-import-page.php:1008
-#: includes/class-import-manager.php:2019
+#: includes/admin/class-import-page.php:800
+#: includes/admin/class-import-page.php:1009
+#: includes/class-import-manager.php:2031
 msgid "Invalid import source."
 msgstr ""
 
-#: includes/admin/class-import-page.php:813
+#: includes/admin/class-import-page.php:814
 msgid "Import failed to start."
 msgstr ""
 
-#: includes/admin/class-import-page.php:833
+#: includes/admin/class-import-page.php:834
 msgid "Import failed."
 msgstr ""
 
 #. translators: %d: Number of items imported
-#: includes/admin/class-import-page.php:841
-#: includes/admin/class-import-page.php:907
+#: includes/admin/class-import-page.php:842
+#: includes/admin/class-import-page.php:908
 #, php-format
 msgid "%d imported"
 msgstr ""
 
 #. translators: %d: Number of items updated
-#: includes/admin/class-import-page.php:845
-#: includes/admin/class-import-page.php:911
+#: includes/admin/class-import-page.php:846
+#: includes/admin/class-import-page.php:912
 #, php-format
 msgid "%d updated"
 msgstr ""
 
 #. translators: %d: Number of items skipped
-#: includes/admin/class-import-page.php:849
-#: includes/admin/class-import-page.php:915
+#: includes/admin/class-import-page.php:850
+#: includes/admin/class-import-page.php:916
 #, php-format
 msgid "%d skipped"
 msgstr ""
 
 #. translators: %d: Number of items that failed
-#: includes/admin/class-import-page.php:853
+#: includes/admin/class-import-page.php:854
 #, php-format
 msgid "%d failed"
 msgstr ""
 
-#: includes/admin/class-import-page.php:867
+#: includes/admin/class-import-page.php:868
 msgid "Import completed but no new items were found."
 msgstr ""
 
 #. translators: %s: Comma-separated list of import results
-#: includes/admin/class-import-page.php:882
+#: includes/admin/class-import-page.php:883
 #, php-format
 msgid "Import completed: %s."
 msgstr ""
 
 #. translators: %s: Comma-separated list of import progress
-#: includes/admin/class-import-page.php:923
+#: includes/admin/class-import-page.php:924
 #, php-format
 msgid "Import progress: %s. More items processing in background."
 msgstr ""
 
-#: includes/admin/class-import-page.php:924
+#: includes/admin/class-import-page.php:925
 msgid "Import started. Processing in background..."
 msgstr ""
 
-#: includes/admin/class-import-page.php:941
-#: includes/admin/class-import-page.php:949
+#: includes/admin/class-import-page.php:942
+#: includes/admin/class-import-page.php:950
 msgid "Import started successfully."
 msgstr ""
 
-#: includes/admin/class-import-page.php:986
-#: includes/class-rest-api.php:2492
+#: includes/admin/class-import-page.php:987
+#: includes/class-rest-api.php:2546
 msgid "Import cancelled."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1043
+#: includes/admin/class-import-page.php:1044
 msgid "ListenBrainz username not configured. Please set it in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1059
+#: includes/admin/class-import-page.php:1060
 msgid "Please enter your Last.fm username."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1066
+#: includes/admin/class-import-page.php:1067
 msgid "Last.fm API is not configured. Please add your API key in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1078
+#: includes/admin/class-import-page.php:1079
 msgid "No tracks found for this username. Check that the username is correct."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1086
+#: includes/admin/class-import-page.php:1087
 msgid "Trakt API is not configured. Please set up OAuth in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1102
+#: includes/admin/class-import-page.php:1103
 msgid "Simkl API is not configured. Please set up OAuth in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1118
+#: includes/admin/class-import-page.php:1119
 msgid "Hardcover API is not configured. Please add your API token in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1134
+#: includes/admin/class-import-page.php:1135
 msgid "Foursquare is not connected. Please authorize in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1149
+#: includes/admin/class-import-page.php:1150
 msgid "Untappd is not connected. Please authorize in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1164
-#: includes/admin/class-import-page.php:1176
-#: includes/admin/class-import-page.php:1187
-#: includes/admin/class-import-page.php:1198
-#: includes/admin/class-import-page.php:1209
+#: includes/admin/class-import-page.php:1165
+#: includes/admin/class-import-page.php:1177
+#: includes/admin/class-import-page.php:1188
+#: includes/admin/class-import-page.php:1199
+#: includes/admin/class-import-page.php:1210
 msgid "Readwise is not configured. Please add your access token in API Connections."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1218
+#: includes/admin/class-import-page.php:1219
 msgid "Import preview not supported for this source."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1419
+#: includes/admin/class-import-page.php:1420
 msgid "No import source specified."
 msgstr ""
 
-#: includes/admin/class-import-page.php:1427
+#: includes/admin/class-import-page.php:1428
 msgid "Re-sync failed."
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:66
-#: includes/admin/class-quick-post.php:162
+#: includes/admin/class-quick-post.php:163
 #: build/blocks.js:2
 msgid "Track Title"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:71
-#: includes/admin/class-quick-post.php:166
-#: includes/admin/class-quick-post.php:874
-#: includes/class-block-bindings.php:152
+#: includes/admin/class-quick-post.php:167
+#: includes/admin/class-quick-post.php:875
+#: includes/class-block-bindings.php:227
 #: build/blocks.js:2
 #: build/blocks.js:8
 #: build/index.js:1
@@ -2439,9 +2554,9 @@ msgid "Artist"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:76
-#: includes/admin/class-quick-post.php:173
-#: includes/admin/class-quick-post.php:881
-#: includes/class-block-bindings.php:157
+#: includes/admin/class-quick-post.php:174
+#: includes/admin/class-quick-post.php:882
+#: includes/class-block-bindings.php:232
 #: build/blocks.js:2
 #: build/blocks.js:8
 #: build/index.js:1
@@ -2468,15 +2583,15 @@ msgstr ""
 #: includes/admin/class-meta-boxes.php:94
 #: includes/admin/class-meta-boxes.php:161
 #: includes/admin/class-meta-boxes.php:225
-#: includes/admin/class-quick-post.php:177
-#: includes/admin/class-quick-post.php:260
-#: includes/admin/class-quick-post.php:337
-#: includes/admin/class-quick-post.php:682
-#: includes/admin/class-quick-post.php:735
-#: includes/admin/class-quick-post.php:793
-#: includes/admin/class-quick-post.php:839
-#: includes/admin/class-quick-post.php:1047
-#: includes/class-block-bindings.php:261
+#: includes/admin/class-quick-post.php:178
+#: includes/admin/class-quick-post.php:261
+#: includes/admin/class-quick-post.php:338
+#: includes/admin/class-quick-post.php:683
+#: includes/admin/class-quick-post.php:736
+#: includes/admin/class-quick-post.php:794
+#: includes/admin/class-quick-post.php:840
+#: includes/admin/class-quick-post.php:1048
+#: includes/class-block-bindings.php:419
 #: build/blocks.js:1
 #: build/blocks.js:2
 #: build/blocks.js:7
@@ -2492,60 +2607,67 @@ msgid "Cover Image"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:105
-#: includes/admin/class-quick-post.php:234
-#: includes/admin/class-quick-post.php:452
+#: includes/admin/class-quick-post.php:235
+#: includes/admin/class-quick-post.php:453
 #: includes/admin/class-syndication-page.php:501
 #: includes/admin/class-syndication-page.php:537
-#: includes/class-block-bindings.php:175
+#: includes/class-block-bindings.php:250
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/blocks.js:8
 #: build/index.js:1
+#: build/index.js:3
 msgid "Title"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:113
 #: includes/admin/class-meta-boxes.php:655
-#: includes/admin/class-quick-post.php:210
+#: includes/admin/class-quick-post.php:211
+#: includes/class-block-bindings.php:1181
 #: build/blocks.js:2
 msgid "Movie"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:114
 #: includes/admin/class-meta-boxes.php:656
-#: includes/admin/class-quick-post.php:213
+#: includes/admin/class-quick-post.php:214
+#: includes/class-block-bindings.php:1182
 #: build/blocks.js:2
 msgid "TV Show"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:115
+#: includes/class-block-bindings.php:1183
 #: build/blocks.js:2
 msgid "TV Episode"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:119
+#: includes/class-block-bindings.php:288
 #: build/blocks.js:2
 #: build/index.js:1
 msgid "Show Title"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:124
-#: includes/admin/class-quick-post.php:245
+#: includes/admin/class-quick-post.php:246
+#: includes/class-block-bindings.php:293
 #: build/blocks.js:2
 #: build/index.js:1
 msgid "Season"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:130
-#: includes/admin/class-quick-post.php:249
+#: includes/admin/class-quick-post.php:250
+#: includes/class-block-bindings.php:298
 #: build/blocks.js:2
 #: build/index.js:1
 msgid "Episode"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:136
-#: includes/admin/class-quick-post.php:238
-#: includes/class-block-bindings.php:180
+#: includes/admin/class-quick-post.php:239
+#: includes/class-block-bindings.php:255
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/index.js:1
@@ -2553,17 +2675,20 @@ msgid "Year"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:142
+#: includes/class-block-bindings.php:277
 #: build/blocks.js:2
 #: build/index.js:1
 msgid "Director"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:146
+#: includes/class-block-bindings.php:331
 #: build/blocks.js:2
 msgid "TMDB ID"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:151
+#: includes/class-block-bindings.php:326
 #: build/blocks.js:2
 msgid "IMDb ID"
 msgstr ""
@@ -2578,8 +2703,9 @@ msgid "Poster Image"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:176
-#: includes/admin/class-quick-post.php:313
-#: includes/class-block-bindings.php:204
+#: includes/admin/class-quick-post.php:314
+#: includes/class-block-bindings.php:362
+#: includes/class-block-bindings.php:552
 msgid "Book Title"
 msgstr ""
 
@@ -2588,18 +2714,19 @@ msgstr ""
 #: includes/admin/class-meta-boxes.php:335
 #: includes/admin/class-meta-boxes.php:350
 #: includes/admin/class-meta-boxes.php:370
-#: includes/admin/class-quick-post.php:317
-#: includes/admin/class-quick-post.php:456
-#: includes/admin/class-quick-post.php:509
-#: includes/admin/class-quick-post.php:555
+#: includes/admin/class-quick-post.php:318
+#: includes/admin/class-quick-post.php:457
+#: includes/admin/class-quick-post.php:510
+#: includes/admin/class-quick-post.php:556
 #: build/blocks.js:2
 #: build/blocks.js:8
 #: build/index.js:1
+#: build/index.js:3
 msgid "Author"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:186
-#: includes/class-block-bindings.php:219
+#: includes/class-block-bindings.php:377
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/index.js:1
@@ -2622,7 +2749,7 @@ msgid "Pages"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:207
-#: includes/admin/class-quick-post.php:328
+#: includes/admin/class-quick-post.php:329
 #: includes/admin/class-settings-page.php:559
 #: includes/functions-card-labels.php:101
 #: build/blocks.js:2
@@ -2631,12 +2758,12 @@ msgid "To Read"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:210
-#: includes/admin/class-quick-post.php:329
-#: includes/admin/class-quick-post.php:673
+#: includes/admin/class-quick-post.php:330
+#: includes/admin/class-quick-post.php:674
 #: includes/admin/class-settings-page.php:562
-#: includes/class-block-bindings.php:614
+#: includes/class-block-bindings.php:1176
 #: includes/functions-card-labels.php:103
-#: includes/functions-play.php:193
+#: includes/functions-play.php:404
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/index.js:1
@@ -2653,15 +2780,15 @@ msgid "Open Library ID"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:236
-#: includes/admin/class-quick-post.php:388
-#: includes/class-block-bindings.php:118
+#: includes/admin/class-quick-post.php:389
+#: includes/class-block-bindings.php:193
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Venue Name"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:241
-#: includes/admin/class-quick-post.php:395
+#: includes/admin/class-quick-post.php:396
 #: includes/class-venue-taxonomy.php:239
 #: includes/class-venue-taxonomy.php:308
 #: build/blocks.js:7
@@ -2671,7 +2798,7 @@ msgid "Address"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:246
-#: includes/admin/class-quick-post.php:402
+#: includes/admin/class-quick-post.php:403
 #: includes/class-venue-taxonomy.php:181
 #: includes/class-venue-taxonomy.php:245
 #: includes/class-venue-taxonomy.php:316
@@ -2682,7 +2809,7 @@ msgid "City"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:250
-#: includes/admin/class-quick-post.php:406
+#: includes/admin/class-quick-post.php:407
 #: includes/class-venue-taxonomy.php:193
 #: includes/class-venue-taxonomy.php:260
 #: includes/class-venue-taxonomy.php:331
@@ -2721,20 +2848,20 @@ msgid "Foursquare ID"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:269
-#: includes/class-block-bindings.php:123
+#: includes/class-block-bindings.php:198
 #: build/blocks.js:7
 msgid "Venue URL"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:276
-#: includes/admin/class-quick-post.php:593
+#: includes/admin/class-quick-post.php:594
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Event Name"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:281
-#: includes/admin/class-quick-post.php:586
+#: includes/admin/class-quick-post.php:587
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Event URL"
@@ -2751,37 +2878,37 @@ msgid "No"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:291
-#: includes/admin/class-quick-post.php:600
+#: includes/admin/class-quick-post.php:601
 #: includes/functions-card-labels.php:118
 #: build/blocks.js:7
 msgid "Maybe"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:292
-#: includes/admin/class-quick-post.php:601
-#: includes/class-block-bindings.php:605
+#: includes/admin/class-quick-post.php:602
+#: includes/class-block-bindings.php:1166
 #: includes/functions-card-labels.php:119
 #: build/blocks.js:7
 msgid "Interested"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:293
-#: includes/admin/class-quick-post.php:602
-#: includes/class-block-bindings.php:606
+#: includes/admin/class-quick-post.php:603
+#: includes/class-block-bindings.php:1167
 #: includes/functions-card-labels.php:120
 #: build/blocks.js:7
 msgid "Attending Remotely"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:297
-#: includes/admin/class-quick-post.php:610
-#: includes/class-block-bindings.php:238
+#: includes/admin/class-quick-post.php:611
+#: includes/class-block-bindings.php:396
 #: build/index.js:1
 msgid "Start Date/Time"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:301
-#: includes/class-block-bindings.php:243
+#: includes/class-block-bindings.php:401
 #: build/index.js:1
 msgid "End Date/Time"
 msgstr ""
@@ -2792,7 +2919,7 @@ msgstr ""
 
 #: includes/admin/class-meta-boxes.php:316
 #: includes/admin/class-meta-boxes.php:331
-#: includes/admin/class-quick-post.php:505
+#: includes/admin/class-quick-post.php:506
 msgid "Content Title"
 msgstr ""
 
@@ -2810,6 +2937,7 @@ msgstr ""
 
 #: includes/admin/class-meta-boxes.php:354
 #: build/index.js:1
+#: build/index.js:3
 msgid "Summary"
 msgstr ""
 
@@ -2818,7 +2946,7 @@ msgid "URL Replying To"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:366
-#: includes/admin/class-quick-post.php:551
+#: includes/admin/class-quick-post.php:552
 msgid "Original Title"
 msgstr ""
 
@@ -2832,7 +2960,7 @@ msgid "Media Lookup"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:431
-#: build/index.js:3
+#: build/index.js:7
 msgid "Post Kind"
 msgstr ""
 
@@ -2845,17 +2973,17 @@ msgid "Select a post kind above to see the relevant fields."
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:571
-#: includes/admin/class-quick-post.php:651
-#: includes/admin/class-quick-post.php:719
-#: includes/admin/class-quick-post.php:772
-#: includes/admin/class-quick-post.php:922
-#: includes/admin/class-quick-post.php:985
+#: includes/admin/class-quick-post.php:652
+#: includes/admin/class-quick-post.php:720
+#: includes/admin/class-quick-post.php:773
+#: includes/admin/class-quick-post.php:923
+#: includes/admin/class-quick-post.php:986
 msgid "Select..."
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:605
-#: includes/admin/class-quick-post.php:1117
-#: includes/admin/class-quick-post.php:1141
+#: includes/admin/class-quick-post.php:1118
+#: includes/admin/class-quick-post.php:1142
 #: includes/admin/class-settings-page.php:2129
 #: build/blocks.js:1
 msgid "Clear"
@@ -2875,7 +3003,7 @@ msgid "Search for media to auto-fill details."
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:657
-#: includes/admin/class-quick-post.php:923
+#: includes/admin/class-quick-post.php:924
 #: includes/class-wish-archive.php:183
 #: build/blocks.js:8
 #: build/blocks.js:10
@@ -2903,89 +3031,90 @@ msgstr ""
 msgid "Quickly create reaction posts by searching for media or entering details."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:129
+#: includes/admin/class-quick-post.php:130
 msgid "Recent Reactions"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:145
-msgid "Quick Listen"
+#: includes/admin/class-quick-post.php:146
+msgid "Quick listen"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:149
+#: includes/admin/class-quick-post.php:150
 msgid "Search for a song or album..."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:157
-#: includes/admin/class-quick-post.php:227
-#: includes/admin/class-quick-post.php:308
-#: includes/admin/class-quick-post.php:383
+#: includes/admin/class-quick-post.php:158
+#: includes/admin/class-quick-post.php:228
+#: includes/admin/class-quick-post.php:309
+#: includes/admin/class-quick-post.php:384
 msgid "or enter manually"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:184
-#: includes/admin/class-quick-post.php:413
-#: includes/admin/class-quick-post.php:621
-#: includes/admin/class-quick-post.php:689
-#: includes/admin/class-quick-post.php:742
-#: includes/admin/class-quick-post.php:800
-#: includes/admin/class-quick-post.php:951
-#: includes/admin/class-quick-post.php:1043
+#: includes/admin/class-quick-post.php:185
+#: includes/admin/class-quick-post.php:414
+#: includes/admin/class-quick-post.php:622
+#: includes/admin/class-quick-post.php:690
+#: includes/admin/class-quick-post.php:743
+#: includes/admin/class-quick-post.php:801
+#: includes/admin/class-quick-post.php:952
+#: includes/admin/class-quick-post.php:1044
 #: build/blocks.js:7
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Notes"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:206
-msgid "Quick Watch"
+#: includes/admin/class-quick-post.php:207
+msgid "Quick watch"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:219
+#: includes/admin/class-quick-post.php:220
 msgid "Search for a movie or TV show..."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:253
+#: includes/admin/class-quick-post.php:254
+#: includes/class-block-bindings.php:303
 #: build/index.js:1
 msgid "Episode Title"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:273
-#: includes/admin/class-quick-post.php:344
+#: includes/admin/class-quick-post.php:274
+#: includes/admin/class-quick-post.php:345
 msgid "Notes / Review"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:296
-msgid "Quick Read"
+#: includes/admin/class-quick-post.php:297
+msgid "Quick read"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:300
+#: includes/admin/class-quick-post.php:301
 msgid "Search by title, author, or ISBN..."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:333
+#: includes/admin/class-quick-post.php:334
 msgid "Progress"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:367
-msgid "Quick Checkin"
+#: includes/admin/class-quick-post.php:368
+msgid "Quick check-in"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:371
+#: includes/admin/class-quick-post.php:372
 msgid "Search for a venue..."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:374
+#: includes/admin/class-quick-post.php:375
 msgid "Use My Location"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:436
-msgid "Quick Bookmark"
+#: includes/admin/class-quick-post.php:437
+msgid "Quick bookmark"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:441
-#: includes/admin/class-quick-post.php:824
-#: includes/admin/class-quick-post.php:936
-#: includes/admin/class-quick-post.php:1021
+#: includes/admin/class-quick-post.php:442
+#: includes/admin/class-quick-post.php:825
+#: includes/admin/class-quick-post.php:937
+#: includes/admin/class-quick-post.php:1022
 #: assets/js/travel-card-editor.js:156
 #: build/blocks.js:7
 #: build/blocks.js:8
@@ -2993,174 +3122,174 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:445
-#: includes/admin/class-quick-post.php:498
-#: includes/admin/class-quick-post.php:544
-#: includes/admin/class-quick-post.php:828
-#: includes/admin/class-quick-post.php:1025
+#: includes/admin/class-quick-post.php:446
+#: includes/admin/class-quick-post.php:499
+#: includes/admin/class-quick-post.php:545
+#: includes/admin/class-quick-post.php:829
+#: includes/admin/class-quick-post.php:1026
 msgid "Fetch Metadata"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:463
+#: includes/admin/class-quick-post.php:464
 msgid "Summary / Quote"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:470
-#: includes/admin/class-quick-post.php:516
+#: includes/admin/class-quick-post.php:471
+#: includes/admin/class-quick-post.php:517
 msgid "Your Notes"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:489
-msgid "Quick Like"
+#: includes/admin/class-quick-post.php:490
+msgid "Quick like"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:494
+#: includes/admin/class-quick-post.php:495
 msgid "URL of Content You Like"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:535
-msgid "Quick Reply"
+#: includes/admin/class-quick-post.php:536
+msgid "Quick reply"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:540
+#: includes/admin/class-quick-post.php:541
 msgid "URL You Are Replying To"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:562
+#: includes/admin/class-quick-post.php:563
 msgid "Your Reply"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:581
+#: includes/admin/class-quick-post.php:582
 msgid "Quick RSVP"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:597
+#: includes/admin/class-quick-post.php:598
 #: build/blocks.js:7
 msgid "Your RSVP"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:599
-#: includes/class-block-bindings.php:602
+#: includes/admin/class-quick-post.php:600
+#: includes/class-block-bindings.php:1163
 msgid "Yes, attending"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:603
+#: includes/admin/class-quick-post.php:604
 msgid "No, not attending"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:640
-msgid "Quick Play"
+#: includes/admin/class-quick-post.php:641
+msgid "Quick play"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:645
+#: includes/admin/class-quick-post.php:646
 #: build/index.js:1
 msgid "Game Title"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:660
+#: includes/admin/class-quick-post.php:661
 msgid "Board Game"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:661
+#: includes/admin/class-quick-post.php:662
 msgid "Card Game"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:662
+#: includes/admin/class-quick-post.php:663
 msgid "Tabletop RPG"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:671
-#: includes/functions-play.php:191
+#: includes/admin/class-quick-post.php:672
+#: includes/functions-play.php:402
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Playing"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:674
-#: includes/functions-play.php:194
+#: includes/admin/class-quick-post.php:675
+#: includes/functions-play.php:405
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Backlog"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:678
+#: includes/admin/class-quick-post.php:679
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Hours Played"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:708
-msgid "Quick Eat"
+#: includes/admin/class-quick-post.php:709
+msgid "Quick eat"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:713
+#: includes/admin/class-quick-post.php:714
 #: build/index.js:1
 msgid "Food/Meal"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:714
+#: includes/admin/class-quick-post.php:715
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "What did you eat?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:717
+#: includes/admin/class-quick-post.php:718
 #: build/index.js:1
 msgid "Meal Type"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:720
+#: includes/admin/class-quick-post.php:721
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Breakfast"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:721
+#: includes/admin/class-quick-post.php:722
 #: build/index.js:1
 msgid "Lunch"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:722
+#: includes/admin/class-quick-post.php:723
 #: build/index.js:1
 msgid "Dinner"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:723
+#: includes/admin/class-quick-post.php:724
 #: build/index.js:1
 msgid "Snack"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:724
+#: includes/admin/class-quick-post.php:725
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Dessert"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:731
+#: includes/admin/class-quick-post.php:732
 msgid "Restaurant/Location"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:761
-msgid "Quick Drink"
+#: includes/admin/class-quick-post.php:762
+msgid "Quick drink"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:766
+#: includes/admin/class-quick-post.php:767
 #: build/index.js:1
 msgid "Drink Name"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:767
+#: includes/admin/class-quick-post.php:768
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "What are you drinking?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:778
+#: includes/admin/class-quick-post.php:779
 msgid "Spirit"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:782
-#: includes/admin/class-quick-post.php:929
+#: includes/admin/class-quick-post.php:783
+#: includes/admin/class-quick-post.php:930
 #: includes/class-acquisition-archive.php:75
 #: includes/class-grouped-archive.php:1236
 #: includes/class-issue-archive.php:232
@@ -3175,89 +3304,89 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:789
+#: includes/admin/class-quick-post.php:790
 #: build/index.js:1
 msgid "Brewery/Brand"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:819
-msgid "Quick Favorite"
+#: includes/admin/class-quick-post.php:820
+msgid "Quick favorite"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:835
+#: includes/admin/class-quick-post.php:836
 #: build/index.js:1
 msgid "Name/Title"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:846
+#: includes/admin/class-quick-post.php:847
 msgid "Why is this a favorite?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:865
-msgid "Quick Jam"
+#: includes/admin/class-quick-post.php:866
+msgid "Quick jam"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:870
+#: includes/admin/class-quick-post.php:871
 #: build/index.js:1
 msgid "Track"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:885
+#: includes/admin/class-quick-post.php:886
 #: includes/admin/class-settings-page.php:1587
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Link"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:892
+#: includes/admin/class-quick-post.php:893
 msgid "Why is this your jam?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:911
-msgid "Quick Wish"
+#: includes/admin/class-quick-post.php:912
+msgid "Quick wish"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:916
-#: includes/admin/class-quick-post.php:1032
+#: includes/admin/class-quick-post.php:917
+#: includes/admin/class-quick-post.php:1033
 #: build/blocks.js:10
 #: build/index.js:1
 msgid "Item Name"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:917
+#: includes/admin/class-quick-post.php:918
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "What do you wish for?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:924
+#: includes/admin/class-quick-post.php:925
 #: includes/class-wish-archive.php:185
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Movie/Show"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:925
+#: includes/admin/class-quick-post.php:926
 #: includes/class-wish-archive.php:184
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Game"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:927
+#: includes/admin/class-quick-post.php:928
 #: includes/class-wish-archive.php:187
 #: build/index.js:1
 msgid "Product"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:928
+#: includes/admin/class-quick-post.php:929
 #: includes/class-wish-archive.php:182
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Experience"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:942
+#: includes/admin/class-quick-post.php:943
 #: includes/class-wish-archive.php:283
 #: build/blocks.js:8
 #: build/blocks.js:10
@@ -3265,137 +3394,137 @@ msgstr ""
 msgid "Medium"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:943
-#: includes/admin/class-quick-post.php:990
+#: includes/admin/class-quick-post.php:944
+#: includes/admin/class-quick-post.php:991
 #: includes/class-wish-archive.php:282
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "High"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:944
-#: includes/admin/class-quick-post.php:986
+#: includes/admin/class-quick-post.php:945
+#: includes/admin/class-quick-post.php:987
 #: includes/class-wish-archive.php:284
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Low"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:970
-msgid "Quick Mood"
+#: includes/admin/class-quick-post.php:971
+msgid "Quick mood"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:975
+#: includes/admin/class-quick-post.php:976
 #: build/index.js:1
 msgid "Mood Emoji"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:979
+#: includes/admin/class-quick-post.php:980
 #: build/index.js:1
 msgid "Mood Label"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:980
+#: includes/admin/class-quick-post.php:981
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "How are you feeling?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:983
+#: includes/admin/class-quick-post.php:984
 msgid "Level (1-5)"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:988
+#: includes/admin/class-quick-post.php:989
 #: includes/class-mood-vocabulary.php:830
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "Neutral"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:997
+#: includes/admin/class-quick-post.php:998
 #: build/blocks.js:8
 msgid "What's on your mind?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1016
-msgid "Quick Acquisition"
+#: includes/admin/class-quick-post.php:1017
+msgid "Quick acquisition"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1033
+#: includes/admin/class-quick-post.php:1034
 #: build/blocks.js:8
 #: build/index.js:1
 msgid "What did you get?"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1066
-msgid "Quick Recipe"
+#: includes/admin/class-quick-post.php:1067
+msgid "Quick recipe"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1070
+#: includes/admin/class-quick-post.php:1071
 msgid "For full recipe features, use the block editor with WP Recipe Maker."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1075
+#: includes/admin/class-quick-post.php:1076
 #: build/index.js:1
 msgid "Recipe Name"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1079
+#: includes/admin/class-quick-post.php:1080
 #: build/index.js:1
 msgid "Yield/Servings"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1080
+#: includes/admin/class-quick-post.php:1081
 #: build/index.js:1
 msgid "4 servings"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1086
+#: includes/admin/class-quick-post.php:1087
 #: build/index.js:1
 msgid "Recipe Source URL"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1093
+#: includes/admin/class-quick-post.php:1094
 msgid "Brief Description"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1094
+#: includes/admin/class-quick-post.php:1095
 msgid "Add ingredients and instructions in the full post editor..."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1133
+#: includes/admin/class-quick-post.php:1134
 msgid "Publish"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1134
+#: includes/admin/class-quick-post.php:1135
 #: includes/admin/class-settings-page.php:185
-#: includes/admin/class-webhooks-page.php:314
+#: includes/admin/class-webhooks-page.php:324
 msgid "Draft"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1135
+#: includes/admin/class-quick-post.php:1136
 #: includes/admin/class-settings-page.php:187
-#: includes/admin/class-webhooks-page.php:316
+#: includes/admin/class-webhooks-page.php:326
 #: assets/js/travel-card-editor.js:32
 #: build/blocks.js:7
 msgid "Private"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1173
+#: includes/admin/class-quick-post.php:1174
 msgid "No reaction posts yet."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1191
+#: includes/admin/class-quick-post.php:1192
 #: includes/admin/class-settings-page.php:1963
-#: includes/admin/class-webhooks-page.php:619
+#: includes/admin/class-webhooks-page.php:629
 msgid "ago"
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1216
+#: includes/admin/class-quick-post.php:1217
 msgid "Post kind is required."
 msgstr ""
 
-#: includes/admin/class-quick-post.php:1230
+#: includes/admin/class-quick-post.php:1231
 msgid "Post created successfully!"
 msgstr ""
 
@@ -3453,14 +3582,14 @@ msgid "Default Post Status"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:184
-#: includes/admin/class-webhooks-page.php:313
+#: includes/admin/class-webhooks-page.php:323
 #: includes/integrations/class-atmosphere.php:500
 #: build/index.js:1
 msgid "Published"
 msgstr ""
 
 #: includes/admin/class-settings-page.php:186
-#: includes/admin/class-webhooks-page.php:315
+#: includes/admin/class-webhooks-page.php:325
 msgid "Pending Review"
 msgstr ""
 
@@ -3785,7 +3914,7 @@ msgstr ""
 #: includes/admin/class-settings-page.php:781
 #: includes/admin/class-syndication-page.php:503
 #: includes/admin/class-syndication-page.php:539
-#: includes/admin/class-webhooks-page.php:597
+#: includes/admin/class-webhooks-page.php:607
 msgid "Content"
 msgstr ""
 
@@ -4705,7 +4834,7 @@ msgid "No skipped posts found."
 msgstr ""
 
 #: includes/admin/class-syndication-page.php:504
-#: includes/admin/class-webhooks-page.php:599
+#: includes/admin/class-webhooks-page.php:609
 msgid "Actions"
 msgstr ""
 
@@ -4804,180 +4933,180 @@ msgstr ""
 msgid "None"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:174
+#: includes/admin/class-webhooks-page.php:175
 msgid "Configure webhooks to automatically create posts when you watch, listen, or check in using external apps."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:180
+#: includes/admin/class-webhooks-page.php:181
 msgid "Pending Scrobbles"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:210
+#: includes/admin/class-webhooks-page.php:211
 msgid "Webhook Log"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:254
-#: includes/admin/class-webhooks-page.php:464
+#: includes/admin/class-webhooks-page.php:264
+#: includes/admin/class-webhooks-page.php:474
 msgid "Webhook URL"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:259
-#: includes/admin/class-webhooks-page.php:457
-#: includes/admin/class-webhooks-page.php:468
+#: includes/admin/class-webhooks-page.php:269
+#: includes/admin/class-webhooks-page.php:467
 #: includes/admin/class-webhooks-page.php:478
+#: includes/admin/class-webhooks-page.php:488
 msgid "Copy"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:263
+#: includes/admin/class-webhooks-page.php:273
 msgid "Use this URL in your external service to send webhook notifications."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:269
+#: includes/admin/class-webhooks-page.php:279
 msgid "Secret Key"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:281
+#: includes/admin/class-webhooks-page.php:291
 msgid "Generate"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:285
+#: includes/admin/class-webhooks-page.php:295
 msgid "Secret key for authenticating webhook requests."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:293
+#: includes/admin/class-webhooks-page.php:303
 msgid "Auto-create Posts"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:300
+#: includes/admin/class-webhooks-page.php:310
 msgid "Automatically create posts from webhook data"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:303
+#: includes/admin/class-webhooks-page.php:313
 msgid "If disabled, incoming scrobbles will be queued for manual review."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:308
+#: includes/admin/class-webhooks-page.php:318
 msgid "Post Status"
 msgstr ""
 
 #. translators: %1$s: service name, such as Plex.
-#: includes/admin/class-webhooks-page.php:441
+#: includes/admin/class-webhooks-page.php:451
 #, php-format
 msgid "%1$s webhooks need a token before they can be accepted. Generate one to get the setup details."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:446
+#: includes/admin/class-webhooks-page.php:456
 msgid "Generate token"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:450
+#: includes/admin/class-webhooks-page.php:460
 msgid "Webhook URL (contains the token)"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:453
+#: includes/admin/class-webhooks-page.php:463
 msgid "Show or hide the webhook URL"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:461
+#: includes/admin/class-webhooks-page.php:471
 msgid "In Plex Web, open your account settings, choose Webhooks, select Add Webhook, and paste this URL."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:471
+#: includes/admin/class-webhooks-page.php:481
 msgid "Token"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:474
+#: includes/admin/class-webhooks-page.php:484
 msgid "Show or hide the token"
 msgstr ""
 
 #. translators: %s: the request header name, X-Webhook-Token.
-#: includes/admin/class-webhooks-page.php:486
+#: includes/admin/class-webhooks-page.php:496
 #, php-format
 msgid "In Jellyfin, open Dashboard, Plugins, Webhook, and add a Generic destination. Paste the URL, then add a header with the key %s and the token as its value."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:497
+#: includes/admin/class-webhooks-page.php:507
 msgid "Rotate token"
 msgstr ""
 
 #. translators: %s: service name, such as Plex.
-#: includes/admin/class-webhooks-page.php:503
+#: includes/admin/class-webhooks-page.php:513
 #, php-format
 msgid "Rotating replaces the token at once. %1$s deliveries fail until you paste the new value into %1$s."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:511
+#: includes/admin/class-webhooks-page.php:521
 msgid "Security: Plex can only send the token in the URL query string, so it can appear in web server, proxy and CDN access logs. If the URL may have leaked, rotate the token and update Plex."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:513
+#: includes/admin/class-webhooks-page.php:523
 msgid "Security: send the token in the header, not the URL, so it stays out of access logs. If it may have leaked, rotate it and update Jellyfin."
 msgstr ""
 
 #. translators: %s: service name, such as Plex.
-#: includes/admin/class-webhooks-page.php:541
+#: includes/admin/class-webhooks-page.php:551
 #, php-format
 msgid "New %1$s webhook token saved. The previous token no longer works; update %1$s with the new value."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:557
+#: includes/admin/class-webhooks-page.php:567
 msgid "You do not have permission to change webhook tokens."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:563
+#: includes/admin/class-webhooks-page.php:573
 msgid "Unknown webhook service."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:584
+#: includes/admin/class-webhooks-page.php:594
 msgid "Approve All"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:587
+#: includes/admin/class-webhooks-page.php:597
 msgid "Reject All"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:598
+#: includes/admin/class-webhooks-page.php:608
 msgid "Received"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:651
+#: includes/admin/class-webhooks-page.php:661
 msgid "No webhook requests received yet."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:673
+#: includes/admin/class-webhooks-page.php:683
 msgid "Message"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:674
+#: includes/admin/class-webhooks-page.php:684
 msgid "IP Address"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:706
+#: includes/admin/class-webhooks-page.php:716
 msgid "Clear Log"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:726
+#: includes/admin/class-webhooks-page.php:736
 msgid "Unknown"
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:762
+#: includes/admin/class-webhooks-page.php:772
 msgid "Invalid webhook."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:793
+#: includes/admin/class-webhooks-page.php:803
 msgid "Pending scrobbles cleared."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:813
-#: includes/admin/class-webhooks-page.php:856
+#: includes/admin/class-webhooks-page.php:823
+#: includes/admin/class-webhooks-page.php:866
 msgid "Scrobble not found."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:834
+#: includes/admin/class-webhooks-page.php:844
 msgid "Post created successfully."
 msgstr ""
 
-#: includes/admin/class-webhooks-page.php:864
+#: includes/admin/class-webhooks-page.php:874
 msgid "Scrobble rejected."
 msgstr ""
 
@@ -4999,20 +5128,20 @@ msgstr ""
 msgid "%1$s API returned error code %2$d"
 msgstr ""
 
-#: includes/apis/class-boardgamegeek.php:258
+#: includes/apis/class-boardgamegeek.php:280
 msgid "BoardGameGeek API token is not configured. Add your token in Settings > Reactions."
 msgstr ""
 
-#: includes/apis/class-boardgamegeek.php:298
+#: includes/apis/class-boardgamegeek.php:320
 msgid "BoardGameGeek API authentication failed. Please check your API token."
 msgstr ""
 
-#: includes/apis/class-boardgamegeek.php:521
+#: includes/apis/class-boardgamegeek.php:581
 msgid "BoardGameGeek API Token"
 msgstr ""
 
 #. translators: %s: Link to BGG applications page
-#: includes/apis/class-boardgamegeek.php:525
+#: includes/apis/class-boardgamegeek.php:585
 #, php-format
 msgid "Get your token from %s"
 msgstr ""
@@ -5096,11 +5225,11 @@ msgstr ""
 msgid "Shows recent posts of a specific kind."
 msgstr ""
 
-#: includes/class-abilities-manager.php:169
+#: includes/class-abilities-manager.php:173
 msgid "Post Kinds"
 msgstr ""
 
-#: includes/class-abilities-manager.php:170
+#: includes/class-abilities-manager.php:174
 msgid "Abilities for managing IndieWeb post kinds, including notes, articles, bookmarks, likes, replies, and other interaction types."
 msgstr ""
 
@@ -5139,29 +5268,43 @@ msgstr ""
 msgid "Inherited"
 msgstr ""
 
-#: includes/class-ai-enhancements.php:108
+#: includes/class-ai-enhancements.php:152
+msgid "AI suggestions are off for this site. A site administrator can turn them on."
+msgstr ""
+
+#: includes/class-ai-enhancements.php:153
+msgid "No AI provider is connected for text, so no suggestions are available."
+msgstr ""
+
+#: includes/class-ai-enhancements.php:154
+msgid "This site blocks AI requests, so no suggestions are available."
+msgstr ""
+
+#: includes/class-ai-enhancements.php:155
+msgid "AI suggestions are ready. Nothing changes until you apply one."
+msgstr ""
+
+#: includes/class-ai-enhancements.php:193
 msgid "Enable AI-powered enhancements for post kind editing."
 msgstr ""
 
-#: includes/class-ai-enhancements.php:219
-#: includes/class-ai-enhancements.php:285
-#: includes/class-ai-enhancements.php:356
-msgid "Failed to parse AI response."
+#: includes/class-ai-enhancements.php:295
+msgid "The URL must be an http or https address."
 msgstr ""
 
-#: includes/class-ai-enhancements.php:329
+#: includes/class-ai-enhancements.php:549
 msgid "Content summaries are only available for read, watch, and listen posts."
 msgstr ""
 
-#: includes/class-ai-enhancements.php:379
-msgid "WP AI Client is not available."
+#: includes/class-ai-enhancements.php:682
+msgid "The AI provider did not answer, so nothing was suggested."
 msgstr ""
 
-#: includes/class-ai-enhancements.php:398
-msgid "AI request failed."
+#: includes/class-ai-enhancements.php:706
+msgid "The AI provider answered in the wrong shape, so nothing was suggested."
 msgstr ""
 
-#: includes/class-ai-enhancements.php:419
+#: includes/class-ai-enhancements.php:732
 msgid "Please wait a few seconds before making another AI request."
 msgstr ""
 
@@ -5201,192 +5344,270 @@ msgstr ""
 msgid "Post Kind Meta"
 msgstr ""
 
-#: includes/class-block-bindings.php:73
+#: includes/class-block-bindings.php:148
 msgid "Citation Title"
 msgstr ""
 
-#: includes/class-block-bindings.php:78
+#: includes/class-block-bindings.php:153
 msgid "Citation URL"
 msgstr ""
 
-#: includes/class-block-bindings.php:83
+#: includes/class-block-bindings.php:158
 msgid "Citation Author"
 msgstr ""
 
-#: includes/class-block-bindings.php:88
+#: includes/class-block-bindings.php:163
 msgid "Citation Author URL"
 msgstr ""
 
-#: includes/class-block-bindings.php:93
+#: includes/class-block-bindings.php:168
 msgid "Citation Image"
 msgstr ""
 
-#: includes/class-block-bindings.php:98
+#: includes/class-block-bindings.php:173
 msgid "Citation Summary"
 msgstr ""
 
-#: includes/class-block-bindings.php:103
+#: includes/class-block-bindings.php:178
 msgid "Citation Date"
 msgstr ""
 
-#: includes/class-block-bindings.php:110
+#: includes/class-block-bindings.php:185
 #: build/index.js:1
 msgid "RSVP Status"
 msgstr ""
 
-#: includes/class-block-bindings.php:128
+#: includes/class-block-bindings.php:203
 msgid "Venue Address"
 msgstr ""
 
-#: includes/class-block-bindings.php:133
+#: includes/class-block-bindings.php:208
 msgid "Full Address"
 msgstr ""
 
-#: includes/class-block-bindings.php:139
+#: includes/class-block-bindings.php:214
 #: build/blocks.js:7
 msgid "Coordinates"
 msgstr ""
 
-#: includes/class-block-bindings.php:147
+#: includes/class-block-bindings.php:222
 msgid "Track Name"
 msgstr ""
 
-#: includes/class-block-bindings.php:162
+#: includes/class-block-bindings.php:237
 msgid "Album Art"
 msgstr ""
 
-#: includes/class-block-bindings.php:167
+#: includes/class-block-bindings.php:242
 msgid "Track by Artist"
 msgstr ""
 
-#: includes/class-block-bindings.php:185
+#: includes/class-block-bindings.php:260
 msgid "Poster"
 msgstr ""
 
-#: includes/class-block-bindings.php:196
+#: includes/class-block-bindings.php:271
 msgid "Title (Year)"
 msgstr ""
 
-#: includes/class-block-bindings.php:209
+#: includes/class-block-bindings.php:282
+#: build/blocks.js:10
+#: build/index.js:1
+msgid "Media Type"
+msgstr ""
+
+#: includes/class-block-bindings.php:314
+#: build/blocks.js:2
+msgid "Watched At"
+msgstr ""
+
+#: includes/class-block-bindings.php:320
+msgid "Watch Service"
+msgstr ""
+
+#: includes/class-block-bindings.php:336
+msgid "IMDb Link"
+msgstr ""
+
+#: includes/class-block-bindings.php:342
+msgid "TMDB Link"
+msgstr ""
+
+#: includes/class-block-bindings.php:348
+msgid "Year, Type and Director"
+msgstr ""
+
+#: includes/class-block-bindings.php:354
+msgid "Watch Stars"
+msgstr ""
+
+#: includes/class-block-bindings.php:367
+#: includes/class-block-bindings.php:553
 msgid "Book Author"
 msgstr ""
 
-#: includes/class-block-bindings.php:214
+#: includes/class-block-bindings.php:372
 msgid "Book Cover"
 msgstr ""
 
-#: includes/class-block-bindings.php:230
+#: includes/class-block-bindings.php:388
 msgid "Reading Progress"
 msgstr ""
 
-#: includes/class-block-bindings.php:248
+#: includes/class-block-bindings.php:406
 msgid "Event Location"
 msgstr ""
 
-#: includes/class-block-bindings.php:253
+#: includes/class-block-bindings.php:411
 msgid "Event Date/Time"
 msgstr ""
 
-#: includes/class-block-bindings.php:266
+#: includes/class-block-bindings.php:424
 msgid "Rating Display"
 msgstr ""
 
-#: includes/class-block-bindings.php:272
+#: includes/class-block-bindings.php:430
 msgid "Star Rating"
 msgstr ""
 
-#: includes/class-block-bindings.php:278
+#: includes/class-block-bindings.php:436
 msgid "Reviewed Item"
 msgstr ""
 
-#: includes/class-block-bindings.php:283
+#: includes/class-block-bindings.php:441
 msgid "Reviewed Item URL"
 msgstr ""
 
-#: includes/class-block-bindings.php:291
+#: includes/class-block-bindings.php:449
 msgid "Weather Summary"
 msgstr ""
 
-#: includes/class-block-bindings.php:297
+#: includes/class-block-bindings.php:455
 msgid "Weather Condition"
 msgstr ""
 
-#: includes/class-block-bindings.php:303
+#: includes/class-block-bindings.php:461
 msgid "Weather Condition Code"
 msgstr ""
 
-#: includes/class-block-bindings.php:309
+#: includes/class-block-bindings.php:467
 msgid "Temperature"
 msgstr ""
 
-#: includes/class-block-bindings.php:315
+#: includes/class-block-bindings.php:473
 msgid "Humidity"
 msgstr ""
 
-#: includes/class-block-bindings.php:321
+#: includes/class-block-bindings.php:479
 msgid "Atmospheric Pressure"
 msgstr ""
 
-#: includes/class-block-bindings.php:327
+#: includes/class-block-bindings.php:485
 msgid "Wind Speed"
 msgstr ""
 
-#: includes/class-block-bindings.php:333
+#: includes/class-block-bindings.php:491
 msgid "Wind Direction"
 msgstr ""
 
-#: includes/class-block-bindings.php:339
+#: includes/class-block-bindings.php:497
 msgid "Cloudiness"
 msgstr ""
 
-#: includes/class-block-bindings.php:345
+#: includes/class-block-bindings.php:503
 msgid "Rainfall"
+msgstr ""
+
+#: includes/class-block-bindings.php:555
+msgid "Watch Title"
+msgstr ""
+
+#: includes/class-block-bindings.php:556
+msgid "Watch Year"
+msgstr ""
+
+#: includes/class-block-bindings.php:620
+msgid "Kind fields with a stored value."
+msgstr ""
+
+#: includes/class-block-bindings.php:635
+msgid "Meta keys the editor left untouched; a save can drop their defaults."
 msgstr ""
 
 #. translators: 1: Track name, 2: Artist name
 #. translators: 1: item name, 2: artist or author.
-#: includes/class-block-bindings.php:516
+#: includes/class-block-bindings.php:994
 #: includes/integrations/class-atmosphere-titles.php:340
 #, php-format
 msgid "%1$s by %2$s"
 msgstr ""
 
+#: includes/class-block-bindings.php:1051
+msgid "Film"
+msgstr ""
+
+#. translators: %d: season number
+#: includes/class-block-bindings.php:1059
+#, php-format
+msgid "Season %d"
+msgstr ""
+
+#. translators: %d: episode number
+#: includes/class-block-bindings.php:1062
+#, php-format
+msgid "Episode %d"
+msgstr ""
+
+#: includes/class-block-bindings.php:1064
+msgid "TV"
+msgstr ""
+
 #. translators: 1: Current page, 2: Total pages
-#: includes/class-block-bindings.php:539
+#: includes/class-block-bindings.php:1089
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
 #. translators: %d: Progress percentage
-#: includes/class-block-bindings.php:544
+#: includes/class-block-bindings.php:1094
 #, php-format
 msgid "%d%% complete"
 msgstr ""
 
 #. translators: 1: Start date/time, 2: End time
-#: includes/class-block-bindings.php:562
+#: includes/class-block-bindings.php:1112
 #, php-format
 msgid "%1$s – %2$s"
 msgstr ""
 
 #. translators: 1: Rating value, 2: Maximum rating
-#: includes/class-block-bindings.php:572
+#: includes/class-block-bindings.php:1122
 #, php-format
 msgid "%1$s out of %2$s"
 msgstr ""
 
-#: includes/class-block-bindings.php:603
+#: includes/class-block-bindings.php:1164
 msgid "Not attending"
 msgstr ""
 
-#: includes/class-block-bindings.php:604
+#: includes/class-block-bindings.php:1165
 msgid "Maybe attending"
 msgstr ""
 
-#: includes/class-block-bindings.php:612
+#: includes/class-block-bindings.php:1172
+#: build/index.js:1
+msgid "To Watch"
+msgstr ""
+
+#: includes/class-block-bindings.php:1174
 #: includes/class-wrapped-stats.php:856
 #: build/index.js:1
 msgid "Watched"
+msgstr ""
+
+#: includes/class-block-bindings.php:1175
+#: build/index.js:1
+msgid "Rewatching"
 msgstr ""
 
 #. translators: 1: the entry's number in the list, 2: post title
@@ -5450,30 +5671,30 @@ msgid "M d"
 msgstr ""
 
 #. translators: %s: localized number of visible collection items.
-#: includes/class-collection-items.php:341
+#: includes/class-collection-items.php:418
 #, php-format
 msgid "%s item"
 msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-collection-items.php:464
+#: includes/class-collection-items.php:564
 msgid "Collection cabinet"
 msgstr ""
 
-#: includes/class-collection-items.php:465
+#: includes/class-collection-items.php:565
 msgid "A cabinet of ordered internal or external collection items."
 msgstr ""
 
-#: includes/class-collection-items.php:534
+#: includes/class-collection-items.php:634
 msgid "Get collection items"
 msgstr ""
 
-#: includes/class-collection-items.php:535
+#: includes/class-collection-items.php:635
 msgid "Return the visible ordered items in a collection."
 msgstr ""
 
-#: includes/class-collection-items.php:750
+#: includes/class-collection-items.php:850
 msgid "Newest item"
 msgstr ""
 
@@ -5603,7 +5824,7 @@ msgid "The artwork could not be fetched safely."
 msgstr ""
 
 #: includes/class-follow-archive.php:193
-#: includes/class-micropub-content-builder.php:1909
+#: includes/class-micropub-content-builder.php:1921
 msgid "Followed"
 msgstr ""
 
@@ -5636,12 +5857,32 @@ msgstr ""
 msgid "Follows as OPML"
 msgstr ""
 
-#: includes/class-import-manager.php:2054
+#: includes/class-game-activity.php:149
+msgid "Only a wish can be converted to an acquisition."
+msgstr ""
+
+#: includes/class-game-activity.php:154
+msgid "You can't convert this wish."
+msgstr ""
+
+#: includes/class-game-activity.php:166
+msgid "This wish is being converted. Try again in a moment."
+msgstr ""
+
+#: includes/class-game-ref.php:152
+msgid "The game this post is about: provider IDs, catalog record, classification, public snapshot and match."
+msgstr ""
+
+#: includes/class-game-ref.php:187
+msgid "The game this post is about."
+msgstr ""
+
+#: includes/class-import-manager.php:2066
 msgid "No imported posts found to re-sync."
 msgstr ""
 
 #. translators: 1: Updated count, 2: Skipped count
-#: includes/class-import-manager.php:2077
+#: includes/class-import-manager.php:2089
 #, php-format
 msgid "Re-synced %1$d posts, skipped %2$d."
 msgstr ""
@@ -5901,20 +6142,20 @@ msgid "Street address."
 msgstr ""
 
 #: includes/class-meta-fields.php:175
-#: includes/class-meta-fields.php:831
-#: includes/class-meta-fields.php:923
+#: includes/class-meta-fields.php:837
+#: includes/class-meta-fields.php:929
 msgid "City or locality."
 msgstr ""
 
 #: includes/class-meta-fields.php:181
-#: includes/class-meta-fields.php:837
-#: includes/class-meta-fields.php:929
+#: includes/class-meta-fields.php:843
+#: includes/class-meta-fields.php:935
 msgid "State, province, or region."
 msgstr ""
 
 #: includes/class-meta-fields.php:187
-#: includes/class-meta-fields.php:843
-#: includes/class-meta-fields.php:935
+#: includes/class-meta-fields.php:849
+#: includes/class-meta-fields.php:941
 msgid "Country name."
 msgstr ""
 
@@ -6042,477 +6283,493 @@ msgstr ""
 msgid "Episode title."
 msgstr ""
 
-#: includes/class-meta-fields.php:387
-msgid "Book or article title."
+#: includes/class-meta-fields.php:385
+msgid "When it was watched, as the card stores it."
 msgstr ""
 
 #: includes/class-meta-fields.php:393
-msgid "Book or article author."
+msgid "Book or article title."
 msgstr ""
 
 #: includes/class-meta-fields.php:399
-msgid "ISBN-13 of the book."
+msgid "Book or article author."
 msgstr ""
 
 #: includes/class-meta-fields.php:405
-msgid "Book cover image URL."
+msgid "ISBN-13 of the book."
 msgstr ""
 
 #: includes/class-meta-fields.php:411
+msgid "Book cover image URL."
+msgstr ""
+
+#: includes/class-meta-fields.php:417
 msgid "Reading status: to-read, reading, finished, or abandoned."
 msgstr ""
 
-#: includes/class-meta-fields.php:418
+#: includes/class-meta-fields.php:424
 msgid "Reading progress (percentage or page number)."
 msgstr ""
 
-#: includes/class-meta-fields.php:424
+#: includes/class-meta-fields.php:430
 msgid "Total number of pages."
 msgstr ""
 
-#: includes/class-meta-fields.php:430
+#: includes/class-meta-fields.php:436
 msgid "URL to the book or article."
 msgstr ""
 
-#: includes/class-meta-fields.php:436
+#: includes/class-meta-fields.php:442
 msgid "Publisher name."
 msgstr ""
 
-#: includes/class-meta-fields.php:442
+#: includes/class-meta-fields.php:448
 msgid "Publication date."
 msgstr ""
 
-#: includes/class-meta-fields.php:448
+#: includes/class-meta-fields.php:454
 msgid "Amazon Standard Identification Number."
 msgstr ""
 
-#: includes/class-meta-fields.php:454
+#: includes/class-meta-fields.php:460
 msgid "Rating for the book (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:460
+#: includes/class-meta-fields.php:466
 msgid "Date started reading."
 msgstr ""
 
-#: includes/class-meta-fields.php:466
+#: includes/class-meta-fields.php:472
 msgid "Date finished reading."
 msgstr ""
 
-#: includes/class-meta-fields.php:472
+#: includes/class-meta-fields.php:478
 msgid "Review or notes about the book."
 msgstr ""
 
-#: includes/class-meta-fields.php:481
+#: includes/class-meta-fields.php:487
 msgid "Title of the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:487
+#: includes/class-meta-fields.php:493
 msgid "Writers and artists of the comic, as authored text."
 msgstr ""
 
-#: includes/class-meta-fields.php:493
+#: includes/class-meta-fields.php:499
 msgid "Series the comic belongs to, including a drawn strip."
 msgstr ""
 
-#: includes/class-meta-fields.php:499
+#: includes/class-meta-fields.php:505
 msgid "Volume of the series."
 msgstr ""
 
-#: includes/class-meta-fields.php:505
+#: includes/class-meta-fields.php:511
 msgid "Issue or strip number within the series or volume."
 msgstr ""
 
-#: includes/class-meta-fields.php:511
+#: includes/class-meta-fields.php:517
 msgid "Publisher of the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:517
+#: includes/class-meta-fields.php:523
 msgid "Comic cover image URL."
 msgstr ""
 
-#: includes/class-meta-fields.php:523
+#: includes/class-meta-fields.php:529
 msgid "Alt text stored for the comic cover."
 msgstr ""
 
-#: includes/class-meta-fields.php:529
+#: includes/class-meta-fields.php:535
 msgid "URL where the comic can be found or read."
 msgstr ""
 
-#: includes/class-meta-fields.php:535
+#: includes/class-meta-fields.php:541
 msgid "Reading status: to-read, reading, finished, or abandoned. Empty when the post has no comic card."
 msgstr ""
 
-#: includes/class-meta-fields.php:542
+#: includes/class-meta-fields.php:548
 msgid "Rating for the comic (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:548
+#: includes/class-meta-fields.php:554
 msgid "Date started reading the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:554
+#: includes/class-meta-fields.php:560
 msgid "Date finished or set aside the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:560
+#: includes/class-meta-fields.php:566
 msgid "Review or notes about the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:566
+#: includes/class-meta-fields.php:572
 msgid "Metron issue ID for the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:572
+#: includes/class-meta-fields.php:578
 msgid "ISBN stored for the comic."
 msgstr ""
 
-#: includes/class-meta-fields.php:580
+#: includes/class-meta-fields.php:586
 msgid "Event start datetime (ISO 8601)."
 msgstr ""
 
-#: includes/class-meta-fields.php:586
+#: includes/class-meta-fields.php:592
 msgid "Event end datetime (ISO 8601)."
 msgstr ""
 
-#: includes/class-meta-fields.php:592
+#: includes/class-meta-fields.php:598
 msgid "Event location name or address."
 msgstr ""
 
-#: includes/class-meta-fields.php:598
+#: includes/class-meta-fields.php:604
 msgid "Event URL or registration link."
 msgstr ""
 
-#: includes/class-meta-fields.php:606
+#: includes/class-meta-fields.php:612
 msgid "Rating value (supports decimals like 3.5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:612
+#: includes/class-meta-fields.php:618
 msgid "Best possible rating (typically 5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:618
+#: includes/class-meta-fields.php:624
 msgid "Name of the reviewed item."
 msgstr ""
 
-#: includes/class-meta-fields.php:624
+#: includes/class-meta-fields.php:630
 msgid "URL of the reviewed item."
 msgstr ""
 
-#: includes/class-meta-fields.php:632
+#: includes/class-meta-fields.php:638
 msgid "Recipe yield (e.g., \"4 servings\")."
 msgstr ""
 
-#: includes/class-meta-fields.php:638
+#: includes/class-meta-fields.php:644
 msgid "Total recipe duration (ISO 8601 duration)."
 msgstr ""
 
-#: includes/class-meta-fields.php:646
+#: includes/class-meta-fields.php:652
 msgid "Name of the favorited item."
 msgstr ""
 
-#: includes/class-meta-fields.php:652
+#: includes/class-meta-fields.php:658
 msgid "URL of the favorited item."
 msgstr ""
 
-#: includes/class-meta-fields.php:658
+#: includes/class-meta-fields.php:664
 msgid "Rating for the favorited item (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:666
+#: includes/class-meta-fields.php:672
 msgid "Track name for jam."
 msgstr ""
 
-#: includes/class-meta-fields.php:672
+#: includes/class-meta-fields.php:678
 msgid "Artist name for jam."
 msgstr ""
 
-#: includes/class-meta-fields.php:678
+#: includes/class-meta-fields.php:684
 msgid "Album name for jam."
 msgstr ""
 
-#: includes/class-meta-fields.php:684
+#: includes/class-meta-fields.php:690
 msgid "Cover art URL for jam."
 msgstr ""
 
-#: includes/class-meta-fields.php:690
+#: includes/class-meta-fields.php:696
 msgid "URL to the track."
 msgstr ""
 
-#: includes/class-meta-fields.php:698
+#: includes/class-meta-fields.php:704
 msgid "Name of the wished item."
 msgstr ""
 
-#: includes/class-meta-fields.php:704
+#: includes/class-meta-fields.php:710
 msgid "URL of the wished item."
 msgstr ""
 
-#: includes/class-meta-fields.php:710
+#: includes/class-meta-fields.php:716
 msgid "Image URL of the wished item."
 msgstr ""
 
-#: includes/class-meta-fields.php:716
+#: includes/class-meta-fields.php:722
 msgid "Type of wish: book, movie, product, experience, etc."
 msgstr ""
 
-#: includes/class-meta-fields.php:722
+#: includes/class-meta-fields.php:728
 msgid "Priority level: low, medium, high."
 msgstr ""
 
-#: includes/class-meta-fields.php:731
+#: includes/class-meta-fields.php:737
 msgid "Emoji representing the mood."
 msgstr ""
 
-#: includes/class-meta-fields.php:737
+#: includes/class-meta-fields.php:743
 msgid "Text label for the mood (e.g., happy, tired, excited)."
 msgstr ""
 
-#: includes/class-meta-fields.php:743
+#: includes/class-meta-fields.php:749
 msgid "Mood identity from the plugin mood vocabulary (e.g., energized); empty for a label typed by hand."
 msgstr ""
 
-#: includes/class-meta-fields.php:749
+#: includes/class-meta-fields.php:755
 msgid "Mood rating on 1-5 scale."
 msgstr ""
 
-#: includes/class-meta-fields.php:757
+#: includes/class-meta-fields.php:763
 msgid "Name of the acquired item."
 msgstr ""
 
-#: includes/class-meta-fields.php:763
+#: includes/class-meta-fields.php:769
 msgid "URL of the acquired item."
 msgstr ""
 
-#: includes/class-meta-fields.php:769
+#: includes/class-meta-fields.php:775
 msgid "Image URL of the acquired item."
 msgstr ""
 
-#: includes/class-meta-fields.php:775
+#: includes/class-meta-fields.php:781
 msgid "Price paid for the item."
 msgstr ""
 
-#: includes/class-meta-fields.php:781
+#: includes/class-meta-fields.php:787
 msgid "Rating for the acquired item (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:789
+#: includes/class-meta-fields.php:795
 msgid "Name of the beverage."
 msgstr ""
 
-#: includes/class-meta-fields.php:795
+#: includes/class-meta-fields.php:801
 msgid "Type of drink: coffee, beer, wine, cocktail, tea, etc."
 msgstr ""
 
-#: includes/class-meta-fields.php:801
+#: includes/class-meta-fields.php:807
 msgid "Brewery, winery, or producer name."
 msgstr ""
 
-#: includes/class-meta-fields.php:807
+#: includes/class-meta-fields.php:813
 msgid "Photo URL of the drink."
 msgstr ""
 
-#: includes/class-meta-fields.php:813
+#: includes/class-meta-fields.php:819
 msgid "Rating for the drink (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:819
+#: includes/class-meta-fields.php:825
 msgid "Bar, cafe, or venue name."
 msgstr ""
 
-#: includes/class-meta-fields.php:825
-#: includes/class-meta-fields.php:917
+#: includes/class-meta-fields.php:831
+#: includes/class-meta-fields.php:923
 #: includes/class-venue-taxonomy.php:241
 #: includes/class-venue-taxonomy.php:311
 msgid "Street address of the venue."
 msgstr ""
 
-#: includes/class-meta-fields.php:849
-#: includes/class-meta-fields.php:941
+#: includes/class-meta-fields.php:855
+#: includes/class-meta-fields.php:947
 msgid "Geographic latitude of the venue."
 msgstr ""
 
-#: includes/class-meta-fields.php:855
-#: includes/class-meta-fields.php:947
+#: includes/class-meta-fields.php:861
+#: includes/class-meta-fields.php:953
 msgid "Geographic longitude of the venue."
 msgstr ""
 
-#: includes/class-meta-fields.php:861
+#: includes/class-meta-fields.php:867
 msgid "Tasting notes for the drink."
 msgstr ""
 
-#: includes/class-meta-fields.php:867
+#: includes/class-meta-fields.php:873
 msgid "When the drink was had."
 msgstr ""
 
-#: includes/class-meta-fields.php:873
+#: includes/class-meta-fields.php:879
 msgid "URL for the venue website."
 msgstr ""
 
-#: includes/class-meta-fields.php:881
+#: includes/class-meta-fields.php:887
 msgid "Name of the meal or dish."
 msgstr ""
 
-#: includes/class-meta-fields.php:887
+#: includes/class-meta-fields.php:893
 msgid "Type of meal: breakfast, lunch, dinner, snack."
 msgstr ""
 
-#: includes/class-meta-fields.php:893
+#: includes/class-meta-fields.php:899
 msgid "Restaurant or venue name (deprecated, use eat_location_name)."
 msgstr ""
 
-#: includes/class-meta-fields.php:899
+#: includes/class-meta-fields.php:905
 msgid "Photo URL of the meal."
 msgstr ""
 
-#: includes/class-meta-fields.php:905
+#: includes/class-meta-fields.php:911
 msgid "Rating for the meal (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:911
+#: includes/class-meta-fields.php:917
 msgid "Restaurant or venue name."
 msgstr ""
 
-#: includes/class-meta-fields.php:953
+#: includes/class-meta-fields.php:959
 msgid "Cuisine type (american, italian, etc.)."
 msgstr ""
 
-#: includes/class-meta-fields.php:959
+#: includes/class-meta-fields.php:965
 msgid "Notes about the meal."
 msgstr ""
 
-#: includes/class-meta-fields.php:965
+#: includes/class-meta-fields.php:971
 msgid "When the meal was eaten."
 msgstr ""
 
-#: includes/class-meta-fields.php:971
+#: includes/class-meta-fields.php:977
 msgid "Restaurant website URL."
 msgstr ""
 
-#: includes/class-meta-fields.php:985
+#: includes/class-meta-fields.php:991
 msgid "Platform: PC, PlayStation, Xbox, Nintendo, Mobile, Board Game, etc."
 msgstr ""
 
-#: includes/class-meta-fields.php:991
+#: includes/class-meta-fields.php:997
 msgid "Play status: playing, completed, abandoned, backlog."
 msgstr ""
 
-#: includes/class-meta-fields.php:998
+#: includes/class-meta-fields.php:1004
 msgid "Hours played."
 msgstr ""
 
-#: includes/class-meta-fields.php:1004
+#: includes/class-meta-fields.php:1010
 msgid "Game cover art URL."
 msgstr ""
 
-#: includes/class-meta-fields.php:1010
+#: includes/class-meta-fields.php:1016
 msgid "IGDB game ID."
 msgstr ""
 
-#: includes/class-meta-fields.php:1016
+#: includes/class-meta-fields.php:1022
 msgid "Steam app ID."
 msgstr ""
 
-#: includes/class-meta-fields.php:1022
+#: includes/class-meta-fields.php:1028
 msgid "BoardGameGeek game ID."
 msgstr ""
 
-#: includes/class-meta-fields.php:1028
+#: includes/class-meta-fields.php:1034
 msgid "RAWG.io game ID."
 msgstr ""
 
-#: includes/class-meta-fields.php:1034
+#: includes/class-meta-fields.php:1040
 msgid "Rating for the game (0-5)."
 msgstr ""
 
-#: includes/class-meta-fields.php:1040
+#: includes/class-meta-fields.php:1046
 msgid "Official website URL for the game."
 msgstr ""
 
-#: includes/class-meta-fields.php:1046
+#: includes/class-meta-fields.php:1052
 msgid "Purchase URL for the game."
 msgstr ""
 
-#: includes/class-meta-fields.php:1052
+#: includes/class-meta-fields.php:1058
 msgid "Review or notes about the game."
 msgstr ""
 
-#: includes/class-meta-fields.php:1058
+#: includes/class-meta-fields.php:1064
 msgid "URL to the game page."
 msgstr ""
 
-#: includes/class-meta-fields.php:1067
-msgid "What kind of craft the project is, in your own words."
+#: includes/class-meta-fields.php:1072
+msgid "Date the session was played, as YYYY-MM-DD."
 msgstr ""
 
-#: includes/class-meta-fields.php:1073
-msgid "Minutes spent on the project."
+#: includes/class-meta-fields.php:1078
+msgid "Length of the session in minutes."
 msgstr ""
 
-#: includes/class-meta-fields.php:1079
-msgid "Canonical JSON list of trip stops."
-msgstr ""
-
-#: includes/class-meta-fields.php:1085
-msgid "Canonical JSON list of itinerary legs."
+#: includes/class-meta-fields.php:1084
+msgid "Campaign or session label, such as \"Session 4\"."
 msgstr ""
 
 #: includes/class-meta-fields.php:1093
-msgid "Whether to syndicate to Last.fm."
+msgid "What kind of craft the project is, in your own words."
 msgstr ""
 
 #: includes/class-meta-fields.php:1099
-msgid "Whether to syndicate to Trakt."
+msgid "Minutes spent on the project."
 msgstr ""
 
 #: includes/class-meta-fields.php:1105
-msgid "Whether to syndicate to Foursquare."
+msgid "Canonical JSON list of trip stops."
 msgstr ""
 
-#: includes/class-meta-fields.php:1113
-msgid "URL of the presentation slide deck."
+#: includes/class-meta-fields.php:1111
+msgid "Canonical JSON list of itinerary legs."
 msgstr ""
 
 #: includes/class-meta-fields.php:1119
-msgid "URL of the presentation recording."
+msgid "Whether to syndicate to Last.fm."
 msgstr ""
 
 #: includes/class-meta-fields.php:1125
-msgid "Name of the event where the presentation appeared."
+msgid "Whether to syndicate to Trakt."
 msgstr ""
 
 #: includes/class-meta-fields.php:1131
+msgid "Whether to syndicate to Foursquare."
+msgstr ""
+
+#: includes/class-meta-fields.php:1139
+msgid "URL of the presentation slide deck."
+msgstr ""
+
+#: includes/class-meta-fields.php:1145
+msgid "URL of the presentation recording."
+msgstr ""
+
+#: includes/class-meta-fields.php:1151
+msgid "Name of the event where the presentation appeared."
+msgstr ""
+
+#: includes/class-meta-fields.php:1157
 msgid "URL of the event where the presentation appeared."
 msgstr ""
 
-#: includes/class-meta-fields.php:1137
+#: includes/class-meta-fields.php:1163
 msgid "Calendar integration that supplies the presentation event."
 msgstr ""
 
-#: includes/class-meta-fields.php:1143
+#: includes/class-meta-fields.php:1169
 msgid "Calendar event ID linked to the presentation."
 msgstr ""
 
-#: includes/class-meta-fields.php:1149
+#: includes/class-meta-fields.php:1175
 msgid "Type of presentation event."
 msgstr ""
 
-#: includes/class-micropub-content-builder.php:822
+#: includes/class-micropub-content-builder.php:834
 msgid "Jamming to"
 msgstr ""
 
-#: includes/class-micropub-content-builder.php:824
+#: includes/class-micropub-content-builder.php:836
 #: build/blocks.js:8
 msgid "Favorited"
 msgstr ""
 
-#: includes/class-micropub-content-builder.php:830
+#: includes/class-micropub-content-builder.php:842
 msgid "Wishing for"
 msgstr ""
 
-#: includes/class-micropub-content-builder.php:835
+#: includes/class-micropub-content-builder.php:847
 msgid "Issue for"
 msgstr ""
 
-#: includes/class-micropub-content-builder.php:837
+#: includes/class-micropub-content-builder.php:849
 msgid "Crafted"
 msgstr ""
 
@@ -6840,7 +7097,7 @@ msgstr ""
 #: includes/class-on-this-day.php:217
 #: includes/class-on-this-day.php:590
 #: includes/class-on-this-day.php:614
-#: includes/class-plugin.php:1391
+#: includes/class-plugin.php:1415
 #: assets/js/on-this-day-editor.js:65
 #: assets/js/on-this-day-editor.js:133
 msgid "On This Day"
@@ -6871,399 +7128,403 @@ msgstr[1] ""
 msgid "Refusing to write without an ids list. Run with dry_run first."
 msgstr ""
 
-#: includes/class-plugin.php:1358
+#: includes/class-play-session.php:57
+msgid "Who played and their scores. Private: only people who can edit the post see it."
+msgstr ""
+
+#: includes/class-plugin.php:1382
 msgid "Patterns for IndieWeb post kinds and reactions."
 msgstr ""
 
-#: includes/class-plugin.php:1392
+#: includes/class-plugin.php:1416
 msgid "Posts from earlier years on today’s month and day."
 msgstr ""
 
-#: includes/class-plugin.php:1397
+#: includes/class-plugin.php:1421
 msgid "Venue Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1398
+#: includes/class-plugin.php:1422
 msgid "Template for displaying venue taxonomy archives."
 msgstr ""
 
-#: includes/class-plugin.php:1404
+#: includes/class-plugin.php:1428
 msgid "Kind Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1405
+#: includes/class-plugin.php:1429
 msgid "Shelf layout for any post kind archive."
 msgstr ""
 
-#: includes/class-plugin.php:1409
+#: includes/class-plugin.php:1433
 msgid "Eat Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1410
+#: includes/class-plugin.php:1434
 msgid "Menu layout for the eat archive, grouped by cuisine."
 msgstr ""
 
-#: includes/class-plugin.php:1414
+#: includes/class-plugin.php:1438
 msgid "Check-in Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1415
+#: includes/class-plugin.php:1439
 msgid "Map and list of the check-ins on each archive page."
 msgstr ""
 
-#: includes/class-plugin.php:1419
+#: includes/class-plugin.php:1443
 msgid "Drink Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1420
+#: includes/class-plugin.php:1444
 msgid "Menu layout for the drink archive, grouped by drink type."
 msgstr ""
 
-#: includes/class-plugin.php:1424
+#: includes/class-plugin.php:1448
 msgid "Play Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1425
+#: includes/class-plugin.php:1449
 msgid "Play archive in sections: video games, board games, then other plays."
 msgstr ""
 
-#: includes/class-plugin.php:1429
+#: includes/class-plugin.php:1453
 msgid "Read Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1430
+#: includes/class-plugin.php:1454
 msgid "Read archive on shelves by reading status."
 msgstr ""
 
-#: includes/class-plugin.php:1434
+#: includes/class-plugin.php:1458
 msgid "Review Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1435
+#: includes/class-plugin.php:1459
 msgid "Review archive in sections by category."
 msgstr ""
 
-#: includes/class-plugin.php:1439
+#: includes/class-plugin.php:1463
 msgid "Chicken Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1440
+#: includes/class-plugin.php:1464
 msgid "Chicken archive in month sections, one line for each post."
 msgstr ""
 
-#: includes/class-plugin.php:1444
+#: includes/class-plugin.php:1468
 msgid "Photo Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1445
+#: includes/class-plugin.php:1469
 msgid "Photo archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1449
+#: includes/class-plugin.php:1473
 msgid "Favorite Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1450
+#: includes/class-plugin.php:1474
 msgid "Favorite archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1454
+#: includes/class-plugin.php:1478
 msgid "Acquisition Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1455
+#: includes/class-plugin.php:1479
 msgid "Acquisition archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1459
+#: includes/class-plugin.php:1483
 msgid "Repost Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1460
+#: includes/class-plugin.php:1484
 msgid "Repost archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1464
+#: includes/class-plugin.php:1488
 msgid "Article Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1465
+#: includes/class-plugin.php:1489
 msgid "Article archive as a contents page: month sections and reading time."
 msgstr ""
 
-#: includes/class-plugin.php:1470
+#: includes/class-plugin.php:1494
 msgid "Mood Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1471
+#: includes/class-plugin.php:1495
 msgid "A year of moods on a grid, one calendar year per page."
 msgstr ""
 
-#: includes/class-plugin.php:1475
+#: includes/class-plugin.php:1499
 msgid "Weather Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1476
+#: includes/class-plugin.php:1500
 msgid "One calendar month of weather per page."
 msgstr ""
 
-#: includes/class-plugin.php:1480
+#: includes/class-plugin.php:1504
 msgid "Exercise Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1481
+#: includes/class-plugin.php:1505
 msgid "Exercise archive as a training log: whole weeks of workouts on each page."
 msgstr ""
 
-#: includes/class-plugin.php:1485
+#: includes/class-plugin.php:1509
 msgid "Sleep Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1486
+#: includes/class-plugin.php:1510
 msgid "Sleep archive as one chart sheet per month."
 msgstr ""
 
-#: includes/class-plugin.php:1490
+#: includes/class-plugin.php:1514
 msgid "Craft Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1491
+#: includes/class-plugin.php:1515
 msgid "Craft archive on a pegboard, in sections by craft type."
 msgstr ""
 
-#: includes/class-plugin.php:1495
+#: includes/class-plugin.php:1519
 msgid "Note Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1496
+#: includes/class-plugin.php:1520
 msgid "Note archive as a board of notes, in sections by week."
 msgstr ""
 
-#: includes/class-plugin.php:1501
+#: includes/class-plugin.php:1525
 msgid "Video Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1502
+#: includes/class-plugin.php:1526
 msgid "Video archive in sections by year."
 msgstr ""
 
-#: includes/class-plugin.php:1506
+#: includes/class-plugin.php:1530
 msgid "Audio Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1507
+#: includes/class-plugin.php:1531
 msgid "Audio archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1511
+#: includes/class-plugin.php:1535
 msgid "Jam Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1512
+#: includes/class-plugin.php:1536
 msgid "Jam archive in month sections, with the newest jam featured on the first page."
 msgstr ""
 
-#: includes/class-plugin.php:1516
+#: includes/class-plugin.php:1540
 msgid "Podcast Listens Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1517
+#: includes/class-plugin.php:1541
 msgid "Podcast listens in sections by show, a view of the listen archive."
 msgstr ""
 
-#: includes/class-plugin.php:1521
+#: includes/class-plugin.php:1545
 msgid "Wish Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1522
+#: includes/class-plugin.php:1546
 msgid "Wish archive in sections by type, high priority first."
 msgstr ""
 
-#: includes/class-plugin.php:1526
+#: includes/class-plugin.php:1550
 msgid "Question Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1527
+#: includes/class-plugin.php:1551
 msgid "Question archive in sections: answered, then waiting for an answer."
 msgstr ""
 
-#: includes/class-plugin.php:1531
+#: includes/class-plugin.php:1555
 msgid "Comics Drawn Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1532
+#: includes/class-plugin.php:1556
 msgid "Drawn comics in sections by series, a view of the comics archive."
 msgstr ""
 
-#: includes/class-plugin.php:1536
+#: includes/class-plugin.php:1560
 msgid "Collection Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1537
+#: includes/class-plugin.php:1561
 msgid "Collection archive: one cabinet per collection with its item count."
 msgstr ""
 
-#: includes/class-plugin.php:1541
+#: includes/class-plugin.php:1565
 msgid "Issue Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1542
+#: includes/class-plugin.php:1566
 msgid "Issue archive in sections by repository, with waiting issues before picked-up ones."
 msgstr ""
 
-#: includes/class-plugin.php:1546
+#: includes/class-plugin.php:1570
 msgid "Quote Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1547
+#: includes/class-plugin.php:1571
 msgid "Quote archive as a commonplace book: quotes by author, with a source-work index."
 msgstr ""
 
-#: includes/class-plugin.php:1551
+#: includes/class-plugin.php:1575
 msgid "Event Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1552
+#: includes/class-plugin.php:1576
 msgid "Event archive showing the My Calendar calendar."
 msgstr ""
 
-#: includes/class-plugin.php:1556
+#: includes/class-plugin.php:1580
 msgid "Trip Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1557
+#: includes/class-plugin.php:1581
 msgid "Trip archive: a route map and trips by year."
 msgstr ""
 
-#: includes/class-plugin.php:1561
+#: includes/class-plugin.php:1585
 msgid "Itinerary Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1562
+#: includes/class-plugin.php:1586
 msgid "Itinerary archive: a route map and itineraries by year."
 msgstr ""
 
-#: includes/class-plugin.php:1566
+#: includes/class-plugin.php:1590
 msgid "Presentation Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1567
+#: includes/class-plugin.php:1591
 msgid "Presentation archive as a badge wall: talks grouped by year, with event and type."
 msgstr ""
 
-#: includes/class-plugin.php:1571
+#: includes/class-plugin.php:1595
 msgid "RSVP Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1572
+#: includes/class-plugin.php:1596
 msgid "RSVP archive in two groups: upcoming events soonest first, then past events latest first."
 msgstr ""
 
-#: includes/class-plugin.php:1576
+#: includes/class-plugin.php:1600
 msgid "Follow Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1577
+#: includes/class-plugin.php:1601
 msgid "Follows A to Z with a first-letter index and an OPML link."
 msgstr ""
 
-#: includes/class-plugin.php:1581
+#: includes/class-plugin.php:1605
 msgid "Tag Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1582
+#: includes/class-plugin.php:1606
 msgid "Tag archive as label sheets: each post once, under its first label."
 msgstr ""
 
 #. translators: %s: Post Kinds plugin name
-#: includes/class-plugin.php:1744
+#: includes/class-plugin.php:1768
 #, php-format
 msgid "Post Kinds for IndieWeb in Block Themes cannot run while %s is active. These plugins provide the same functionality - Post Kinds for IndieWeb in Block Themes is the block editor successor to Post Kinds. Please deactivate one of them."
 msgstr ""
 
 #. translators: %s: IndieBlocks plugin link
-#: includes/class-plugin.php:1795
+#: includes/class-plugin.php:1819
 #, php-format
 msgid "Post Kinds for IndieWeb in Block Themes works best with %s installed. While not required, IndieBlocks provides essential blocks for bookmarks, likes, replies, and more."
 msgstr ""
 
-#: includes/class-post-type.php:70
+#: includes/class-post-type.php:96
 msgctxt "post type general name"
 msgid "Reactions"
 msgstr ""
 
-#: includes/class-post-type.php:71
+#: includes/class-post-type.php:97
 msgctxt "post type singular name"
 msgid "Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:72
+#: includes/class-post-type.php:98
 msgctxt "admin menu"
 msgid "Reactions"
 msgstr ""
 
-#: includes/class-post-type.php:73
+#: includes/class-post-type.php:99
 msgctxt "add new on admin bar"
 msgid "Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:74
+#: includes/class-post-type.php:100
 msgid "Add New"
 msgstr ""
 
-#: includes/class-post-type.php:75
+#: includes/class-post-type.php:101
 msgid "Add New Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:76
+#: includes/class-post-type.php:102
 msgid "New Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:77
+#: includes/class-post-type.php:103
 msgid "Edit Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:78
+#: includes/class-post-type.php:104
 msgid "View Reaction"
 msgstr ""
 
-#: includes/class-post-type.php:79
+#: includes/class-post-type.php:105
 msgid "All Reactions"
 msgstr ""
 
-#: includes/class-post-type.php:80
+#: includes/class-post-type.php:106
 msgid "Search Reactions"
 msgstr ""
 
-#: includes/class-post-type.php:81
+#: includes/class-post-type.php:107
 msgid "Parent Reaction:"
 msgstr ""
 
-#: includes/class-post-type.php:82
+#: includes/class-post-type.php:108
 msgid "No reactions found."
 msgstr ""
 
-#: includes/class-post-type.php:83
+#: includes/class-post-type.php:109
 msgid "No reactions found in Trash."
 msgstr ""
 
-#: includes/class-post-type.php:84
+#: includes/class-post-type.php:110
 msgid "Reaction Archives"
 msgstr ""
 
-#: includes/class-post-type.php:85
+#: includes/class-post-type.php:111
 msgid "Filter reactions list"
 msgstr ""
 
-#: includes/class-post-type.php:86
+#: includes/class-post-type.php:112
 msgid "Reactions list navigation"
 msgstr ""
 
-#: includes/class-post-type.php:87
+#: includes/class-post-type.php:113
 msgid "Reactions list"
 msgstr ""
 
-#: includes/class-post-type.php:92
+#: includes/class-post-type.php:118
 msgid "Imported reactions from external services."
 msgstr ""
 
@@ -7554,167 +7815,163 @@ msgstr ""
 msgid "URL to check for oEmbed support"
 msgstr ""
 
-#: includes/class-rest-api.php:950
+#: includes/class-rest-api.php:981
 msgid "A URL is required."
 msgstr ""
 
-#: includes/class-rest-api.php:961
+#: includes/class-rest-api.php:992
 msgid "Too many lookups. Try again in a few minutes."
 msgstr ""
 
-#: includes/class-rest-api.php:1120
-#: includes/class-rest-api.php:1463
-#: includes/class-rest-api.php:3158
+#: includes/class-rest-api.php:1151
+#: includes/class-rest-api.php:1494
+#: includes/class-rest-api.php:3212
 msgid "URL is required."
 msgstr ""
 
-#: includes/class-rest-api.php:1131
+#: includes/class-rest-api.php:1162
 msgid "Could not extract music info from this URL. Try a direct track or album URL."
 msgstr ""
 
-#: includes/class-rest-api.php:1388
+#: includes/class-rest-api.php:1419
 msgid "Paste a Spotify track URL to auto-fill metadata."
 msgstr ""
 
-#: includes/class-rest-api.php:1474
+#: includes/class-rest-api.php:1505
 msgid "Could not extract movie/TV info from this URL. Try IMDB, TMDB, or Trakt URLs."
 msgstr ""
 
-#: includes/class-rest-api.php:1554
+#: includes/class-rest-api.php:1585
 msgid "IMDB lookup requires TMDB to be enabled. Enable TMDB in Settings > API Connections."
 msgstr ""
 
-#: includes/class-rest-api.php:1560
+#: includes/class-rest-api.php:1591
 msgid "IMDB lookup requires TMDB API credentials. Add your TMDB API Read Access Token in Settings > API Connections."
 msgstr ""
 
 #. translators: %s: Error message
-#: includes/class-rest-api.php:1589
+#: includes/class-rest-api.php:1620
 #, php-format
 msgid "TMDB API request failed: %s"
 msgstr ""
 
-#: includes/class-rest-api.php:1602
+#: includes/class-rest-api.php:1633
 msgid "Unknown API error"
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: Error message
-#: includes/class-rest-api.php:1607
+#: includes/class-rest-api.php:1638
 #, php-format
 msgid "TMDB API error (%1$d): %2$s"
 msgstr ""
 
-#: includes/class-rest-api.php:1617
+#: includes/class-rest-api.php:1648
 msgid "API returned an error"
 msgstr ""
 
 #. translators: %s: Error message
-#: includes/class-rest-api.php:1622
+#: includes/class-rest-api.php:1653
 #, php-format
 msgid "TMDB error: %s"
 msgstr ""
 
 #. translators: %s: IMDB ID
-#: includes/class-rest-api.php:1646
+#: includes/class-rest-api.php:1677
 #, php-format
 msgid "No movie or TV show found for IMDB ID: %s"
 msgstr ""
 
-#: includes/class-rest-api.php:1995
+#: includes/class-rest-api.php:2026
 msgid "Either search query (q) or game ID (id) is required."
 msgstr ""
 
-#: includes/class-rest-api.php:2008
-#: includes/class-rest-api.php:2045
+#: includes/class-rest-api.php:2056
+#: includes/class-rest-api.php:2093
 msgid "RAWG API is not configured. Add your API key in Settings > API Connections."
 msgstr ""
 
-#: includes/class-rest-api.php:2018
-#: includes/class-rest-api.php:2055
+#: includes/class-rest-api.php:2066
+#: includes/class-rest-api.php:2103
 msgid "BoardGameGeek API is not configured. Add your API token in Settings > Reactions > API Connections."
 msgstr ""
 
-#: includes/class-rest-api.php:2031
-msgid "Game not found."
-msgstr ""
-
-#: includes/class-rest-api.php:2117
+#: includes/class-rest-api.php:2171
 msgid "Provide a Metron ID, UPC, or comic series name."
 msgstr ""
 
-#: includes/class-rest-api.php:2126
+#: includes/class-rest-api.php:2180
 msgid "Add a Metron API token in Settings → APIs."
 msgstr ""
 
-#: includes/class-rest-api.php:2145
+#: includes/class-rest-api.php:2199
 msgid "Comic lookup failed."
 msgstr ""
 
-#: includes/class-rest-api.php:2172
+#: includes/class-rest-api.php:2226
 msgid "Provide either address or lat/lng coordinates."
 msgstr ""
 
-#: includes/class-rest-api.php:2203
-#: includes/class-rest-api.php:2250
-#: includes/class-rest-api.php:2297
+#: includes/class-rest-api.php:2257
+#: includes/class-rest-api.php:2304
+#: includes/class-rest-api.php:2351
 msgid "Please wait a moment before searching again."
 msgstr ""
 
-#: includes/class-rest-api.php:2238
+#: includes/class-rest-api.php:2292
 msgid "Invalid coordinates provided."
 msgstr ""
 
-#: includes/class-rest-api.php:2264
+#: includes/class-rest-api.php:2318
 msgid "No location found for these coordinates."
 msgstr ""
 
-#: includes/class-rest-api.php:2311
+#: includes/class-rest-api.php:2365
 msgid "Foursquare API is not configured. Please add your API key in Settings > APIs."
 msgstr ""
 
-#: includes/class-rest-api.php:2325
+#: includes/class-rest-api.php:2379
 msgid "Provide either a search query or lat/lon coordinates."
 msgstr ""
 
-#: includes/class-rest-api.php:2357
+#: includes/class-rest-api.php:2411
 msgid "Invalid content type."
 msgstr ""
 
-#: includes/class-rest-api.php:2434
+#: includes/class-rest-api.php:2488
 msgid "Import started."
 msgstr ""
 
-#: includes/class-rest-api.php:2462
+#: includes/class-rest-api.php:2516
 msgid "Import job not found."
 msgstr ""
 
-#: includes/class-rest-api.php:2485
+#: includes/class-rest-api.php:2539
 msgid "Could not cancel import."
 msgstr ""
 
-#: includes/class-rest-api.php:2577
+#: includes/class-rest-api.php:2631
 msgid "Missing OAuth code or state. Please try connecting again."
 msgstr ""
 
-#: includes/class-rest-api.php:2588
+#: includes/class-rest-api.php:2642
 msgid "Invalid OAuth state. Please try again."
 msgstr ""
 
-#: includes/class-rest-api.php:2599
-#: includes/class-rest-api.php:2645
-#: includes/class-rest-api.php:2841
+#: includes/class-rest-api.php:2653
+#: includes/class-rest-api.php:2699
+#: includes/class-rest-api.php:2895
 msgid "Unknown service."
 msgstr ""
 
-#: includes/class-rest-api.php:2690
+#: includes/class-rest-api.php:2744
 msgid "Connection revoked."
 msgstr ""
 
-#: includes/class-rest-api.php:2851
+#: includes/class-rest-api.php:2905
 msgid "Connection failed."
 msgstr ""
 
-#: includes/class-rest-api.php:2938
+#: includes/class-rest-api.php:2992
 msgid "Webhook secret regenerated."
 msgstr ""
 
@@ -7724,7 +7981,7 @@ msgid "Review entry"
 msgstr ""
 
 #: includes/class-review-archive.php:166
-#: includes/class-review-archive.php:352
+#: includes/class-review-archive.php:401
 #: assets/js/four-stars-editor.js:44
 #: assets/js/four-stars-editor.js:55
 #: assets/js/four-stars-editor.js:119
@@ -8383,39 +8640,39 @@ msgstr ""
 msgid "%1$d hr %2$d min"
 msgstr ""
 
-#: includes/functions-play.php:103
+#: includes/functions-play.php:133
 msgid "Video games"
 msgstr ""
 
-#: includes/functions-play.php:104
+#: includes/functions-play.php:134
 msgid "Board games"
 msgstr ""
 
-#: includes/functions-play.php:195
+#: includes/functions-play.php:406
 #: build/blocks.js:7
 #: build/index.js:1
 msgid "Wishlist"
 msgstr ""
 
 #. translators: %s: hours played, a number that may have decimals.
-#: includes/functions-play.php:224
+#: includes/functions-play.php:435
 #, php-format
 msgid "%s hour played"
 msgid_plural "%s hours played"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/functions-play.php:249
+#: includes/functions-play.php:460
 #: build/blocks.js:7
 msgid "View on BGG"
 msgstr ""
 
-#: includes/functions-play.php:250
+#: includes/functions-play.php:461
 #: build/blocks.js:7
 msgid "View on RAWG"
 msgstr ""
 
-#: includes/functions-play.php:251
+#: includes/functions-play.php:462
 #: build/blocks.js:7
 msgid "View on Steam"
 msgstr ""
@@ -8683,11 +8940,49 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
-#: includes/integrations/class-wp-recipe-maker.php:476
+#: includes/integrations/class-daymark-marks.php:199
+msgid "How Post Kinds treats Daymark Marks: classification, kind archive membership and microformats owner."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:99
+msgid "Creating Games Collector records is off. Turn on the \"games_collector_catalog_writes\" setting to create drafts from Post Kinds."
+msgstr ""
+
+#. translators: 1: supported Games Collector version, 2: active version or "none".
+#: includes/integrations/class-games-collector-writer.php:111
+#, php-format
+msgid "Creating Games Collector records needs Games Collector %1$s. Active version: %2$s."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:113
+msgid "none"
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:123
+msgid "Games Collector is active, but its game post type isn't registered. Check that Games Collector loaded its libraries."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:131
+msgid "You can't create Games Collector records."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:163
+msgid "A catalog write needs its source activity ID or client UUID."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:179
+msgid "A catalog record needs a title."
+msgstr ""
+
+#: includes/integrations/class-games-collector-writer.php:390
+msgid "This catalog record is being created. Try again in a moment."
+msgstr ""
+
+#: includes/integrations/class-wp-recipe-maker.php:481
 msgid "This post contains a recipe. Consider setting the post kind to \\\"Recipe\\\"."
 msgstr ""
 
-#: includes/integrations/class-wp-recipe-maker.php:482
+#: includes/integrations/class-wp-recipe-maker.php:487
 msgid "Set Recipe Kind"
 msgstr ""
 
@@ -8861,6 +9156,27 @@ msgstr ""
 msgid "Track your reading progress on a book."
 msgstr ""
 
+#: patterns/read-summary-list.php:29
+#: build/blocks.js:2
+msgid "Book title"
+msgstr ""
+
+#: patterns/read-summary-list.php:30
+msgid "Book author"
+msgstr ""
+
+#: patterns/read-summary-list.php:31
+msgid "Reading status"
+msgstr ""
+
+#: patterns/read-summary-list.php:54
+msgid "Read Summary List"
+msgstr ""
+
+#: patterns/read-summary-list.php:55
+msgid "Book title, author and reading status as a list, filled from the post’s Read details."
+msgstr ""
+
 #: patterns/read-with-kindle-preview.php:28
 msgid "Read post with Kindle preview"
 msgstr ""
@@ -8883,6 +9199,26 @@ msgstr ""
 
 #: patterns/watch-log.php:27
 msgid "Log a film or TV show you watched."
+msgstr ""
+
+#: patterns/watch-summary-list.php:29
+msgid "Watch title"
+msgstr ""
+
+#: patterns/watch-summary-list.php:30
+msgid "Watch year"
+msgstr ""
+
+#: patterns/watch-summary-list.php:31
+msgid "Watch status"
+msgstr ""
+
+#: patterns/watch-summary-list.php:54
+msgid "Watch Summary List"
+msgstr ""
+
+#: patterns/watch-summary-list.php:55
+msgid "Title, year and watch status as a list, filled from the post’s Watch details."
 msgstr ""
 
 #. translators: 1: Required PHP version, 2: Current PHP version
@@ -9720,10 +10056,6 @@ msgid "Check if this is a rewatch."
 msgstr ""
 
 #: build/blocks.js:2
-msgid "Watched At"
-msgstr ""
-
-#: build/blocks.js:2
 msgid "Set watched date/time"
 msgstr ""
 
@@ -9777,6 +10109,30 @@ msgstr ""
 
 #: build/blocks.js:2
 msgid "Search Movies & TV"
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Applies to every screen size. To set a mobile value, choose Mobile in the View menu, then turn on Responsive styles."
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Applies to the Mobile view only."
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Applies to the Tablet view only."
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Card spacing"
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Theme default"
+msgstr ""
+
+#: build/blocks.js:2
+msgid "Custom (set in Padding)"
 msgstr ""
 
 #: build/blocks.js:2
@@ -9853,10 +10209,6 @@ msgstr ""
 
 #: build/blocks.js:2
 msgid "Reading"
-msgstr ""
-
-#: build/blocks.js:2
-msgid "Book title"
 msgstr ""
 
 #: build/blocks.js:2
@@ -10838,6 +11190,10 @@ msgid "In reply to"
 msgstr ""
 
 #: build/blocks.js:8
+msgid "Reply target URL"
+msgstr ""
+
+#: build/blocks.js:8
 msgid "Search for a song…"
 msgstr ""
 
@@ -11548,11 +11904,6 @@ msgid "Change"
 msgstr ""
 
 #: build/blocks.js:10
-#: build/index.js:1
-msgid "Media Type"
-msgstr ""
-
-#: build/blocks.js:10
 msgid "Search for media to embed information about a book, movie, or music."
 msgstr ""
 
@@ -11777,14 +12128,6 @@ msgid "e.g. Breaking Bad"
 msgstr ""
 
 #: build/index.js:1
-msgid "To Watch"
-msgstr ""
-
-#: build/index.js:1
-msgid "Rewatching"
-msgstr ""
-
-#: build/index.js:1
 msgid "Spoilers"
 msgstr ""
 
@@ -12000,6 +12343,80 @@ msgstr ""
 
 #: build/index.js:3
 msgid "Add a written transcript for audio content."
+msgstr ""
+
+#: build/index.js:3
+msgid "AI readiness could not be checked."
+msgstr ""
+
+#: build/index.js:3
+msgid "The cited URL changed. Ask for suggestions again."
+msgstr ""
+
+#: build/index.js:3
+msgid "AI suggestions"
+msgstr ""
+
+#: build/index.js:3
+msgid "Connect a provider in Settings > Connectors"
+msgstr ""
+
+#: build/index.js:3
+msgid "Asking for suggestions…"
+msgstr ""
+
+#. translators: %d: number of suggestions.
+#: build/index.js:4
+#, js-format
+msgid "%d suggestion ready. Filled fields keep your entries."
+msgid_plural "%d suggestions ready. Filled fields keep your entries."
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/index.js:4
+msgid "No suggestions came back."
+msgstr ""
+
+#: build/index.js:4
+msgid "Suggestions could not be loaded."
+msgstr ""
+
+#: build/index.js:4
+msgid "Suggest citation details"
+msgstr ""
+
+#: build/index.js:4
+msgid "Add the cited URL first."
+msgstr ""
+
+#: build/index.js:4
+msgid "Applied."
+msgstr ""
+
+#: build/index.js:4
+msgid "Kept your entry."
+msgstr ""
+
+#. translators: %s: citation field label.
+#: build/index.js:5
+#, js-format
+msgid "%s applied."
+msgstr ""
+
+#. translators: %s: citation field label.
+#: build/index.js:6
+#, js-format
+msgid "%s kept your entry."
+msgstr ""
+
+#. translators: %s: citation field label.
+#: build/index.js:7
+#, js-format
+msgid "Apply suggested %s"
+msgstr ""
+
+#: build/index.js:7
+msgid "Apply"
 msgstr ""
 
 #: build/blocks/acquisition-card/block.json
