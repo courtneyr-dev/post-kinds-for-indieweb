@@ -1,13 +1,53 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="Post Kinds for IndieWeb">
-  <title>Post Kinds for IndieWeb - plugin icon (pine-framed overlapping IndieWeb kind cards)</title>
+  <title>Post Kinds for IndieWeb - plugin icon (multi-directional IndieWeb trail signpost)</title>
   <rect width="256" height="256" fill="#1c2e25"></rect>
   <rect x="14" y="14" width="228" height="228" rx="10" fill="none" stroke="#faf6ec" stroke-width="5" opacity="0.26"></rect>
-  <!-- Back lower-left IndieWeb card in warm orange with a uniform 12px cutout channel -->
-  <path d="M 62 96 H 84 V 142 A 30 30 0 0 0 114 172 H 160 V 194 A 18 18 0 0 1 142 212 H 62 A 18 18 0 0 1 44 194 V 114 A 18 18 0 0 1 62 96 Z" fill="#e66420"></path>
-  <!-- Front upper-right kind card in ivory with IndieWeb node cutout and three pointed trail planks -->
-  <rect x="96" y="44" width="116" height="116" rx="18" fill="#faf6ec"></rect>
-  <circle cx="122" cy="70" r="10" fill="#1c2e25"></circle>
-  <path d="M 142 61 H 184 L 195 70 L 184 79 H 142 Z" fill="#1c2e25"></path>
-  <path d="M 112 92 H 184 L 196 102 L 184 112 H 112 Z" fill="#e66420"></path>
-  <path d="M 112 124 H 166 L 178 133 L 166 142 H 112 Z" fill="#2a4a39"></path>
+  <defs>
+    <mask id="post-cut">
+      <rect x="0" y="0" width="256" height="256" fill="white"></rect>
+      <g transform="translate(128 62) rotate(-7.5)">
+        <path d="M -32 -13 H 66 L 82 0 L 66 13 H -32 Z" fill="black" stroke="black" stroke-width="7" stroke-linejoin="round"></path>
+      </g>
+      <g transform="translate(128 105) rotate(8.5)">
+        <path d="M 32 -13 H -64 L -80 0 L -64 13 H 32 Z" fill="black" stroke="black" stroke-width="7" stroke-linejoin="round"></path>
+      </g>
+      <g transform="translate(128 148) rotate(-6.5)">
+        <path d="M -32 -13 H 68 L 84 0 L 68 13 H -32 Z" fill="black" stroke="black" stroke-width="7" stroke-linejoin="round"></path>
+      </g>
+      <g transform="translate(128 189) rotate(2.5)">
+        <path d="M 32 -13 H -66 L -82 0 L -66 13 H 32 Z" fill="black" stroke="black" stroke-width="7" stroke-linejoin="round"></path>
+      </g>
+    </mask>
+  </defs>
+  <path d="M 123 32 H 133 L 137 37 V 224 H 119 V 37 Z" fill="#e66420" mask="url(#post-cut)"></path>
+  <!-- Plank 1: top right, ivory with dark pine node and bar -->
+  <g transform="translate(128 62) rotate(-7.5)">
+    <path d="M -32 -13 H 66 L 82 0 L 66 13 H -32 Z" fill="#faf6ec"></path>
+    <circle cx="0" cy="-7" r="2.2" fill="#1c2e25"></circle>
+    <circle cx="0" cy="7" r="2.2" fill="#1c2e25"></circle>
+    <circle cx="20" cy="0" r="5.5" fill="#1c2e25"></circle>
+    <rect x="31" y="-3.5" width="30" height="7" rx="3.5" fill="#1c2e25"></rect>
+  </g>
+  <!-- Plank 2: second left, forest green with ivory rim, bolts, and bar -->
+  <g transform="translate(128 105) rotate(8.5)">
+    <path d="M 32 -13 H -64 L -80 0 L -64 13 H 32 Z" fill="#2a4a39" stroke="#faf6ec" stroke-width="3" stroke-linejoin="round"></path>
+    <circle cx="0" cy="-7" r="2.2" fill="#faf6ec"></circle>
+    <circle cx="0" cy="7" r="2.2" fill="#faf6ec"></circle>
+    <rect x="-56" y="-3.5" width="42" height="7" rx="3.5" fill="#faf6ec"></rect>
+  </g>
+  <!-- Plank 3: third right, ivory with dark pine bolts and orange bar -->
+  <g transform="translate(128 148) rotate(-6.5)">
+    <path d="M -32 -13 H 68 L 84 0 L 68 13 H -32 Z" fill="#faf6ec"></path>
+    <circle cx="0" cy="-7" r="2.2" fill="#1c2e25"></circle>
+    <circle cx="0" cy="7" r="2.2" fill="#1c2e25"></circle>
+    <rect x="14" y="-3.5" width="46" height="7" rx="3.5" fill="#e66420"></rect>
+  </g>
+  <!-- Plank 4: fourth left, forest green with ivory rim, bolts, node, and bar -->
+  <g transform="translate(128 189) rotate(2.5)">
+    <path d="M 32 -13 H -66 L -82 0 L -66 13 H 32 Z" fill="#2a4a39" stroke="#faf6ec" stroke-width="3" stroke-linejoin="round"></path>
+    <circle cx="0" cy="-7" r="2.2" fill="#faf6ec"></circle>
+    <circle cx="0" cy="7" r="2.2" fill="#faf6ec"></circle>
+    <circle cx="-20" cy="0" r="5.5" fill="#faf6ec"></circle>
+    <rect x="-60" y="-3.5" width="29" height="7" rx="3.5" fill="#faf6ec"></rect>
+  </g>
 </svg>
