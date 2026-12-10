@@ -601,19 +601,63 @@ final class Public_Eligibility {
 
 		// Matches only the one relationship query core's _pad_term_counts() runs; every other query
 		// returns unchanged. If core changes that SQL, nothing matches and counts fall back to core's.
-		$prefix = "SELECT object_id, term_taxonomy_id FROM {$wpdb->term_relationships} INNER JOIN {$wpdb->posts} ON object_id = ID WHERE term_taxonomy_id IN (";
-		if ( ! str_starts_with( $query, $prefix ) ) {
-			return $query;
+		// WordPress <= 7.2 emits one line; WordPress 7.3+ (trunk) uses a multiline $wpdb->prepare().
+		$single_prefix = "SELECT object_id, term_taxonomy_id FROM {$wpdb->term_relationships} INNER JOIN {$wpdb->posts} ON object_id = ID WHERE term_taxonomy_id IN (";
+		$is_multiline  = false;
+		if ( str_starts_with( $query, $single_prefix ) ) {
+			$tail = substr( $query, strlen( $single_prefix ) );
+		} else {
+			$multiline_prefix = '/^\r?\n[ \t]+SELECT object_id, term_taxonomy_id\r?\n[ \t]+FROM '
+				. preg_quote( $wpdb->term_relationships, '/' )
+				. '\r?\n[ \t]+INNER JOIN '
+				. preg_quote( $wpdb->posts, '/' )
+				. '\r?\n[ \t]+ON object_id = ID\r?\n[ \t]+WHERE term_taxonomy_id IN \( /';
+			if ( 1 !== preg_match( $multiline_prefix, $query, $prefix_match ) ) {
+				return $query;
+			}
+			$is_multiline = true;
+			$tail         = substr( $query, strlen( $prefix_match[0] ) );
 		}
-		$tail = substr( $query, strlen( $prefix ) );
+
 		// strspn() has no backtracking limit, so a list of any length parses (a regex hit PCRE's JIT
 		// stack limit at 8,192 IDs and silently fell back to unfiltered counts).
-		$id_length = strspn( $tail, '0123456789,' );
-		$id_list   = substr( $tail, 0, $id_length );
-		if ( '' === $id_list || ',' === $id_list[0] || str_ends_with( $id_list, ',' ) || str_contains( $id_list, ',,' ) ) {
-			return $query;
+		if ( $is_multiline ) {
+			$raw_length = strspn( $tail, '0123456789, ' );
+			if ( $raw_length < 2 || ' ' !== $tail[ $raw_length - 1 ] ) {
+				return $query;
+			}
+			$id_length = $raw_length - 1;
+			$id_list   = substr( $tail, 0, $id_length );
+			if (
+				'' === $id_list
+				|| ' ' === $id_list[0]
+				|| ' ' === $id_list[ $id_length - 1 ]
+				|| str_contains( $id_list, ' ,' )
+				|| str_contains( $id_list, '  ' )
+			) {
+				return $query;
+			}
+			$normalized_ids = str_replace( ', ', ',', $id_list );
+			if (
+				str_contains( $normalized_ids, ' ' )
+				|| ',' === $normalized_ids[0]
+				|| str_ends_with( $normalized_ids, ',' )
+				|| str_contains( $normalized_ids, ',,' )
+			) {
+				return $query;
+			}
+		} else {
+			$id_length = strspn( $tail, '0123456789,' );
+			$id_list   = substr( $tail, 0, $id_length );
+			if ( '' === $id_list || ',' === $id_list[0] || str_ends_with( $id_list, ',' ) || str_contains( $id_list, ',,' ) ) {
+				return $query;
+			}
 		}
-		if ( 1 !== preg_match( "/^\\) AND post_type IN \\('[^']+'(?:, '[^']+')*\\) AND post_status = 'publish'$/D", substr( $tail, $id_length ) ) ) {
+
+		$suffix_pattern = $is_multiline
+			? '/^ \)\r?\n[ \t]+AND post_type IN \( \'[^\'\\\\\r\n]+\'(?:, ?\'[^\'\\\\\r\n]+\')* \)\r?\n[ \t]+AND post_status = \'publish\'\r?\n[ \t]+$/D'
+			: '/^\) AND post_type IN \(\'[^\'\\\\\r\n]+\'(?:, \'[^\'\\\\\r\n]+\')*\) AND post_status = \'publish\'$/D';
+		if ( 1 !== preg_match( $suffix_pattern, substr( $tail, $id_length ) ) ) {
 			return $query;
 		}
 
