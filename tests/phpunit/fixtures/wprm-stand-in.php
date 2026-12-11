@@ -89,7 +89,20 @@ if ( ! class_exists( 'WPRM_Recipe_Manager' ) ) {
 			}
 			$status = get_post_status_object( $post->post_status );
 
-			return ( $status && $status->public ) || current_user_can( 'read_post', (int) $id ) ? new WPRM_Recipe( (int) $id ) : false;
+			if ( ( $status && $status->public ) || current_user_can( 'read_post', (int) $id ) ) {
+				return new WPRM_Recipe( (int) $id );
+			}
+
+			// Mirror WPRM's compatibility path for a public parent with an out-of-sync recipe.
+			$parent = (int) get_post_meta( $id, 'wprm_parent_post_id', true );
+			if ( $parent && in_array( $post->post_status, [ 'draft', 'pending', 'future' ], true ) ) {
+				$parent_status = get_post_status_object( get_post_status( $parent ) );
+				if ( $parent_status && $parent_status->public && ! post_password_required( $parent ) ) {
+					return new WPRM_Recipe( (int) $id );
+				}
+			}
+
+			return false;
 		}
 
 		public static function get_recipe_ids_from_post( $post_id = false ) {

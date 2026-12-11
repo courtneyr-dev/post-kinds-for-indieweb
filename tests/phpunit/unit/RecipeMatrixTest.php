@@ -111,13 +111,14 @@ final class RecipeMatrixTest extends TestCase {
 		self::assertSame( [ [ [ 0, 1, 2 ], [ 2, 2, 1 ] ], [ [ 0, 1, 2 ] ], [ [ 0, 2, 3 ] ] ], $this->spans( $model ) );
 	}
 
-	public function test_parallel_mixes_share_the_first_column_and_then_merge(): void {
+	public function test_add_only_associations_fall_back_without_guessing_how_mixes_connect(): void {
 		$model = $this->build(
 			[ $this->group( '', [ 0, 1, 2, 3 ] ) ],
-			[ $this->step( 'Mix', [ 2, 3 ] ), $this->step( 'Whisk', [ 0, 1 ] ), $this->step( 'Combine', [ 0, 1, 2, 3 ] ) ]
+			[ $this->step( 'Cream', [ 0, 1 ] ), $this->step( 'Beat', [ 2 ] ), $this->step( 'Fold', [ 3 ] ), $this->step( 'Bake' ) ]
 		);
 
-		self::assertSame( [ [ [ 0, 1, 2 ], [ 2, 3, 2 ] ], [ [ 0, 3, 4 ] ] ], $this->spans( $model ) );
+		self::assertSame( 'disjoint_sequence', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
 	}
 
 	public function test_within_group_reordering_keeps_all_ranges_contiguous(): void {
@@ -158,16 +159,51 @@ final class RecipeMatrixTest extends TestCase {
 		self::assertSame( 'unlinked_ingredients', $model['reason'] );
 	}
 
-	public function test_unlinked_step_uses_one_active_range_or_falls_back_if_ambiguous(): void {
+	public function test_unlinked_step_between_linked_steps_falls_back(): void {
 		$groups = [ $this->group( '', [ 0, 1, 2 ] ) ];
 		$finish = $this->step( 'Combine', [ 0, 1, 2 ] );
 		$pause  = $this->step( 'Rest' );
 		$mix    = $this->step( 'Mix', [ 0 ] );
 		$model  = $this->build( $groups, [ $mix, $pause, $finish ] );
 
-		self::assertSame( [ [ [ 0, 0, 1 ] ], [ [ 0, 0, 1 ] ], [ [ 0, 2, 3 ] ] ], $this->spans( $model ) );
-		self::assertFalse( $model['columns'][1]['cells'][0]['is_final'] );
-		self::assertSame( 'ambiguous_unlinked_step', $this->build( $groups, [ $mix, $this->step( 'Whisk', [ 2 ] ), $pause, $finish ] )['reason'] );
+		self::assertSame( 'ambiguous_unlinked_step', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
+	}
+
+	public function test_ingredient_groups_are_capped_at_eighty_ingredients(): void {
+		$steps = [ $this->step( 'Mix', range( 0, 79 ) ) ];
+		self::assertTrue( $this->build( [ $this->group( '', range( 0, 79 ) ) ], $steps )['can_render_matrix'] );
+
+		$model = $this->build( [ $this->group( '', range( 0, 80 ) ) ], [ $this->step( 'Mix', range( 0, 80 ) ) ] );
+		self::assertSame( 'too_large', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
+	}
+
+	public function test_recipes_are_capped_at_one_hundred_twenty_steps(): void {
+		$groups = [ $this->group( '', [ 0 ] ) ];
+		$steps  = array_fill( 0, 120, $this->step( 'Mix', [ 0 ] ) );
+		self::assertTrue( $this->build( $groups, $steps )['can_render_matrix'] );
+
+		$steps[] = $this->step( 'Serve' );
+		$model   = $this->build( $groups, $steps );
+		self::assertSame( 'too_large', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
+	}
+
+	public function test_consecutive_order_stops_when_its_shared_budget_is_spent(): void {
+		$search = new ReflectionMethod( Recipe_Matrix::class, 'consecutive_order' );
+		$failed = [];
+		$budget = 1;
+
+		// Two recursive calls are needed even to place one item and reach the base case.
+		self::assertNull( $search->invokeArgs( null, [ [ 0 => true ], [], [], &$failed, &$budget ] ) );
+		self::assertSame( 0, $budget );
+		self::assertTrue(
+			$this->build(
+				[ $this->group( '', [ 0, 1, 2 ] ) ],
+				[ $this->step( 'Mix', [ 0, 2 ] ), $this->step( 'Finish', [ 0, 1, 2 ] ) ]
+			)['can_render_matrix']
+		);
 	}
 
 	public function test_empty_missing_and_unnamed_recipes_have_explicit_fallback_reasons(): void {
