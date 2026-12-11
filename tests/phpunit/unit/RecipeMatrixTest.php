@@ -1,0 +1,183 @@
+<?php
+/**
+ * Tests for the recipe matrix model.
+ *
+ * @package PKIW
+ */
+
+declare(strict_types=1);
+
+use PHPUnit\Framework\TestCase;
+use PKIW\Recipe_Matrix;
+
+/**
+ * A matrix requires a contiguous, explicit assignment of ingredients to steps.
+ */
+final class RecipeMatrixTest extends TestCase {
+	private function group( string $name, array $uids ): array {
+		return [
+			'name'        => $name,
+			'ingredients' => array_map(
+				static fn( $uid ) => [
+					'uid'       => $uid,
+					'amount'    => '2',
+					'unit'      => 'oz',
+					'name'      => 'Ingredient ' . $uid,
+					'notes'     => 'chopped',
+					'converted' => [ [ 'amount' => '57', 'unit' => 'g' ] ],
+				],
+				$uids
+			),
+		];
+	}
+
+	private function step( string $name, array $uids = [], string $type = 'instruction' ): array {
+		return [
+			'name'        => $name,
+			'text'        => $name . ' gently.',
+			'type'        => $type,
+			'ingredients' => $uids,
+		];
+	}
+
+	private function build( array $groups, array $steps ): array {
+		return Recipe_Matrix::build(
+			[
+				'id'           => 25,
+				'name'         => 'Recipe',
+				'ingredients'  => $groups,
+				'instructions' => [ [ 'instructions' => $steps ] ],
+			]
+		);
+	}
+
+	private function spans( array $model ): array {
+		return array_map(
+			static fn( $column ) => array_map(
+				static fn( $cell ) => [ $cell['row_start'], $cell['row_end'], $cell['row_span'] ],
+				$column['cells']
+			),
+			$model['columns']
+		);
+	}
+
+	public function test_brownies_have_setup_nested_stages_conversions_and_a_final_bake(): void {
+		$model = $this->build(
+			[ $this->group( '', range( 0, 8 ) ) ],
+			[
+				$this->step( 'Grease pan' ),
+				$this->step( 'Preheat oven' ),
+				$this->step( 'Melt', [ 0 ] ),
+				$this->step( 'Mix', range( 0, 3 ) ),
+				$this->step( 'Beat', range( 0, 4 ) ),
+				$this->step( 'Fold in', range( 0, 8 ) ),
+				$this->step( 'Bake' ),
+				$this->step( 'Cool before slicing', [], 'tip' ),
+			]
+		);
+
+		self::assertTrue( $model['can_render_matrix'] );
+		self::assertSame( 'ok', $model['reason'] );
+		self::assertSame( 'associated_ingredients', $model['mode'] );
+		self::assertSame( 25, $model['recipe_id'] );
+		self::assertSame( 'Recipe', $model['recipe_name'] );
+		self::assertSame( [ 'Grease pan', 'Preheat oven' ], array_column( $model['prep_rows'], 'name' ) );
+		self::assertSame( [ 'Cool before slicing' ], array_column( $model['finishing_notes'], 'name' ) );
+		self::assertSame( 9, $model['row_count'] );
+		self::assertSame( 5, $model['column_count'] );
+		self::assertSame( [ [ [ 0, 0, 1 ] ], [ [ 0, 3, 4 ] ], [ [ 0, 4, 5 ] ], [ [ 0, 8, 9 ] ], [ [ 0, 8, 9 ] ] ], $this->spans( $model ) );
+		self::assertSame( [ [ 'amount' => '57', 'unit' => 'g' ] ], $model['ingredient_rows'][0]['converted'] );
+		self::assertSame( 'Bake', $model['columns'][4]['cells'][0]['verb'] );
+		self::assertTrue( $model['columns'][4]['cells'][0]['is_final'] );
+	}
+
+	public function test_carrot_cake_matches_groups_by_trimmed_case_insensitive_name(): void {
+		$model = Recipe_Matrix::build(
+			[
+				'ingredients'  => [ $this->group( 'Cake', [ null, null ] ), $this->group( 'Frosting', [ null ] ) ],
+				'instructions' => [
+					[ 'name' => '', 'instructions' => [ $this->step( 'Line the pan' ) ] ],
+					[ 'name' => ' cake ', 'instructions' => [ $this->step( 'Mix' ), $this->step( 'Bake' ) ] ],
+					[ 'name' => 'FROSTING', 'instructions' => [ $this->step( 'Whisk' ) ] ],
+					[ 'name' => '', 'instructions' => [ $this->step( 'Ice the cake' ) ] ],
+				],
+			]
+		);
+
+		self::assertTrue( $model['can_render_matrix'] );
+		self::assertSame( 'matched_groups', $model['mode'] );
+		self::assertSame( [ 'Line the pan' ], array_column( $model['prep_rows'], 'name' ) );
+		self::assertSame( [ 'Cake', 'Cake', 'Frosting' ], array_column( $model['ingredient_rows'], 'group_name' ) );
+		self::assertSame( [ [ [ 0, 1, 2 ], [ 2, 2, 1 ] ], [ [ 0, 1, 2 ] ], [ [ 0, 2, 3 ] ] ], $this->spans( $model ) );
+	}
+
+	public function test_parallel_mixes_share_the_first_column_and_then_merge(): void {
+		$model = $this->build(
+			[ $this->group( '', [ 0, 1, 2, 3 ] ) ],
+			[ $this->step( 'Mix', [ 2, 3 ] ), $this->step( 'Whisk', [ 0, 1 ] ), $this->step( 'Combine', [ 0, 1, 2, 3 ] ) ]
+		);
+
+		self::assertSame( [ [ [ 0, 1, 2 ], [ 2, 3, 2 ] ], [ [ 0, 3, 4 ] ] ], $this->spans( $model ) );
+	}
+
+	public function test_within_group_reordering_keeps_all_ranges_contiguous(): void {
+		$model = $this->build(
+			[ $this->group( 'One', [ 0, 1, 2 ] ), $this->group( 'Two', [ 3, 4 ] ) ],
+			[ $this->step( 'Mix', [ 0, 2 ] ), $this->step( 'Combine', [ 0, 2, 3 ] ), $this->step( 'Fold', [ 0, 1, 2, 3, 4 ] ) ]
+		);
+
+		self::assertTrue( $model['can_render_matrix'] );
+		self::assertSame( [ 1, 0, 2, 3, 4 ], array_column( $model['ingredient_rows'], 'uid' ) );
+		self::assertSame( [ 0, 1, 2, 3, 4 ], array_column( $model['ingredient_rows'], 'row_index' ) );
+		self::assertSame( [ [ [ 1, 2, 2 ] ], [ [ 1, 3, 3 ] ], [ [ 0, 4, 5 ] ] ], $this->spans( $model ) );
+	}
+
+	public function test_cross_cutting_through_an_unreferenced_middle_group_falls_back(): void {
+		$model = $this->build(
+			[ $this->group( 'One', [ 0 ] ), $this->group( 'Two', [ 1 ] ), $this->group( 'Three', [ 2 ] ) ],
+			[ $this->step( 'Mix', [ 0, 2 ] ), $this->step( 'Add', [ 0, 1, 2 ] ) ]
+		);
+
+		self::assertFalse( $model['can_render_matrix'] );
+		self::assertSame( 'non_contiguous', $model['reason'] );
+	}
+
+	public function test_incompatible_ranges_within_one_group_fall_back(): void {
+		$model = $this->build(
+			[ $this->group( '', [ 0, 1, 2 ] ) ],
+			[ $this->step( 'Mix', [ 0, 1 ] ), $this->step( 'Add', [ 1, 2 ] ), $this->step( 'Fold', [ 0, 2 ] ) ]
+		);
+
+		self::assertSame( 'non_contiguous', $model['reason'] );
+	}
+
+	public function test_any_unlinked_ingredient_prevents_the_matrix(): void {
+		$model = $this->build( [ $this->group( '', [ 0, 1 ] ) ], [ $this->step( 'Mix', [ 0 ] ) ] );
+
+		self::assertFalse( $model['can_render_matrix'] );
+		self::assertSame( 'unlinked_ingredients', $model['reason'] );
+	}
+
+	public function test_unlinked_step_uses_one_active_range_or_falls_back_if_ambiguous(): void {
+		$groups = [ $this->group( '', [ 0, 1, 2 ] ) ];
+		$finish = $this->step( 'Combine', [ 0, 1, 2 ] );
+		$pause  = $this->step( 'Rest' );
+		$mix    = $this->step( 'Mix', [ 0 ] );
+		$model  = $this->build( $groups, [ $mix, $pause, $finish ] );
+
+		self::assertSame( [ [ [ 0, 0, 1 ] ], [ [ 0, 0, 1 ] ], [ [ 0, 2, 3 ] ] ], $this->spans( $model ) );
+		self::assertFalse( $model['columns'][1]['cells'][0]['is_final'] );
+		self::assertSame( 'ambiguous_unlinked_step', $this->build( $groups, [ $mix, $this->step( 'Whisk', [ 2 ] ), $pause, $finish ] )['reason'] );
+	}
+
+	public function test_empty_missing_and_unnamed_recipes_have_explicit_fallback_reasons(): void {
+		self::assertSame( 'missing_recipe', Recipe_Matrix::build( null )['reason'] );
+		self::assertSame( 'no_ingredients', $this->build( [], [] )['reason'] );
+		self::assertSame( 'no_instructions', $this->build( [ $this->group( '', [ 0 ] ) ], [] )['reason'] );
+
+		$model = $this->build( [ $this->group( '', [ 0 ] ) ], [ $this->step( 'Stir Ingredient 0' ) ] );
+		self::assertFalse( $model['can_render_matrix'] );
+		self::assertSame( 'no_explicit_links', $model['reason'] );
+		self::assertSame( 'none', $model['mode'] );
+	}
+}
