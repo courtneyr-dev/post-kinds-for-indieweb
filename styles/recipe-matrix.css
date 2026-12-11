@@ -1,14 +1,4 @@
 .pkiw-recipe-matrix {
-	--pkiw-matrix-surface: #fff;
-	--pkiw-matrix-ink: #252525;
-	--pkiw-matrix-muted: #525252;
-	--pkiw-matrix-line: rgb(37 37 37 / 16%);
-	--pkiw-matrix-focus: #315f91;
-	--pkiw-matrix-stage-1: rgb(132 101 64 / 5%);
-	--pkiw-matrix-stage-2: rgb(132 101 64 / 8%);
-	--pkiw-matrix-stage-3: rgb(58 94 117 / 7%);
-	--pkiw-matrix-stage-4: rgb(58 94 117 / 10%);
-	--pkiw-matrix-stage-5: rgb(58 94 117 / 13%);
 	--pkiw-matrix-radius: 0.75rem;
 	--pkiw-matrix-padding: 0.65rem 0.85rem;
 
@@ -49,22 +39,22 @@
 .pkiw-recipe-matrix__toggle {
 	min-block-size: 44px;
 	padding: 0.3rem 0.75rem;
-	border: 1px solid var(--pkiw-matrix-muted);
+	border: 1px solid var(--pkiw-recipe-matrix-muted);
 	border-radius: 0.35rem;
-	background: var(--pkiw-matrix-surface);
-	color: var(--pkiw-matrix-ink);
+	background: var(--pkiw-recipe-matrix-surface);
+	color: var(--pkiw-recipe-matrix-ink);
 	font: inherit;
 	cursor: pointer;
 }
 
-.pkiw-recipe-matrix__toggle[aria-pressed="true"] {
-	background: var(--pkiw-matrix-ink);
-	color: var(--pkiw-matrix-surface);
+.pkiw-recipe-matrix__toggle[aria-checked="true"] {
+	background: var(--pkiw-recipe-matrix-ink);
+	color: var(--pkiw-recipe-matrix-surface);
 }
 
 .pkiw-recipe-matrix__toggle:focus-visible,
 .pkiw-recipe-matrix__scroll:focus-visible {
-	outline: 2px solid var(--pkiw-matrix-focus);
+	outline: 2px solid var(--pkiw-recipe-matrix-focus);
 	outline-offset: 2px;
 }
 
@@ -75,20 +65,18 @@
 }
 
 .pkiw-recipe-matrix__scroll {
-	--pkiw-matrix-scroll-shadow: rgb(37 37 37 / 20%);
-
 	position: relative;
 	max-inline-size: 100%;
 	overflow-x: auto;
-	border: 1px solid var(--pkiw-matrix-line);
+	border: 1px solid var(--pkiw-recipe-matrix-hairline);
 	border-radius: var(--pkiw-matrix-radius);
-	color: var(--pkiw-matrix-ink);
+	color: var(--pkiw-recipe-matrix-ink);
 	background:
-		linear-gradient(to right, var(--pkiw-matrix-surface) 35%, transparent) left center / 1.75rem 100% local,
-		linear-gradient(to left, var(--pkiw-matrix-surface) 35%, transparent) right center / 1.75rem 100% local,
-		radial-gradient(farthest-side at left, var(--pkiw-matrix-scroll-shadow), transparent) left center / 0.65rem 100% scroll,
-		radial-gradient(farthest-side at right, var(--pkiw-matrix-scroll-shadow), transparent) right center / 0.65rem 100% scroll,
-		var(--pkiw-matrix-surface);
+		linear-gradient(to right, var(--pkiw-recipe-matrix-surface) 35%, transparent) left center / 1.75rem 100% local,
+		linear-gradient(to left, var(--pkiw-recipe-matrix-surface) 35%, transparent) right center / 1.75rem 100% local,
+		radial-gradient(farthest-side at left, var(--pkiw-recipe-matrix-scroll-shadow), transparent) left center / 0.65rem 100% scroll,
+		radial-gradient(farthest-side at right, var(--pkiw-recipe-matrix-scroll-shadow), transparent) right center / 0.65rem 100% scroll,
+		var(--pkiw-recipe-matrix-surface);
 	background-repeat: no-repeat;
 }
 
@@ -112,41 +100,43 @@
 
 .pkiw-recipe-matrix__table .pkiw-recipe-matrix__ingredient {
 	min-inline-size: 10rem;
-	border-inline-end: 1px solid var(--pkiw-matrix-line);
+	text-align: start;
+	border-inline-end: 1px solid var(--pkiw-recipe-matrix-hairline);
 	font-weight: 400;
 }
 
-.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__ingredient, .pkiw-recipe-matrix__step, .pkiw-recipe-matrix__prep-cell, .pkiw-recipe-matrix__group-cell) {
-	border-block-start: 1px solid var(--pkiw-matrix-line);
+.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__ingredient, .pkiw-recipe-matrix__prep-cell, .pkiw-recipe-matrix__group-cell) {
+	border-block-start: 1px solid var(--pkiw-recipe-matrix-hairline);
 }
 
-.pkiw-recipe-matrix__table tbody > tr:first-child > :is(th, td) {
+.pkiw-recipe-matrix__table tbody > tr:first-child > :is(th, td):not(.pkiw-recipe-matrix__step) {
 	border-block-start: 0;
 }
 
 .pkiw-recipe-matrix__table .pkiw-recipe-matrix__step {
 	min-inline-size: 7rem;
-	background: var(--pkiw-matrix-stage, var(--pkiw-matrix-stage-5));
+	border: 1px solid var(--pkiw-recipe-matrix-edge);
+	background: var(--pkiw-matrix-stage, var(--pkiw-recipe-matrix-stage-5)) padding-box;
 }
 
 .pkiw-recipe-matrix__step--col-1 {
-	--pkiw-matrix-stage: var(--pkiw-matrix-stage-1);
+	--pkiw-matrix-stage: var(--pkiw-recipe-matrix-stage-1);
 }
 
 .pkiw-recipe-matrix__step--col-2 {
-	--pkiw-matrix-stage: var(--pkiw-matrix-stage-2);
+	--pkiw-matrix-stage: var(--pkiw-recipe-matrix-stage-2);
 }
 
 .pkiw-recipe-matrix__step--col-3 {
-	--pkiw-matrix-stage: var(--pkiw-matrix-stage-3);
+	--pkiw-matrix-stage: var(--pkiw-recipe-matrix-stage-3);
 }
 
 .pkiw-recipe-matrix__step--col-4 {
-	--pkiw-matrix-stage: var(--pkiw-matrix-stage-4);
+	--pkiw-matrix-stage: var(--pkiw-recipe-matrix-stage-4);
 }
 
 .pkiw-recipe-matrix__step--col-5 {
-	--pkiw-matrix-stage: var(--pkiw-matrix-stage-5);
+	--pkiw-matrix-stage: var(--pkiw-recipe-matrix-stage-5);
 }
 
 .pkiw-recipe-matrix__table .pkiw-recipe-matrix__spacer {
@@ -160,8 +150,12 @@
 .pkiw-recipe-matrix__notes,
 .pkiw-recipe-matrix__detail,
 .pkiw-recipe-matrix__converted {
-	color: var(--pkiw-matrix-muted);
+	color: var(--pkiw-recipe-matrix-muted);
 	font-size: 0.9em;
+}
+
+.pkiw-recipe-matrix__converted {
+	white-space: nowrap;
 }
 
 .pkiw-recipe-matrix__notes {
@@ -174,7 +168,7 @@
 }
 
 .pkiw-recipe-matrix__scroll a {
-	color: var(--pkiw-matrix-focus);
+	color: var(--pkiw-recipe-matrix-focus);
 	text-decoration: underline;
 }
 
@@ -183,49 +177,19 @@
 	block-size: auto;
 }
 
-@media (prefers-color-scheme: dark) {
-
-	.pkiw-recipe-matrix {
-		--pkiw-matrix-surface: #242527;
-		--pkiw-matrix-ink: #f5f5f5;
-		--pkiw-matrix-muted: #ccc;
-		--pkiw-matrix-line: rgb(245 245 245 / 16%);
-		--pkiw-matrix-focus: #a7d0ff;
-		--pkiw-matrix-stage-1: rgb(230 197 150 / 6%);
-		--pkiw-matrix-stage-2: rgb(230 197 150 / 9%);
-		--pkiw-matrix-stage-3: rgb(150 209 243 / 8%);
-		--pkiw-matrix-stage-4: rgb(150 209 243 / 11%);
-		--pkiw-matrix-stage-5: rgb(150 209 243 / 14%);
-	}
-
-	.pkiw-recipe-matrix__scroll {
-		--pkiw-matrix-scroll-shadow: rgb(245 245 245 / 24%);
-	}
-}
-
 @media (forced-colors: active) {
 
-	.pkiw-recipe-matrix {
-		--pkiw-matrix-surface: Canvas;
-		--pkiw-matrix-ink: CanvasText;
-		--pkiw-matrix-muted: CanvasText;
-		--pkiw-matrix-line: CanvasText;
-		--pkiw-matrix-focus: Highlight;
+	.pkiw-recipe-matrix__table .pkiw-recipe-matrix__step {
+		border-color: CanvasText;
 	}
 
-	.pkiw-recipe-matrix__toggle[aria-pressed="true"] {
-		border-color: Highlight;
+	.pkiw-recipe-matrix__toggle[aria-checked="true"] {
+		border-color: var(--pkiw-recipe-matrix-focus);
 		text-decoration: underline;
 	}
 }
 
 @media print {
-
-	.pkiw-recipe-matrix {
-		--pkiw-matrix-ink: #000;
-		--pkiw-matrix-muted: #333;
-		--pkiw-matrix-line: #aaa;
-	}
 
 	.pkiw-recipe-matrix__toolbar {
 		display: none;

@@ -11,6 +11,10 @@ namespace PKIW;
 
 use PKIW\Integrations\WP_Recipe_Maker;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Render a matrix alongside WP Recipe Maker's existing recipe template.
  */
@@ -59,7 +63,7 @@ final class Recipe_Matrix_Renderer {
 	 * @param string     $type   WPRM template type.
 	 */
 	public function inject( string $html, object|int $recipe, string $type ): string {
-		if ( in_array( $type, [ 'print', 'print-collection' ], true ) || str_contains( $html, 'pkiw-recipe-matrix' ) ) {
+		if ( 'single' !== $type || str_contains( $html, 'pkiw-recipe-matrix' ) ) {
 			return $html;
 		}
 		$recipe_id = is_int( $recipe ) ? $recipe : ( method_exists( $recipe, 'id' ) ? (int) $recipe->id() : 0 );
@@ -117,7 +121,7 @@ final class Recipe_Matrix_Renderer {
 
 		$has_classic = '' !== $content;
 		$show_toggle = $has_classic && wp_validate_boolean( $args['show_toggle'] ?? true );
-		wp_enqueue_style( 'pkiw-recipe-matrix', PKIW_URL . 'styles/recipe-matrix.css', [], PKIW_VERSION );
+		wp_enqueue_style( 'pkiw-recipe-matrix', PKIW_URL . 'styles/recipe-matrix.css', [ 'pkiw-kind-tokens' ], PKIW_VERSION );
 		if ( $show_toggle ) {
 			wp_enqueue_script(
 				'pkiw-recipe-matrix',
@@ -147,16 +151,23 @@ final class Recipe_Matrix_Renderer {
 			<div class="pkiw-recipe-matrix__header">
 				<<?php echo esc_html( $tag ); ?> id="<?php echo esc_attr( $heading_id ); ?>" class="pkiw-recipe-matrix__heading"><?php echo esc_html( $heading ); ?></<?php echo esc_html( $tag ); ?>>
 				<?php if ( $show_toggle ) : ?>
-					<div class="pkiw-recipe-matrix__toolbar" role="group" aria-label="<?php esc_attr_e( 'Recipe layout', 'post-kinds-for-indieweb-in-block-themes' ); ?>" hidden>
-						<button type="button" class="pkiw-recipe-matrix__toggle" data-view="matrix" aria-pressed="true" aria-controls="<?php echo esc_attr( $matrix_id ); ?>" data-status="<?php esc_attr_e( 'Matrix view shown.', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><?php esc_html_e( 'Matrix', 'post-kinds-for-indieweb-in-block-themes' ); ?></button>
-						<button type="button" class="pkiw-recipe-matrix__toggle" data-view="classic" aria-pressed="false" aria-controls="<?php echo esc_attr( $classic_id ); ?>" data-status="<?php esc_attr_e( 'Classic list shown.', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><?php esc_html_e( 'Classic list', 'post-kinds-for-indieweb-in-block-themes' ); ?></button>
+					<div class="pkiw-recipe-matrix__toolbar" role="radiogroup" aria-label="<?php esc_attr_e( 'Recipe layout', 'post-kinds-for-indieweb-in-block-themes' ); ?>" hidden>
+						<button type="button" class="pkiw-recipe-matrix__toggle" data-view="matrix" role="radio" aria-checked="true" tabindex="0" aria-controls="<?php echo esc_attr( $matrix_id ); ?>" data-status="<?php esc_attr_e( 'Matrix view shown.', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><?php esc_html_e( 'Matrix', 'post-kinds-for-indieweb-in-block-themes' ); ?></button>
+						<button type="button" class="pkiw-recipe-matrix__toggle" data-view="classic" role="radio" aria-checked="false" tabindex="-1" aria-controls="<?php echo esc_attr( $classic_id ); ?>" data-status="<?php esc_attr_e( 'Classic list shown.', 'post-kinds-for-indieweb-in-block-themes' ); ?>"><?php esc_html_e( 'Classic list', 'post-kinds-for-indieweb-in-block-themes' ); ?></button>
 						<span class="pkiw-sr-only" aria-live="polite" data-pkiw-matrix-status></span>
 					</div>
 				<?php endif; ?>
 			</div>
 			<div id="<?php echo esc_attr( $matrix_id ); ?>" class="pkiw-recipe-matrix__panel">
-				<div class="pkiw-recipe-matrix__scroll" tabindex="0" role="region" aria-labelledby="<?php echo esc_attr( $heading_id ); ?>">
-					<?php self::table( $model ); ?>
+				<div class="pkiw-recipe-matrix__scroll" tabindex="0" role="region"
+					<?php if ( $instance > 1 ) : ?>
+						<?php /* translators: 1: recipe name, 2: instance number on the page. */ ?>
+						aria-label="<?php echo esc_attr( sprintf( __( '%1$s matrix, instance %2$d', 'post-kinds-for-indieweb-in-block-themes' ), $heading, $instance ) ); ?>"
+					<?php else : ?>
+						aria-labelledby="<?php echo esc_attr( $heading_id ); ?>"
+					<?php endif; ?>
+				>
+					<?php self::table( $model, $suffix ); ?>
 				</div>
 				<?php if ( $model['finishing_notes'] ) : ?>
 					<ul class="pkiw-recipe-matrix__finishing-notes">
@@ -167,7 +178,7 @@ final class Recipe_Matrix_Renderer {
 				<?php endif; ?>
 			</div>
 			<?php if ( $has_classic ) : ?>
-				<div id="<?php echo esc_attr( $classic_id ); ?>" class="pkiw-recipe-matrix__classic" hidden><?php echo $classic; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Preserve trusted enclosing template and shortcode output. ?></div>
+				<div id="<?php echo esc_attr( $classic_id ); ?>" class="pkiw-recipe-matrix__classic"><?php echo $classic; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Preserve trusted enclosing template and shortcode output. ?></div>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -186,13 +197,18 @@ final class Recipe_Matrix_Renderer {
 	/**
 	 * Render table slots, omitting cells already covered by rowspans.
 	 *
-	 * @param array<string, mixed> $model Matrix model.
+	 * @param array<string, mixed> $model  Matrix model.
+	 * @param string               $suffix Instance suffix for header IDs.
 	 */
-	private static function table( array $model ): void {
-		$width   = 1 + $model['column_count'];
-		$headers = self::group_headers( $model );
-		$columns = [];
-		foreach ( $model['columns'] as $column ) {
+	private static function table( array $model, string $suffix = '' ): void {
+		$width          = 1 + $model['column_count'];
+		$headers        = self::group_headers( $model );
+		$columns        = [];
+		$ingredient_ids = [];
+		foreach ( array_keys( $model['ingredient_rows'] ) as $index ) {
+			$ingredient_ids[ $index ] = 'pkiw-recipe-matrix-ingredient-' . $suffix . '-' . $index;
+		}
+		foreach ( $model['columns'] as $index => $column ) {
 			$spacers = $column['spacers'];
 			foreach ( $headers as $row_index => $unused ) {
 				foreach ( $spacers as $start => $span ) {
@@ -206,6 +222,8 @@ final class Recipe_Matrix_Renderer {
 			$columns[] = [
 				'cells'   => array_column( $column['cells'], null, 'row_start' ),
 				'spacers' => $spacers,
+				'id'      => 'pkiw-recipe-matrix-step-' . $suffix . '-' . $index,
+				'numbers' => array_column( $column['cells'], 'number' ),
 			];
 		}
 		?>
@@ -215,14 +233,17 @@ final class Recipe_Matrix_Renderer {
 			<thead class="pkiw-sr-only">
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Ingredients', 'post-kinds-for-indieweb-in-block-themes' ); ?></th>
-					<?php for ( $stage = 1; $stage < $width; ++$stage ) : ?>
-						<th scope="col">
+					<?php foreach ( $columns as $column ) : ?>
+						<th scope="col" id="<?php echo esc_attr( $column['id'] ); ?>">
 							<?php
-							/* translators: %d: recipe stage number. */
-							echo esc_html( sprintf( __( 'Stage %d', 'post-kinds-for-indieweb-in-block-themes' ), $stage ) );
+							$numbers = array_unique( $column['numbers'] );
+							sort( $numbers, SORT_NUMERIC );
+							/* translators: %s: recipe step numbers in this column. */
+							$format = _n( 'Step %s', 'Steps %s', count( $numbers ), 'post-kinds-for-indieweb-in-block-themes' );
+							echo esc_html( sprintf( $format, implode( ', ', $numbers ) ) );
 							?>
 						</th>
-					<?php endfor; ?>
+					<?php endforeach; ?>
 				</tr>
 			</thead>
 			<tbody>
@@ -234,14 +255,18 @@ final class Recipe_Matrix_Renderer {
 				<?php foreach ( $model['ingredient_rows'] as $index => $row ) : ?>
 					<?php if ( isset( $headers[ $index ] ) ) : ?>
 						<tr class="pkiw-recipe-matrix__group-row">
-							<th scope="colgroup" colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__group-cell"><?php echo esc_html( $headers[ $index ] ); ?></th>
+							<th scope="colgroup" colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__group-cell"><?php echo wp_kses_post( $headers[ $index ] ); ?></th>
 						</tr>
 					<?php endif; ?>
 					<tr>
-						<?php self::ingredient( $row ); ?>
+						<?php self::ingredient( $row, $ingredient_ids[ $index ] ); ?>
 						<?php foreach ( $columns as $column_index => $column ) : ?>
 							<?php if ( isset( $column['cells'][ $index ] ) ) : ?>
-								<?php self::step( $column['cells'][ $index ], $column_index + 1 ); ?>
+								<?php
+								$cell    = $column['cells'][ $index ];
+								$covered = array_slice( $ingredient_ids, $index, $cell['row_span'] );
+								self::step( $cell, $column_index + 1, implode( ' ', [ $column['id'], ...$covered ] ) );
+								?>
 							<?php elseif ( isset( $column['spacers'][ $index ] ) ) : ?>
 								<td rowspan="<?php echo esc_attr( (string) $column['spacers'][ $index ] ); ?>" class="pkiw-recipe-matrix__spacer"></td>
 							<?php endif; ?>
@@ -288,23 +313,27 @@ final class Recipe_Matrix_Renderer {
 	 * Render the ingredient row header.
 	 *
 	 * @param array<string, mixed> $row Ingredient row.
+	 * @param string               $id  Ingredient header ID.
 	 */
-	private static function ingredient( array $row ): void {
+	private static function ingredient( array $row, string $id ): void {
 		$amount = trim( $row['amount'] . ' ' . $row['unit'] );
 		?>
-		<th scope="row" class="pkiw-recipe-matrix__ingredient">
+		<th scope="row" id="<?php echo esc_attr( $id ); ?>" class="pkiw-recipe-matrix__ingredient">
 			<?php if ( '' !== $amount ) : ?>
-				<span class="pkiw-recipe-matrix__amount"><?php echo esc_html( $amount ); ?></span>
+				<span class="pkiw-recipe-matrix__amount"><?php echo wp_kses_post( $amount ); ?></span>
 			<?php endif; ?>
-			<span class="pkiw-recipe-matrix__name"><?php echo esc_html( $row['name'] ); ?></span>
+			<span class="pkiw-recipe-matrix__name"><?php echo wp_kses_post( $row['name'] ); ?></span>
 			<?php foreach ( $row['converted'] as $entry ) : ?>
-				<?php $conversion = trim( $entry['amount'] . ' ' . $entry['unit'] ); ?>
-				<?php if ( '' !== $conversion ) : ?>
-					<span class="pkiw-recipe-matrix__converted"><?php echo esc_html( '(' . $conversion . ')' ); ?></span>
+				<?php
+				$converted_amount = trim( $entry['amount'] ?? '' );
+				$converted_unit   = trim( $entry['unit'] ?? '' );
+				?>
+				<?php if ( '' !== $converted_amount && '' !== $converted_unit ) : ?>
+					<span class="pkiw-recipe-matrix__converted"><?php echo esc_html( '(' . $converted_amount . ' ' . $converted_unit . ')' ); ?></span>
 				<?php endif; ?>
 			<?php endforeach; ?>
 			<?php if ( '' !== $row['notes'] ) : ?>
-				<span class="pkiw-recipe-matrix__notes"><?php echo esc_html( $row['notes'] ); ?></span>
+				<span class="pkiw-recipe-matrix__notes"><?php echo wp_kses_post( $row['notes'] ); ?></span>
 			<?php endif; ?>
 		</th>
 		<?php
@@ -313,12 +342,13 @@ final class Recipe_Matrix_Renderer {
 	/**
 	 * Render a recipe stage at the start of its span.
 	 *
-	 * @param array<string, mixed> $cell  Stage cell.
-	 * @param int                  $stage One-based stage number.
+	 * @param array<string, mixed> $cell    Stage cell.
+	 * @param int                  $stage   One-based stage column.
+	 * @param string               $headers IDs of the column and covered ingredients.
 	 */
-	private static function step( array $cell, int $stage ): void {
+	private static function step( array $cell, int $stage, string $headers ): void {
 		?>
-		<td rowspan="<?php echo esc_attr( (string) $cell['row_span'] ); ?>" class="pkiw-recipe-matrix__step pkiw-recipe-matrix__step--col-<?php echo esc_attr( (string) $stage ); ?>" data-stage="<?php echo esc_attr( (string) $stage ); ?>">
+		<td rowspan="<?php echo esc_attr( (string) $cell['row_span'] ); ?>" headers="<?php echo esc_attr( $headers ); ?>" class="pkiw-recipe-matrix__step pkiw-recipe-matrix__step--col-<?php echo esc_attr( (string) $stage ); ?>" data-stage="<?php echo esc_attr( (string) $stage ); ?>">
 			<span class="pkiw-recipe-matrix__verb"><?php echo esc_html( $cell['verb'] ); ?></span>
 			<?php if ( '' !== $cell['detail'] ) : ?>
 				<div class="pkiw-recipe-matrix__detail"><?php echo wp_kses_post( $cell['detail'] ); ?></div>

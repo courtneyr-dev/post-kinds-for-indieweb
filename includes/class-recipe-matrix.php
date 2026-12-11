@@ -9,10 +9,18 @@ declare(strict_types=1);
 
 namespace PKIW;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Convert explicit recipe associations to contiguous table ranges.
  */
 final class Recipe_Matrix {
+
+	private const MAX_INGREDIENTS_PER_GROUP = 80;
+	private const MAX_STEPS                 = 120;
+	private const ORDER_SEARCH_BUDGET       = 5000;
 
 	/**
 	 * Build a matrix without reading or writing WordPress state.
@@ -38,7 +46,13 @@ final class Recipe_Matrix {
 			return $model;
 		}
 
-		$groups                   = array_values( $recipe['ingredients'] ?? [] );
+		$groups             = array_values( $recipe['ingredients'] ?? [] );
+		$instruction_groups = array_values( $recipe['instructions'] ?? [] );
+		if ( self::exceeds_size_limits( $groups, $instruction_groups ) ) {
+			$model['reason'] = 'too_large';
+			return $model;
+		}
+
 		$rows                     = self::ingredient_rows( $groups );
 		$model['ingredient_rows'] = $rows;
 		$model['row_count']       = count( $rows );
@@ -47,19 +61,24 @@ final class Recipe_Matrix {
 			return $model;
 		}
 
-		$instruction_groups = array_values( $recipe['instructions'] ?? [] );
-		$steps              = [];
-		$linked             = [];
+		$steps  = [];
+		$linked = [];
 		foreach ( $instruction_groups as $group_index => $group ) {
+			$step_number = 0;
 			foreach ( $group['instructions'] ?? [] as $step ) {
 				if ( 'tip' === ( $step['type'] ?? '' ) ) {
 					$model['finishing_notes'][] = $step;
 					continue;
 				}
+				if ( ! empty( $step['has_split_ingredients'] ) ) {
+					$model['reason'] = 'split_ingredient';
+					return $model;
+				}
 				if ( ! empty( $step['ingredients'] ) ) {
 					$linked[ count( $steps ) ] = $step['ingredients'];
 				}
 				$step['group_index'] = $group_index;
+				$step['number']      = ++$step_number;
 				$steps[]             = $step;
 			}
 		}
@@ -92,6 +111,30 @@ final class Recipe_Matrix {
 		$model['mode']              = $mode;
 		$model['can_render_matrix'] = true;
 		return $model;
+	}
+
+	/**
+	 * Check input size before flattening the ingredient and instruction groups.
+	 *
+	 * @param array<int, array<string, mixed>> $groups             Ingredient groups.
+	 * @param array<int, array<string, mixed>> $instruction_groups Instruction groups.
+	 */
+	private static function exceeds_size_limits( array $groups, array $instruction_groups ): bool {
+		foreach ( $groups as $group ) {
+			if ( count( $group['ingredients'] ?? [] ) > self::MAX_INGREDIENTS_PER_GROUP ) {
+				return true;
+			}
+		}
+
+		$instruction_count = 0;
+		foreach ( $instruction_groups as $group ) {
+			$instruction_count += count( $group['instructions'] ?? [] );
+			if ( $instruction_count > self::MAX_STEPS ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -179,7 +222,8 @@ final class Recipe_Matrix {
 		$row_by_uid               = array_column( $model['ingredient_rows'], 'row_index', 'uid' );
 		$first                    = array_key_first( $linked );
 		$last                     = array_key_last( $linked );
-		$active                   = [];
+		$active_start             = null;
+		$active_end               = null;
 		foreach ( $steps as $step_index => $step ) {
 			$is_final = $step_index > $last;
 			if ( isset( $linked[ $step_index ] ) ) {
@@ -187,16 +231,11 @@ final class Recipe_Matrix {
 				$start     = min( $positions );
 				$end       = max( $positions );
 
-				$merged_start = $start;
-				$merged_end   = $end;
-				foreach ( $active as $index => [ $left, $right ] ) {
-					if ( $left <= $end && $right >= $start ) {
-						$merged_start = min( $merged_start, $left );
-						$merged_end   = max( $merged_end, $right );
-						unset( $active[ $index ] );
-					}
+				if ( null !== $active_start && ( $end < $active_start || $start > $active_end ) ) {
+					return 'disjoint_sequence';
 				}
-				$active[] = [ $merged_start, $merged_end ];
+				$active_start = min( $start, $active_start ?? $start );
+				$active_end   = max( $end, $active_end ?? $end );
 			} elseif ( $step_index < $first ) {
 				$model['prep_rows'][] = $step;
 				continue;
@@ -204,10 +243,7 @@ final class Recipe_Matrix {
 				$start = 0;
 				$end   = $model['row_count'] - 1;
 			} else {
-				if ( 1 !== count( $active ) ) {
-					return 'ambiguous_unlinked_step';
-				}
-				[ $start, $end ] = reset( $active );
+				return 'ambiguous_unlinked_step';
 			}
 			self::place_stage( $model, $step, $start, $end, $is_final );
 		}
@@ -252,6 +288,7 @@ final class Recipe_Matrix {
 			}
 		}
 
+		$budget = self::ORDER_SEARCH_BUDGET;
 		foreach ( $constraints as $index => $intervals ) {
 			$items = array_column( $groups[ $index ]['ingredients'], null, 'uid' );
 			// The leading sentinel is already placed. The trailing one goes last.
@@ -264,7 +301,7 @@ final class Recipe_Matrix {
 					$membership[ $uid ][] = $interval_index;
 				}
 			}
-			$order = self::consecutive_order( $remaining, $intervals, $membership, $failed );
+			$order = self::consecutive_order( $remaining, $intervals, $membership, $failed, $budget );
 			if ( null === $order ) {
 				return null;
 			}
@@ -282,9 +319,14 @@ final class Recipe_Matrix {
 	 * @param array<int, array>   $intervals  Required consecutive sets.
 	 * @param array<int, int[]>   $membership Interval indexes by UID.
 	 * @param array<string, true> $failed     Previously failed remaining sets.
+	 * @param int                 $budget     Remaining search calls for this build.
 	 * @return int[]|null
 	 */
-	private static function consecutive_order( array $remaining, array $intervals, array $membership, array &$failed ): ?array {
+	private static function consecutive_order( array $remaining, array $intervals, array $membership, array &$failed, int &$budget ): ?array {
+		if ( 0 === $budget ) {
+			return null;
+		}
+		--$budget;
 		if ( ! $remaining ) {
 			return [];
 		}
@@ -312,10 +354,13 @@ final class Recipe_Matrix {
 				continue;
 			}
 			$tried[ $signature ] = true;
-			$rest                = self::consecutive_order( array_diff_key( $remaining, [ $uid => true ] ), $intervals, $membership, $failed );
+			$rest                = self::consecutive_order( array_diff_key( $remaining, [ $uid => true ] ), $intervals, $membership, $failed, $budget );
 			if ( null !== $rest ) {
 				array_unshift( $rest, $uid );
 				return $rest;
+			}
+			if ( 0 === $budget ) {
+				return null;
 			}
 		}
 
@@ -436,6 +481,7 @@ final class Recipe_Matrix {
 			'row_end'    => $end,
 			'row_span'   => $end - $start + 1,
 			'uid'        => $step['uid'] ?? null,
+			'number'     => $step['number'],
 			'verb'       => $label,
 			'detail'     => $detail,
 			'full_text'  => $step['text'] ?? '',

@@ -281,6 +281,21 @@ class WP_Recipe_Maker {
 	}
 
 	/**
+	 * Check the stored recipe's own visibility before rendering a matrix by ID.
+	 *
+	 * @param int $recipe_id Recipe post ID.
+	 */
+	public static function can_read_recipe( int $recipe_id ): bool {
+		$recipe_post = $recipe_id > 0 ? get_post( $recipe_id ) : null;
+		if ( ! $recipe_post || 'wprm_recipe' !== $recipe_post->post_type || post_password_required( $recipe_post ) ) {
+			return false;
+		}
+
+		$status = get_post_status_object( $recipe_post->post_status );
+		return ( $status && $status->public ) || current_user_can( 'read_post', $recipe_id );
+	}
+
+	/**
 	 * Get WPRM recipe data.
 	 *
 	 * @param int $recipe_id Recipe post ID.
@@ -402,16 +417,18 @@ class WP_Recipe_Maker {
 	}
 
 	/**
-	 * Normalize an instruction and collapse split ingredient references.
+	 * Normalize an instruction and retain whether it uses a split ingredient.
 	 *
 	 * @param array<string, mixed> $item WPRM instruction.
 	 * @return array<string, mixed>
 	 */
 	private static function normalize_instruction( array $item ): array {
-		$uids = [];
+		$uids      = [];
+		$has_split = false;
 		foreach ( (array) ( $item['ingredients'] ?? [] ) as $association ) {
 			if ( is_string( $association ) && preg_match( '/^([0-9]+):[0-9]+$/D', $association, $parts ) ) {
 				$association = $parts[1];
+				$has_split   = true;
 			}
 			$uid = self::ingredient_uid( $association );
 			if ( null !== $uid ) {
@@ -421,12 +438,13 @@ class WP_Recipe_Maker {
 		$type = self::field_text( $item['type'] ?? '' );
 
 		return [
-			'uid'         => self::ingredient_uid( $item['uid'] ?? null ),
-			'type'        => '' === $type ? 'instruction' : $type,
-			'name'        => self::field_text( $item['name'] ?? '' ),
-			'summary'     => self::field_text( $item['summary'] ?? '' ),
-			'text'        => self::field_text( $item['text'] ?? '' ),
-			'ingredients' => array_values( $uids ),
+			'uid'                   => self::ingredient_uid( $item['uid'] ?? null ),
+			'type'                  => '' === $type ? 'instruction' : $type,
+			'name'                  => self::field_text( $item['name'] ?? '' ),
+			'summary'               => self::field_text( $item['summary'] ?? '' ),
+			'text'                  => self::field_text( $item['text'] ?? '' ),
+			'ingredients'           => array_values( $uids ),
+			'has_split_ingredients' => $has_split,
 		];
 	}
 

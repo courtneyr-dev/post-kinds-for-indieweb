@@ -11,6 +11,10 @@ namespace PKIW;
 
 use PKIW\Integrations\WP_Recipe_Maker;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
 /**
  * Read and model the recipe at render time.
  *
@@ -18,7 +22,9 @@ use PKIW\Integrations\WP_Recipe_Maker;
  * @return array<string, mixed>
  */
 function get_recipe_matrix( int $recipe_id ): array {
-	$recipe = WP_Recipe_Maker::is_supported_plugin_active() ? WP_Recipe_Maker::get_wprm_recipe( $recipe_id ) : null;
+	$recipe = WP_Recipe_Maker::is_supported_plugin_active() && WP_Recipe_Maker::can_read_recipe( $recipe_id )
+		? WP_Recipe_Maker::get_wprm_recipe( $recipe_id )
+		: null;
 	$model  = Recipe_Matrix::build( $recipe );
 
 	/**

@@ -6,28 +6,56 @@ for ( const matrix of matrices ) {
 		continue;
 	}
 
-	const buttons = toolbar.querySelectorAll( '.pkiw-recipe-matrix__toggle' );
+	const buttons = Array.from(
+		toolbar.querySelectorAll( '.pkiw-recipe-matrix__toggle' )
+	);
 	const status = toolbar.querySelector( '[data-pkiw-matrix-status]' );
+
+	const selectView = ( button, announce ) => {
+		for ( const toggle of buttons ) {
+			const active = toggle === button;
+			const panel = document.getElementById(
+				toggle.getAttribute( 'aria-controls' )
+			);
+			toggle.setAttribute( 'aria-checked', String( active ) );
+			toggle.tabIndex = active ? 0 : -1;
+			panel.hidden = ! active;
+		}
+
+		matrix.dataset.activeView = button.dataset.view;
+		if ( announce ) {
+			status.textContent = button.dataset.status;
+		}
+	};
 
 	for ( const button of buttons ) {
 		button.addEventListener( 'click', () => {
-			if ( matrix.dataset.activeView === button.dataset.view ) {
-				return;
+			if ( matrix.dataset.activeView !== button.dataset.view ) {
+				selectView( button, true );
 			}
-
-			for ( const toggle of buttons ) {
-				const active = toggle === button;
-				const panel = document.getElementById(
-					toggle.getAttribute( 'aria-controls' )
-				);
-				toggle.setAttribute( 'aria-pressed', String( active ) );
-				panel.hidden = ! active;
-			}
-
-			matrix.dataset.activeView = button.dataset.view;
-			status.textContent = button.dataset.status;
 		} );
 	}
+
+	toolbar.addEventListener( 'keydown', ( event ) => {
+		const index = buttons.indexOf( event.target );
+		const offset = {
+			ArrowRight: 1,
+			ArrowDown: 1,
+			ArrowLeft: -1,
+			ArrowUp: -1,
+		}[ event.key ];
+		if ( index === -1 || ! offset ) {
+			return;
+		}
+
+		event.preventDefault();
+		const next =
+			buttons[ ( index + offset + buttons.length ) % buttons.length ];
+		selectView( next, true );
+		next.focus();
+	} );
+
+	selectView( buttons[ 0 ], false );
 	toolbar.hidden = false;
 }
 
@@ -46,7 +74,10 @@ document.addEventListener(
 		}
 
 		const link = event.target.closest( 'a[href]' );
-		const jump = link?.hash.match(
+		if ( ! ( link instanceof window.HTMLAnchorElement ) ) {
+			return;
+		}
+		const jump = link.hash.match(
 			/^#recipe-(\d+)-(ingredients|instructions)$/
 		);
 		if (
