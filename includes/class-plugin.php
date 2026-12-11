@@ -833,6 +833,8 @@ final class Plugin {
 	 * @return void
 	 */
 	private function init_integrations(): void {
+		( new Recipe_Matrix_Renderer() )->register();
+
 		// WP Recipe Maker integration.
 		if ( class_exists( __NAMESPACE__ . '\\Integrations\\WP_Recipe_Maker' ) ) {
 			$this->wprm_integration = new Integrations\WP_Recipe_Maker();

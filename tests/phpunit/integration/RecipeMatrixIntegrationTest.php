@@ -120,7 +120,62 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( 1, $xpath->query( '//td[@class="pkiw-recipe-matrix__spacer" and @rowspan="2"]' )->length );
 		self::assertSame( 0, $xpath->query( '//td[@aria-hidden]' )->length );
 
-		$width = 4;
+		$this->assert_table_grid( $xpath, 4 );
+		self::assertFalse( wp_script_is( 'pkiw-recipe-matrix', 'enqueued' ) );
+	}
+
+	public function test_group_headers_split_spacers_and_stay_out_of_action_rowspans(): void {
+		$id = $this->recipe();
+		update_post_meta(
+			$id,
+			'wprm_ingredients',
+			[
+				[ 'name' => 'Cake', 'ingredients' => [ [ 'uid' => 0, 'name' => 'Flour' ], [ 'uid' => 1, 'name' => 'Eggs' ] ] ],
+				[ 'name' => 'Filling', 'ingredients' => [ [ 'uid' => 2, 'name' => 'Carrots' ] ] ],
+				[ 'name' => 'Frosting', 'ingredients' => [ [ 'uid' => 3, 'name' => 'Butter' ] ] ],
+			]
+		);
+		$groups = [
+			[ 'name' => 'Cake', 'instructions' => [ [ 'text' => 'Bake.' ] ] ],
+			[ 'name' => 'Filling', 'instructions' => [ [ 'text' => 'Grate.' ] ] ],
+			[ 'name' => 'Frosting', 'instructions' => [ [ 'text' => 'Whisk.' ], [ 'text' => 'Chill.' ] ] ],
+		];
+		update_post_meta( $id, 'wprm_instructions', $groups );
+		$dom = new DOMDocument();
+		$dom->loadHTML( PKIW\render_recipe_matrix( $id ) );
+		$xpath = new DOMXPath( $dom );
+		self::assertSame( 3, $xpath->query( '//th[@scope="colgroup"]' )->length );
+		self::assertSame( 1, $xpath->query( '//td[@class="pkiw-recipe-matrix__spacer" and @rowspan="2"]' )->length );
+		self::assertSame( 1, $xpath->query( '//td[@class="pkiw-recipe-matrix__spacer" and @rowspan="1"]' )->length );
+		$this->assert_table_grid( $xpath, 3 );
+
+		$groups[] = [ 'instructions' => [ [ 'text' => 'Spread frosting over cake.' ] ] ];
+		update_post_meta( $id, 'wprm_instructions', $groups );
+		$dom->loadHTML( PKIW\render_recipe_matrix( $id ) );
+		$xpath = new DOMXPath( $dom );
+		self::assertSame( 1, $xpath->query( '//th[@scope="colgroup"]' )->length );
+		$this->assert_table_grid( $xpath, 4 );
+	}
+
+	public function test_repeated_renders_have_unique_ids_and_toggle_can_be_disabled(): void {
+		$id        = $this->recipe();
+		$shortcode = '[pkiw-recipe-matrix id="' . $id . '" show_toggle="false"]<p>Classic</p>[/pkiw-recipe-matrix]';
+		$html      = do_shortcode( $shortcode ) . do_shortcode( $shortcode );
+		$dom       = new DOMDocument();
+		$dom->loadHTML( $html );
+		$xpath = new DOMXPath( $dom );
+
+		self::assertSame( 0, $xpath->query( '//button' )->length );
+		self::assertSame( 2, $xpath->query( '//div[@class="pkiw-recipe-matrix__classic" and @hidden]' )->length );
+		$ids = [];
+		foreach ( $xpath->query( '//*[@id]' ) as $node ) {
+			$ids[] = $node->getAttribute( 'id' );
+		}
+		self::assertCount( 6, array_unique( $ids ) );
+		self::assertFalse( wp_script_is( 'pkiw-recipe-matrix', 'enqueued' ) );
+	}
+
+	private function assert_table_grid( DOMXPath $xpath, int $width ): void {
 		$carry = array_fill( 0, $width, 0 );
 		foreach ( $xpath->query( '//table//tr' ) as $row ) {
 			$column = 0;
@@ -138,8 +193,7 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 			self::assertNotContains( 0, $carry, 'The table row has an uncovered slot.' );
 			$carry = array_map( static fn( $value ) => $value - 1, $carry );
 		}
-		self::assertSame( [ 0, 0, 0, 0 ], $carry, 'A rowspan extends past the table.' );
-		self::assertFalse( wp_script_is( 'pkiw-recipe-matrix', 'enqueued' ) );
+		self::assertSame( array_fill( 0, $width, 0 ), $carry, 'A rowspan extends past the table.' );
 	}
 
 	public function test_unlinked_recipe_returns_classic_content_and_queues_no_assets(): void {
@@ -149,6 +203,7 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		try {
 			self::assertSame( '<ol><li>Stir.</li></ol>', do_shortcode( '[pkiw-recipe-matrix id="' . $id . '"][pkiw_test_classic][/pkiw-recipe-matrix]' ) );
 			self::assertSame( '', do_shortcode( '[pkiw-recipe-matrix id="' . $id . '" /]' ) );
+			self::assertSame( ' ', do_shortcode( '[pkiw-recipe-matrix id="' . $id . '"] [/pkiw-recipe-matrix]' ) );
 			self::assertFalse( wp_style_is( 'pkiw-recipe-matrix', 'enqueued' ) );
 			self::assertFalse( wp_script_is( 'pkiw-recipe-matrix', 'enqueued' ) );
 		} finally {
@@ -175,6 +230,17 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( '', PKIW\render_recipe_matrix( $explicit_recipe ) );
 	}
 
+	public function test_matrix_respects_wprm_denial_of_private_recipe_reads(): void {
+		$id = $this->recipe();
+		wp_set_current_user( 0 );
+		wp_update_post( [ 'ID' => $id, 'post_status' => 'private' ] );
+
+		self::assertFalse( WPRM_Recipe_Manager::get_recipe( $id ) );
+		self::assertSame( 'missing_recipe', PKIW\get_recipe_matrix( $id )['reason'] );
+		self::assertSame( '', do_shortcode( '[pkiw-recipe-matrix id="' . $id . '"]' ) );
+		self::assertFalse( wp_style_is( 'pkiw-recipe-matrix', 'enqueued' ) );
+	}
+
 	public function test_matrix_keeps_one_h_recipe_and_leaves_all_meta_untouched(): void {
 		$id      = $this->recipe();
 		$post_id = self::factory()->post->create(
@@ -199,15 +265,17 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 
 	public function test_template_injection_is_opt_in_and_preserves_existing_html(): void {
 		$id       = $this->recipe();
+		$recipe   = WPRM_Recipe_Manager::get_recipe( $id );
 		$template = '<div class="wprm-recipe"><a href="/wprm_print/brownies">Print</a><span class="wprm-recipe-adjustable-servings">4</span></div>';
 		$schema   = '<script type="application/ld+json">{"@type":"Recipe","name":"Brownies"}</script>';
 
-		self::assertSame( $template . $schema, apply_filters( 'wprm_get_template', $template . $schema, $id, 'recipe' ) );
+		self::assertSame( $template . $schema, apply_filters( 'wprm_get_template', $template . $schema, $recipe, 'single' ) );
 		add_filter( 'pkiw_recipe_matrix_auto_inject', '__return_true' );
-		$html = apply_filters( 'wprm_get_template', $template . $schema, $id, 'recipe' );
+		$html = apply_filters( 'wprm_get_template', $template . $schema, $recipe, 'single' );
 		self::assertStringContainsString( 'class="pkiw-recipe-matrix__table"', $html );
 		self::assertStringContainsString( $template . $schema, $html );
-		self::assertSame( $html, apply_filters( 'wprm_get_template', $html, $id, 'recipe' ) );
-		self::assertSame( $template, apply_filters( 'wprm_get_template', $template, $id, 'print' ) );
+		self::assertSame( $html, apply_filters( 'wprm_get_template', $html, $recipe, 'single' ) );
+		self::assertSame( $template, apply_filters( 'wprm_get_template', $template, $recipe, 'print' ) );
+		self::assertSame( $template, apply_filters( 'wprm_get_template', $template, $recipe, 'print-collection' ) );
 	}
 }

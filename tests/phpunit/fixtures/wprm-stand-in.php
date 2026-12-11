@@ -2,7 +2,7 @@
 /**
  * A stand-in for the parts of WP Recipe Maker that Post Kinds reads.
  *
- * The integration suite doesn't load the real plugin. These two classes
+ * The integration suite doesn't load the real plugin. These classes
  * mirror WP Recipe Maker 10.8.5: a recipe is a `wprm_recipe` post, its
  * values are post meta on that post (`wprm_servings`, `wprm_total_time`,
  * `wprm_parent_post_id`), its picture is the recipe post's thumbnail and
@@ -62,6 +62,14 @@ if ( ! class_exists( 'WPRM_Recipe' ) ) {
 			return (int) get_post_meta( $this->id, 'wprm_parent_post_id', true );
 		}
 
+		public function ingredients() {
+			return (array) get_post_meta( $this->id, 'wprm_ingredients', true );
+		}
+
+		public function instructions() {
+			return (array) get_post_meta( $this->id, 'wprm_instructions', true );
+		}
+
 		public function tags( $taxonomy, $names_only = false ) {
 			$terms = get_the_terms( $this->id, 'wprm_' . $taxonomy );
 			$terms = is_array( $terms ) ? $terms : array();
@@ -76,7 +84,12 @@ if ( ! class_exists( 'WPRM_Recipe_Manager' ) ) {
 		public static function get_recipe( $id ) {
 			$post = get_post( $id );
 
-			return $post && 'wprm_recipe' === $post->post_type ? new WPRM_Recipe( (int) $id ) : false;
+			if ( ! $post || 'wprm_recipe' !== $post->post_type ) {
+				return false;
+			}
+			$status = get_post_status_object( $post->post_status );
+
+			return ( $status && $status->public ) || current_user_can( 'read_post', (int) $id ) ? new WPRM_Recipe( (int) $id ) : false;
 		}
 
 		public static function get_recipe_ids_from_post( $post_id = false ) {
@@ -87,6 +100,20 @@ if ( ! class_exists( 'WPRM_Recipe_Manager' ) ) {
 			preg_match_all( '/\[wprm-recipe\s+id="?(\d+)"?\]/', $post->post_content, $matches );
 
 			return array_map( 'intval', $matches[1] );
+		}
+	}
+}
+
+if ( ! class_exists( 'WPRM_Template_Shortcodes' ) ) {
+	class WPRM_Template_Shortcodes {
+		private static int $recipe_id = 0;
+
+		public static function get_current_recipe_id(): int {
+			return self::$recipe_id;
+		}
+
+		public static function set_current_recipe_id( int $recipe_id ): void {
+			self::$recipe_id = $recipe_id;
 		}
 	}
 }
