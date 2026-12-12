@@ -31,7 +31,7 @@ With [Games Collector](https://wordpress.org/plugins/games-collector/) 2.0.0 act
 
 ## Daymark Marks
 
-With Daymark 0.23.0 and Post Kinds 1.11.0 active, you can publish a Mark in Daymark and find it in the corresponding kind archive. For example, a Mark with an image and a video gets the Photo kind. It keeps both media files. A reply Mark gets the Reply kind.
+With the default settings in Daymark 0.23.0 and Post Kinds 1.11.0, public Marks with a kind appear in that kind's archive. For example, a Mark with an image and a video gets the Photo kind. It keeps both media files. A reply Mark gets the Reply kind. Daymark stores Likes in a nonpublic post type, so they get no kind and stay out of kind archives.
 
 To keep a photo Mark out of the main Photo archive, change its archive setting. You can keep the Photo kind on the post. Anyone who can read the post can still open its permalink.
 

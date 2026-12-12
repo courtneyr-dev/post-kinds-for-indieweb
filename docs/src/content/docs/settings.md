@@ -128,9 +128,15 @@ Activate Daymark and Post Kinds together to use these settings. As an administra
 
 ### Choose what happens to a Mark
 
-- **Classification** (`classification`) defaults to `post-kinds`. Daymark assigns a kind when you save a Mark. Choose `none` to stop automatic assignment. You can still pick a kind in the editor.
+- **Classification** (`classification`) defaults to `post-kinds`. Daymark assigns a kind to Marks it saves as WordPress posts. Like Marks use a separate, nonpublic post type and get no kind. Choose `none` to stop automatic assignment. Before you switch, check [what happens to existing kinds](#what-happens-to-existing-kinds).
 - **Archives** (`archives`) defaults to `include`. Choose `exclude` to omit Marks from the main kind archives, their feeds and the public Follow OPML file. WordPress still checks who can read each post.
 - **Microformats** (`semantics`) defaults to `post-kinds`. Post Kinds adds microformats and can supply a missing reply or repost target on a single Mark. Choose `daymark` to leave the markup to Daymark.
+
+### What happens to existing kinds
+
+Switching classification to `none` leaves existing posts unchanged until you save them. On save, Post Kinds clears a Mark's only kind if it matches the taxonomy default (usually **Note**). This happens even if you chose that kind yourself.
+
+You can still choose a different kind in the editor. For example, if **Note** is the default, a Mark with **Reply** keeps **Reply** when you edit it in Daymark.
 
 ### Change archive membership
 
@@ -160,7 +166,7 @@ Use `exclude` to omit that Mark or an empty string (`""`) to follow the site set
 
 ### Why a Mark still appears
 
-Changing classification to `none` leaves earlier kinds in place. Post Kinds can't distinguish a kind Daymark assigned from one you chose. Clear the kind in the editor if you want to remove it.
+Turning off automatic classification doesn't hide Marks that still have a kind. Use the archive setting to change where they appear.
 
 Archive exclusion leaves the permalink and kind intact. A Query Loop, the Check-ins Feed block, Recent Specials or a REST request to `/wp-json/wp/v2/posts?kind=…` can still show the Mark. Use WordPress visibility settings to restrict access.
 
