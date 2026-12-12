@@ -249,3 +249,37 @@ test( 'clicking an SVG link does not throw in the recipe jump listener', async (
 	await page.getByText( 'Go', { exact: true } ).click();
 	expect( errors ).toEqual( [] );
 } );
+
+test( 'ingredient rules reach the step across empty stages', async ( {
+	page,
+} ) => {
+	await page.setContent( `
+		<div class="pkiw-recipe-matrix">
+			<table class="pkiw-recipe-matrix__table">
+				<tbody>
+					<tr>
+						<th class="pkiw-recipe-matrix__ingredient">Sugar</th>
+						<td class="pkiw-recipe-matrix__step" colspan="2">Mix</td>
+						<td class="pkiw-recipe-matrix__step" rowspan="2">Bake</td>
+					</tr>
+					<tr>
+						<th class="pkiw-recipe-matrix__ingredient">Eggs</th>
+						<td class="pkiw-recipe-matrix__spacer" data-ingredient-guide="" colspan="2"></td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	` );
+	for ( const file of [ 'kind-tokens.css', 'recipe-matrix.css' ] ) {
+		await page.addStyleTag( { path: path.join( root, 'styles', file ) } );
+	}
+	const guide = page.locator( '[data-ingredient-guide]' );
+	for ( const colorScheme of [ 'light', 'dark' ] ) {
+		await page.emulateMedia( { colorScheme } );
+		const rule = await page
+			.getByText( 'Eggs' )
+			.evaluate( ( cell ) => window.getComputedStyle( cell ).borderTop );
+		await expect( guide ).toHaveCSS( 'border-top-width', '1px' );
+		await expect( guide ).toHaveCSS( 'border-top', rule );
+	}
+} );
