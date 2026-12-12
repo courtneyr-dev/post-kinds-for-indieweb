@@ -383,17 +383,23 @@ final class Recipe_Matrix_Renderer {
 	}
 
 	/**
-	 * Keep post formatting except inline styles and table structure, then balance the fragment.
+	 * Keep post formatting except inline styles, table structure, headings, landmarks and
+	 * ID-based attributes, then balance the fragment.
 	 *
 	 * @param string $markup Recipe instruction text.
 	 */
 	private static function step_text_markup( string $markup ): string {
 		$allowed = array_diff_key(
 			wp_kses_allowed_html( 'post' ),
-			array_fill_keys( [ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption', 'colgroup', 'col' ], true )
+			array_fill_keys(
+				[ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption', 'colgroup', 'col', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'header', 'footer', 'nav', 'main', 'aside', 'article', 'section' ],
+				true
+			)
 		);
 		foreach ( array_keys( $allowed ) as $tag ) {
-			unset( $allowed[ $tag ]['style'] );
+			foreach ( [ 'style', 'id', 'role', 'aria-describedby', 'aria-details', 'aria-labelledby' ] as $attribute ) {
+				unset( $allowed[ $tag ][ $attribute ] );
+			}
 		}
 
 		return force_balance_tags( wp_kses( $markup, $allowed ) );
