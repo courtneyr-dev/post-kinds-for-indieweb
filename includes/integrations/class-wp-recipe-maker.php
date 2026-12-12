@@ -281,35 +281,60 @@ class WP_Recipe_Maker {
 	}
 
 	/**
+	 * Check the stored recipe's own visibility before rendering a matrix by ID.
+	 *
+	 * @param int $recipe_id Recipe post ID.
+	 */
+	public static function can_read_recipe( int $recipe_id ): bool {
+		$recipe_post = $recipe_id > 0 ? get_post( $recipe_id ) : null;
+		if ( ! $recipe_post || 'wprm_recipe' !== $recipe_post->post_type || post_password_required( $recipe_post ) ) {
+			return false;
+		}
+
+		$status = get_post_status_object( $recipe_post->post_status );
+		return ( $status && $status->public ) || current_user_can( 'read_post', $recipe_id );
+	}
+
+	/**
 	 * Get WPRM recipe data.
 	 *
 	 * @param int $recipe_id Recipe post ID.
 	 * @return array<string, mixed>|null Recipe data or null.
 	 */
-	private static function get_wprm_recipe( int $recipe_id ): ?array {
-		$recipe_post = get_post( $recipe_id );
+	public static function get_wprm_recipe( int $recipe_id ): ?array {
+		$recipe_post = $recipe_id > 0 ? get_post( $recipe_id ) : null;
 
-		if ( ! $recipe_post || 'wprm_recipe' !== $recipe_post->post_type ) {
+		if ( ! $recipe_post || 'wprm_recipe' !== $recipe_post->post_type || post_password_required( $recipe_post ) ) {
 			return null;
 		}
 
 		// Use WPRM's recipe object if available.
 		if ( class_exists( 'WPRM_Recipe_Manager' ) && method_exists( 'WPRM_Recipe_Manager', 'get_recipe' ) ) {
 			$recipe = \WPRM_Recipe_Manager::get_recipe( $recipe_id );
-			if ( $recipe ) {
-				return [
-					'id'            => $recipe_id,
-					'name'          => $recipe->name(),
-					'servings'      => $recipe->servings(),
-					'servings_unit' => $recipe->servings_unit(),
-					'prep_time'     => $recipe->prep_time(),
-					'cook_time'     => $recipe->cook_time(),
-					'total_time'    => $recipe->total_time(),
-					'image_id'      => $recipe->image_id(),
-					'summary'       => method_exists( $recipe, 'summary' ) ? wp_strip_all_tags( (string) $recipe->summary() ) : '',
-					'courses'       => self::recipe_courses( $recipe_id ),
-				];
+			if ( ! $recipe ) {
+				// The WPRM manager can deny access to the stored recipe.
+				return null;
 			}
+
+			return [
+				'id'            => $recipe_id,
+				'name'          => $recipe->name(),
+				'servings'      => $recipe->servings(),
+				'servings_unit' => $recipe->servings_unit(),
+				'prep_time'     => $recipe->prep_time(),
+				'cook_time'     => $recipe->cook_time(),
+				'total_time'    => $recipe->total_time(),
+				'image_id'      => $recipe->image_id(),
+				'summary'       => method_exists( $recipe, 'summary' ) ? wp_strip_all_tags( (string) $recipe->summary() ) : '',
+				'courses'       => self::recipe_courses( $recipe_id ),
+				'ingredients'   => self::recipe_groups( $recipe_id, $recipe, 'ingredients' ),
+				'instructions'  => self::recipe_groups( $recipe_id, $recipe, 'instructions' ),
+			];
+		}
+
+		$status = get_post_status_object( $recipe_post->post_status );
+		if ( ( ! $status || ! $status->public ) && ! current_user_can( 'read_post', $recipe_id ) ) {
+			return null;
 		}
 
 		// Fallback: Read meta directly.
@@ -324,7 +349,128 @@ class WP_Recipe_Maker {
 			'image_id'      => get_post_thumbnail_id( $recipe_id ),
 			'summary'       => '',
 			'courses'       => self::recipe_courses( $recipe_id ),
+			'ingredients'   => self::recipe_groups( $recipe_id, null, 'ingredients' ),
+			'instructions'  => self::recipe_groups( $recipe_id, null, 'instructions' ),
 		];
+	}
+
+	/**
+	 * Read grouped recipe fields through WPRM or its stored meta.
+	 *
+	 * @param int         $recipe_id Recipe post ID.
+	 * @param object|null $recipe    WPRM recipe, when available.
+	 * @param string      $field     Ingredients or instructions.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function recipe_groups( int $recipe_id, ?object $recipe, string $field ): array {
+		$groups = $recipe && method_exists( $recipe, $field ) ? $recipe->$field() : null;
+		if ( ! is_array( $groups ) ) {
+			$groups = get_post_meta( $recipe_id, 'wprm_' . $field, true );
+		}
+
+		$normalized = [];
+		foreach ( (array) $groups as $group ) {
+			if ( ! is_array( $group ) || ! isset( $group[ $field ] ) || ! is_array( $group[ $field ] ) ) {
+				continue;
+			}
+
+			$items = [];
+			foreach ( $group[ $field ] as $item ) {
+				if ( is_array( $item ) ) {
+					$items[] = 'ingredients' === $field ? self::normalize_ingredient( $item ) : self::normalize_instruction( $item );
+				}
+			}
+			$normalized[] = [
+				'name' => self::field_text( $group['name'] ?? '' ),
+				'uid'  => self::ingredient_uid( $group['uid'] ?? null ),
+				$field => $items,
+			];
+		}
+		return $normalized;
+	}
+
+	/**
+	 * Normalize an ingredient without inventing missing UIDs or conversions.
+	 *
+	 * @param array<string, mixed> $item WPRM ingredient.
+	 * @return array<string, mixed>
+	 */
+	private static function normalize_ingredient( array $item ): array {
+		$converted = [];
+		foreach ( (array) ( $item['converted'] ?? [] ) as $entry ) {
+			if ( is_array( $entry ) ) {
+				$converted[] = [
+					'amount' => self::field_text( $entry['amount'] ?? '' ),
+					'unit'   => self::field_text( $entry['unit'] ?? '' ),
+				];
+			}
+		}
+
+		return [
+			'uid'       => self::ingredient_uid( $item['uid'] ?? null ),
+			'amount'    => self::field_text( $item['amount'] ?? '' ),
+			'unit'      => self::field_text( $item['unit'] ?? '' ),
+			'name'      => self::field_text( $item['name'] ?? '' ),
+			'notes'     => self::field_text( $item['notes'] ?? '' ),
+			'converted' => $converted,
+		];
+	}
+
+	/**
+	 * Normalize an instruction and retain whether it uses a split ingredient.
+	 *
+	 * @param array<string, mixed> $item WPRM instruction.
+	 * @return array<string, mixed>
+	 */
+	private static function normalize_instruction( array $item ): array {
+		$uids      = [];
+		$has_split = false;
+		foreach ( (array) ( $item['ingredients'] ?? [] ) as $association ) {
+			if ( is_string( $association ) && preg_match( '/^([0-9]+):[0-9]+$/D', $association, $parts ) ) {
+				$association = $parts[1];
+				$has_split   = true;
+			}
+			$uid = self::ingredient_uid( $association );
+			if ( null !== $uid ) {
+				$uids[ $uid ] = $uid;
+			}
+		}
+		$type = self::field_text( $item['type'] ?? '' );
+
+		return [
+			'uid'                   => self::ingredient_uid( $item['uid'] ?? null ),
+			'type'                  => '' === $type ? 'instruction' : $type,
+			'name'                  => self::field_text( $item['name'] ?? '' ),
+			'summary'               => self::field_text( $item['summary'] ?? '' ),
+			'text'                  => self::field_text( $item['text'] ?? '' ),
+			'ingredients'           => array_values( $uids ),
+			'has_split_ingredients' => $has_split,
+		];
+	}
+
+	/**
+	 * Read an explicit, non-negative UID, including zero.
+	 *
+	 * @param mixed $value Stored UID.
+	 */
+	private static function ingredient_uid( mixed $value ): ?int {
+		if ( is_string( $value ) && ctype_digit( $value ) ) {
+			$uid = ltrim( $value, '0' );
+			if ( '' === $uid || (string) (int) $uid === $uid ) {
+				$value = (int) $uid;
+			}
+		}
+
+		return is_int( $value ) && $value >= 0 ? $value : null;
+	}
+
+	/**
+	 * Read a scalar field as text, keeping zero amounts and HTML for rendering.
+	 *
+	 * @param mixed $value Stored field.
+	 */
+	private static function field_text( mixed $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
 	}
 
 	/**

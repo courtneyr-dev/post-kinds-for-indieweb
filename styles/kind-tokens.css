@@ -280,6 +280,20 @@
 		--pkiw-state-error: currentcolor;
 		--pkiw-state-info: currentcolor;
 
+		/* Recipe matrix paint. */
+		--pkiw-recipe-matrix-ink: #252525;
+		--pkiw-recipe-matrix-muted: #525252;
+		--pkiw-recipe-matrix-surface: #fff;
+		--pkiw-recipe-matrix-hairline: color-mix(in srgb, currentcolor 16%, transparent);
+		--pkiw-recipe-matrix-edge: color-mix(in srgb, currentcolor 72%, transparent);
+		--pkiw-recipe-matrix-stage-1: color-mix(in srgb, #846540 5%, transparent);
+		--pkiw-recipe-matrix-stage-2: color-mix(in srgb, #846540 8%, transparent);
+		--pkiw-recipe-matrix-stage-3: color-mix(in srgb, #3a5e75 7%, transparent);
+		--pkiw-recipe-matrix-stage-4: color-mix(in srgb, #3a5e75 10%, transparent);
+		--pkiw-recipe-matrix-stage-5: color-mix(in srgb, #3a5e75 13%, transparent);
+		--pkiw-recipe-matrix-focus: #315f91;
+		--pkiw-recipe-matrix-scroll-shadow: color-mix(in srgb, currentcolor 20%, transparent);
+
 		/* ============================================================
 		 * KIND ARCHIVE LAYOUTS (issue 233, styles/kind-layouts.css)
 		 *   Shelf and menu structure. Sizes carry real values; paint
@@ -301,6 +315,55 @@
 		--pkiw-menu-leader-color: currentcolor;
 		--pkiw-menu-section-gap: 2rem;
 		--pkiw-menu-line-gap: 1rem;
+	}
+
+	:root:where([data-theme="dark"]) {
+		--pkiw-recipe-matrix-surface: #242527;
+		--pkiw-recipe-matrix-ink: #f5f5f5;
+		--pkiw-recipe-matrix-muted: #ccc;
+		--pkiw-recipe-matrix-focus: #a7d0ff;
+		--pkiw-recipe-matrix-stage-1: color-mix(in srgb, #e6c596 6%, transparent);
+		--pkiw-recipe-matrix-stage-2: color-mix(in srgb, #e6c596 9%, transparent);
+		--pkiw-recipe-matrix-stage-3: color-mix(in srgb, #96d1f3 8%, transparent);
+		--pkiw-recipe-matrix-stage-4: color-mix(in srgb, #96d1f3 11%, transparent);
+		--pkiw-recipe-matrix-stage-5: color-mix(in srgb, #96d1f3 14%, transparent);
+		--pkiw-recipe-matrix-scroll-shadow: color-mix(in srgb, currentcolor 24%, transparent);
+	}
+
+	@media (prefers-color-scheme: dark) {
+
+		:root:where(:not([data-theme="light"])) {
+			--pkiw-recipe-matrix-ink: #f5f5f5;
+			--pkiw-recipe-matrix-muted: #ccc;
+			--pkiw-recipe-matrix-surface: #242527;
+			--pkiw-recipe-matrix-stage-1: color-mix(in srgb, #e6c596 6%, transparent);
+			--pkiw-recipe-matrix-stage-2: color-mix(in srgb, #e6c596 9%, transparent);
+			--pkiw-recipe-matrix-stage-3: color-mix(in srgb, #96d1f3 8%, transparent);
+			--pkiw-recipe-matrix-stage-4: color-mix(in srgb, #96d1f3 11%, transparent);
+			--pkiw-recipe-matrix-stage-5: color-mix(in srgb, #96d1f3 14%, transparent);
+			--pkiw-recipe-matrix-focus: #a7d0ff;
+			--pkiw-recipe-matrix-scroll-shadow: color-mix(in srgb, currentcolor 24%, transparent);
+		}
+	}
+
+	@media (forced-colors: active) {
+
+		:root {
+			--pkiw-recipe-matrix-surface: Canvas;
+			--pkiw-recipe-matrix-ink: CanvasText;
+			--pkiw-recipe-matrix-muted: CanvasText;
+			--pkiw-recipe-matrix-hairline: CanvasText;
+			--pkiw-recipe-matrix-focus: Highlight;
+		}
+	}
+
+	@media print {
+
+		:root {
+			--pkiw-recipe-matrix-ink: #000;
+			--pkiw-recipe-matrix-muted: #333;
+			--pkiw-recipe-matrix-hairline: #aaa;
+		}
 	}
 }
 

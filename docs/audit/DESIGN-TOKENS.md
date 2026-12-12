@@ -245,6 +245,27 @@ The media lookup block surfaces external API search results in the editor.
 
 ---
 
+## Recipe matrix tokens
+
+The recipe matrix uses the dark defaults when the root has `data-theme="dark"` or when the OS prefers dark and the root does not set `data-theme="light"`. This includes `data-theme="system"`. Themes can override these tokens on the root or a matrix ancestor.
+
+| Token | Default | Paints |
+|---|---|---|
+| `--pkiw-recipe-matrix-ink` | `#252525` (light), `#f5f5f5` (dark) | Matrix text and selected view control background. |
+| `--pkiw-recipe-matrix-muted` | `#525252` (light), `#ccc` (dark) | Notes, details, unit conversions, and view control outlines. |
+| `--pkiw-recipe-matrix-surface` | `#fff` (light), `#242527` (dark) | Matrix surface, unselected view control background, and selected view control text. |
+| `--pkiw-recipe-matrix-hairline` | `color-mix(in srgb, currentcolor 16%, transparent)` | Soft ingredient, preparation, and group separators, plus the table frame. |
+| `--pkiw-recipe-matrix-edge` | `color-mix(in srgb, currentcolor 72%, transparent)` | The four edges of each step cell. Keep these at 3:1 or higher against the surface and every stage tint. |
+| `--pkiw-recipe-matrix-stage-1` | `color-mix(in srgb, #846540 5%, transparent)` (light), `color-mix(in srgb, #e6c596 6%, transparent)` (dark) | First step column tint. |
+| `--pkiw-recipe-matrix-stage-2` | `color-mix(in srgb, #846540 8%, transparent)` (light), `color-mix(in srgb, #e6c596 9%, transparent)` (dark) | Second step column tint. |
+| `--pkiw-recipe-matrix-stage-3` | `color-mix(in srgb, #3a5e75 7%, transparent)` (light), `color-mix(in srgb, #96d1f3 8%, transparent)` (dark) | Third step column tint. |
+| `--pkiw-recipe-matrix-stage-4` | `color-mix(in srgb, #3a5e75 10%, transparent)` (light), `color-mix(in srgb, #96d1f3 11%, transparent)` (dark) | Fourth step column tint. |
+| `--pkiw-recipe-matrix-stage-5` | `color-mix(in srgb, #3a5e75 13%, transparent)` (light), `color-mix(in srgb, #96d1f3 14%, transparent)` (dark) | Fifth and subsequent step column tints. |
+| `--pkiw-recipe-matrix-focus` | `#315f91` (light), `#a7d0ff` (dark) | Keyboard focus outline and matrix links. |
+| `--pkiw-recipe-matrix-scroll-shadow` | `color-mix(in srgb, currentcolor 20%, transparent)` (light), `color-mix(in srgb, currentcolor 24%, transparent)` (dark) | Horizontal scroll indicators. |
+
+In forced colors, the matrix uses system colors and draws step borders with `CanvasText`. The focus and link token uses `Highlight` in that mode. In print, the default ink, muted text, and hairline are `#000`, `#333`, and `#aaa`.
+
 ## Stats block tokens — REMOVED (C2 audit error)
 
 The C2 audit read `#127925`, `#127916`, and `#128214` in
