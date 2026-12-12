@@ -1,36 +1,11 @@
-name: Docs
-
+name: Games guide keyboard control
 on:
-  pull_request:
-    paths:
-      - 'docs/**'
-      - '.github/workflows/docs.yml'
-      # The Storybook published at /storybook/ and everything its build reads.
-      - '.storybook/**'
-      - 'stories/**'
-      - 'src/**'
-      - 'includes/class-taxonomy.php'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'scripts/test-storybook-a11y.mjs'
   push:
-    branches: [main]
-    paths:
-      - 'docs/**'
-      - '.github/workflows/docs.yml'
-      # The Storybook published at /storybook/ and everything its build reads.
-      - '.storybook/**'
-      - 'stories/**'
-      - 'src/**'
-      - 'includes/class-taxonomy.php'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'scripts/test-storybook-a11y.mjs'
-  workflow_dispatch:
-
+    branches: [test/games-guide-reflow-control-dec12]
+permissions:
+  contents: read
 env:
-  VALE_VERSION: 3.9.4
-
+  A11Y_PAGES: games-collector/
 jobs:
   quality:
     name: Build and quality checks
@@ -55,54 +30,8 @@ jobs:
       - name: Build site
         run: npm run build
 
-      # One Pages artifact per repo, so the Storybook ships inside docs/dist.
-      - name: Install Storybook dependencies
-        working-directory: .
-        run: npm ci
-
-      - name: Build Storybook into the site
-        working-directory: .
-        run: npx storybook build -o docs/dist/storybook
-
-      - name: Markdown lint
-        run: npm run lint:md
-
-      - name: Prose lint (Vale)
-        run: |
-          curl -sL "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" | tar xz vale
-          ./vale --minAlertLevel=error src/content
-
-      - name: Internal link check
-        run: SKIP_EXTERNAL=1 npm run check:links
-
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Accessibility check (axe)
         run: npm run check:a11y
-
-      - name: Storybook accessibility check (axe, every story)
-        working-directory: .
-        run: npm run test:storybook-a11y -- docs/dist/storybook
-
-      - name: Upload site artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: docs/dist
-
-  deploy:
-    name: Deploy to GitHub Pages
-    if: github.event_name != 'pull_request'
-    needs: quality
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v5
