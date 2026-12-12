@@ -202,6 +202,36 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * @dataProvider step_text_positions
+	 */
+	public function test_step_prep_and_finishing_text_cannot_add_ids_roles_or_landmarks( int $position ): void {
+		$id           = $this->recipe();
+		$instructions = [
+			[ 'text' => 'Prep.' ],
+			[ 'text' => 'Mix.', 'ingredients' => [ 0, 1, 2 ] ],
+			[ 'type' => 'tip', 'text' => 'Tip.' ],
+		];
+		update_post_meta( $id, 'wprm_instructions', [ [ 'instructions' => $instructions ] ] );
+		$control = PKIW\render_recipe_matrix( $id );
+
+		$instructions[ $position ]['text'] .= ' <span id="evil-id" role="row" aria-labelledby="evil-id" aria-describedby="evil-id" aria-label="Kept label">Keep this text.</span><h2>Heading</h2><h3>Subheading</h3><nav>Nav</nav><section>Section</section><aside>Aside</aside><header>Head</header><footer>Foot</footer><article>Article</article>';
+		update_post_meta( $id, 'wprm_instructions', [ [ 'instructions' => $instructions ] ] );
+		$html = PKIW\render_recipe_matrix( $id );
+
+		foreach ( [ 'id=', 'role=', 'aria-describedby=', '<h1', '<h2', '<h3', '<h4', '<h5', '<h6', '<nav', '<section', '<aside', '<header', '<footer', '<article', '<main' ] as $needle ) {
+			self::assertSame(
+				substr_count( $control, $needle ),
+				substr_count( $html, $needle ),
+				sprintf( 'Instruction markup changed the number of "%s" in the matrix.', $needle )
+			);
+		}
+		self::assertStringContainsString( 'Keep this text.', $html );
+		self::assertStringContainsString( 'aria-label="Kept label"', $html );
+		self::assertStringNotContainsString( 'evil-id', $html );
+		self::assertStringNotContainsString( 'aria-labelledby="evil', $html );
+	}
+
+	/**
 	 * @return array<string, array{int}>
 	 */
 	public static function step_text_positions(): array {
