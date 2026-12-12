@@ -109,6 +109,7 @@ test( 'the first stage edge paints beside the ingredient rule in prose', async (
 	page,
 } ) => {
 	await page.setContent( `
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<div class="entry-content">
 			<div class="pkiw-recipe-matrix">
 				<div class="pkiw-recipe-matrix__scroll">
