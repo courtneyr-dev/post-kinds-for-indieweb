@@ -250,7 +250,7 @@ export default function Edit( { attributes, setAttributes } ) {
 							isFilled ? 'filled' : ''
 						} ${ isHalfFilled ? 'half-filled' : '' }` }
 						onClick={ () => handleRatingClick( choice ) }
-						onKeyDown={ ( e ) => handleKeyDown( e, choice ) }
+						onKeyDownCapture={ ( e ) => handleKeyDown( e, choice ) }
 						role="radio"
 						aria-checked={ selected }
 						aria-label={ iconLabel( choice ) }
