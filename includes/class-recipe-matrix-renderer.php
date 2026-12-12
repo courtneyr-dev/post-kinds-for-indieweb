@@ -383,12 +383,20 @@ final class Recipe_Matrix_Renderer {
 	}
 
 	/**
-	 * Sanitize step text like a post and balance it so stray closers cannot end the table.
+	 * Keep post formatting except inline styles and table structure, then balance the fragment.
 	 *
 	 * @param string $markup Recipe instruction text.
 	 */
 	private static function step_text_markup( string $markup ): string {
-		return force_balance_tags( wp_kses_post( $markup ) );
+		$allowed = array_diff_key(
+			wp_kses_allowed_html( 'post' ),
+			array_fill_keys( [ 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption', 'colgroup', 'col' ], true )
+		);
+		foreach ( array_keys( $allowed ) as $tag ) {
+			unset( $allowed[ $tag ]['style'] );
+		}
+
+		return force_balance_tags( wp_kses( $markup, $allowed ) );
 	}
 
 	/**
