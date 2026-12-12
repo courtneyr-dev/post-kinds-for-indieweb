@@ -107,6 +107,23 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( 'defer', wp_scripts()->get_data( 'pkiw-recipe-matrix', 'strategy' ) );
 	}
 
+	public function test_group_matching_note_only_follows_a_name_matched_table(): void {
+		$id   = $this->recipe();
+		$note = 'Steps are matched to ingredients by group name.';
+
+		self::assertStringNotContainsString( $note, PKIW\render_recipe_matrix( $id ) );
+
+		$ingredients            = get_post_meta( $id, 'wprm_ingredients', true );
+		$ingredients[0]['name'] = 'Batter';
+		update_post_meta( $id, 'wprm_ingredients', $ingredients );
+		update_post_meta( $id, 'wprm_instructions', [ [ 'name' => 'Batter', 'instructions' => [ [ 'text' => 'Stir.' ] ] ] ] );
+		$html = PKIW\render_recipe_matrix( $id );
+
+		self::assertStringContainsString( 'data-matrix-mode="matched_groups"', $html );
+		self::assertMatchesRegularExpression( '~</table>\s*</div>\s*<p[^>]*>' . preg_quote( $note, '~' ) . '</p>~', $html );
+		self::assertStringNotContainsString( $note, PKIW\render_recipe_matrix( $this->recipe( false ), [ 'classic_content' => '<p>Classic</p>' ] ) );
+	}
+
 	public function test_cell_markup_is_inline_and_balanced(): void {
 		$id     = $this->recipe();
 		$groups = get_post_meta( $id, 'wprm_ingredients', true );

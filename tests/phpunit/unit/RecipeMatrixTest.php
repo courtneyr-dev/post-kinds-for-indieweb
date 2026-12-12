@@ -105,6 +105,7 @@ final class RecipeMatrixTest extends TestCase {
 		);
 
 		self::assertTrue( $model['can_render_matrix'] );
+		self::assertSame( 'ok', $model['reason'] );
 		self::assertSame( 'matched_groups', $model['mode'] );
 		self::assertSame( [ 'Line the pan' ], array_column( $model['prep_rows'], 'name' ) );
 		self::assertSame( [ 'Cake', 'Cake', 'Frosting' ], array_column( $model['ingredient_rows'], 'group_name' ) );
