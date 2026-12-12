@@ -130,7 +130,11 @@ div.pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is
 	font-weight: 400;
 }
 
-.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__ingredient, [data-ingredient-guide], .pkiw-recipe-matrix__prep-cell, .pkiw-recipe-matrix__group-cell) {
+.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__ingredient, [data-ingredient-guide]) {
+	border-block-start: 1px solid var(--pkiw-recipe-matrix-edge);
+}
+
+.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__prep-cell, .pkiw-recipe-matrix__group-cell) {
 	border-block-start: 1px solid var(--pkiw-recipe-matrix-hairline);
 }
 
