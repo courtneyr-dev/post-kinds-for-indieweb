@@ -412,6 +412,22 @@ final class DaymarkMarkKindsTest extends WP_UnitTestCase {
 		$this->assertSame( [], $this->kinds( $id ), 'Mark stays kindless after a Daymark update request' );
 	}
 
+	public function test_mark_default_kind_after_an_explicit_rest_choice(): void {
+		foreach ( [ 'note', 'reply' ] as $slug ) {
+			update_option( self::OPTION, [ 'classification' => 'post-kinds' ] );
+			$id      = $this->create( [ 'caption' => 'Synthetic Mark' ] );
+			$term    = get_term_by( 'slug', $slug, Taxonomy::TAXONOMY );
+			$request = new WP_REST_Request( 'POST', '/wp/v2/posts/' . $id );
+			$request->set_param( 'kind', [ (int) $term->term_id ] );
+			$this->assertFalse( rest_do_request( $request )->is_error() );
+			$this->assertSame( [ $slug ], $this->kinds( $id ) );
+			update_option( self::OPTION, [ 'classification' => 'none' ] );
+			$this->assertSame( [ $slug ], $this->kinds( $id ), 'Setting alone' );
+			$this->request( '/daymark/v1/marks/' . $id, [ 'status' => 'publish', 'caption' => 'Edited in Daymark' ] );
+			$this->assertSame( 'note' === $slug ? [] : [ $slug ], $this->kinds( $id ), 'After Daymark edit' );
+		}
+	}
+
 	/**
 	 * Contract §2: the author's per-post choice outranks the site default.
 	 * Under classification `none`, a kind the author picks stays on the Mark;
