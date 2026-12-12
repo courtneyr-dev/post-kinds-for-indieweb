@@ -84,10 +84,14 @@
 	inline-size: 100%;
 	margin: 0;
 	border: 0;
-	border-collapse: separate;
 	border-spacing: 0;
 	color: inherit;
 	text-align: start;
+}
+
+/* Prose tables collapse the stage edge into the ingredient hairline. */
+.pkiw-recipe-matrix .pkiw-recipe-matrix__table {
+	border-collapse: separate;
 }
 
 .pkiw-recipe-matrix .pkiw-recipe-matrix__table,
