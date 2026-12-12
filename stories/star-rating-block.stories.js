@@ -92,14 +92,49 @@ export const HalfStarsOutOfTen = {
 		await expect( stars[ 7 ] ).toHaveAccessibleName( '8 stars' );
 		await userEvent.keyboard( '{ArrowUp}{ArrowUp}' );
 		await checkSelection( stars, 7, true );
+		let atFocus;
+		stars[ 7 ].addEventListener(
+			'focus',
+			( { target } ) => {
+				atFocus = [
+					target.getAttribute( 'aria-label' ),
+					target.getAttribute( 'aria-checked' ),
+				];
+			},
+			{ once: true }
+		);
 		await userEvent.keyboard( '{ArrowRight}' );
 		await checkSelection( stars, 7.5, true );
+		await expect( atFocus ).toEqual( [ '7.5 stars', 'true' ] );
+		await userEvent.click( stars[ 7 ] );
+		await checkSelection( stars, 7.5, true );
+		await expect( stars[ 7 ] ).toHaveAccessibleName( '7.5 stars' );
 		for ( const star of stars ) {
 			const { width, height } = star.getBoundingClientRect();
 			await expect( width ).toBeGreaterThanOrEqual( 24 );
 			await expect( height ).toBeGreaterThanOrEqual( 24 );
 		}
 	},
+};
+
+async function checkLegacyMaximum( { canvasElement } ) {
+	const stars = within( canvasElement ).getAllByRole( 'radio' );
+	await checkSelection( stars, stars.length );
+	const last = stars[ stars.length - 1 ];
+	await expect( last ).toHaveAccessibleName( stars.length + ' stars' );
+	last.focus();
+	await userEvent.keyboard( '{ArrowRight}' );
+	await checkSelection( stars, 1, true );
+}
+
+export const LegacyReducedMaximum = {
+	args: { rating: 5, maxRating: 3, allowHalf: false },
+	play: checkLegacyMaximum,
+};
+
+export const LegacyDisabledHalves = {
+	args: { rating: 4.5, maxRating: 5, allowHalf: false },
+	play: checkLegacyMaximum,
 };
 
 export const Hearts = {

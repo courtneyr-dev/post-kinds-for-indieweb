@@ -4,11 +4,26 @@
 
 import { render, screen, fireEvent } from '@testing-library/react';
 
+import { useState } from '@wordpress/element';
+
 import Edit from '../../../src/blocks/star-rating/edit';
 
 jest.mock( '@wordpress/components', () => ( {
 	PanelBody: () => null,
 } ) );
+
+function RatingEditor( { initial, onChange } ) {
+	const [ attributes, update ] = useState( { style: 'stars', ...initial } );
+	return (
+		<Edit
+			attributes={ attributes }
+			setAttributes={ ( patch ) => {
+				onChange( patch );
+				update( { ...attributes, ...patch } );
+			} }
+		/>
+	);
+}
 
 describe( 'Star Rating editor', () => {
 	it.each( [
@@ -58,14 +73,9 @@ describe( 'Star Rating editor', () => {
 	] )( '%s moves from %s to %s', ( key, rating, next ) => {
 		const setAttributes = jest.fn();
 		render(
-			<Edit
-				attributes={ {
-					style: 'stars',
-					rating,
-					maxRating: 5,
-					allowHalf: true,
-				} }
-				setAttributes={ setAttributes }
+			<RatingEditor
+				initial={ { rating, maxRating: 5, allowHalf: true } }
+				onChange={ setAttributes }
 			/>
 		);
 		const selected = screen.getByRole( 'radio', { checked: true } );
@@ -75,6 +85,57 @@ describe( 'Star Rating editor', () => {
 		expect(
 			screen.getAllByRole( 'radio' )[ Math.ceil( next ) - 1 ]
 		).toHaveFocus();
+	} );
+	it.each( [
+		[ 5, 3 ],
+		[ 4.5, 5 ],
+	] )(
+		'keeps one Tab stop and wraps a legacy %s/%s without writing on load',
+		( rating, maxRating ) => {
+			const onChange = jest.fn();
+			render(
+				<RatingEditor
+					initial={ { rating, maxRating, allowHalf: false } }
+					onChange={ onChange }
+				/>
+			);
+			const radios = screen.getAllByRole( 'radio' );
+			const last = radios[ maxRating - 1 ];
+			expect( onChange ).not.toHaveBeenCalled();
+			expect(
+				radios.filter( ( radio ) => radio.tabIndex === 0 )
+			).toEqual( [ last ] );
+			expect( last ).toHaveAccessibleName( maxRating + ' stars' );
+			expect( last ).toHaveAttribute( 'aria-checked', 'true' );
+			last.focus();
+			fireEvent.keyDown( last, { key: 'ArrowRight' } );
+			expect( onChange ).toHaveBeenCalledWith( { rating: 1 } );
+			expect( radios[ 0 ] ).toHaveFocus();
+		}
+	);
+
+	it( 'commits the half step before focus and keeps its value on activation', () => {
+		const onChange = jest.fn();
+		render(
+			<RatingEditor
+				initial={ { rating: 7, maxRating: 10, allowHalf: true } }
+				onChange={ onChange }
+			/>
+		);
+		const radios = screen.getAllByRole( 'radio' );
+		const atFocus = jest.fn();
+		radios[ 7 ].addEventListener( 'focus', ( { target } ) => {
+			atFocus(
+				target.getAttribute( 'aria-label' ),
+				target.getAttribute( 'aria-checked' )
+			);
+		} );
+		radios[ 6 ].focus();
+		fireEvent.keyDown( radios[ 6 ], { key: 'ArrowRight' } );
+		expect( atFocus ).toHaveBeenCalledWith( '7.5 stars', 'true' );
+		fireEvent.click( radios[ 7 ] );
+		expect( onChange ).toHaveBeenLastCalledWith( { rating: 7.5 } );
+		expect( radios[ 7 ] ).toHaveAccessibleName( '7.5 stars' );
 	} );
 } );
 
