@@ -3,6 +3,42 @@ const path = require( 'node:path' );
 
 const root = path.resolve( __dirname, '../..' );
 
+function measureBorders( cells ) {
+	const canvas = document.createElement( 'canvas' );
+	const context = canvas.getContext( '2d' );
+	const scroll = document.querySelector( '.pkiw-recipe-matrix__scroll' );
+	const surface = window.getComputedStyle( scroll ).backgroundColor;
+	// Let Chromium resolve and composite CSS colors before checking WCAG contrast.
+	const luminance = ( foreground ) => {
+		context.fillStyle = surface;
+		context.fillRect( 0, 0, 1, 1 );
+		context.fillStyle = foreground;
+		context.fillRect( 0, 0, 1, 1 );
+		const [ r, g, b ] = Array.from(
+			context.getImageData( 0, 0, 1, 1 ).data
+		).map( ( byte ) => {
+			const c = byte / 255;
+			return c <= 0.04045 ? c / 12.92 : ( ( c + 0.055 ) / 1.055 ) ** 2.4;
+		} );
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+	};
+	const ratio = ( a, b ) => Math.max( a, b ) / Math.min( a, b );
+	return cells.map( ( cell ) => {
+		const css = window.getComputedStyle( cell );
+		const edge = luminance( css.borderTopColor );
+		return {
+			widths: [
+				css.borderTopWidth,
+				css.borderRightWidth,
+				css.borderBottomWidth,
+				css.borderLeftWidth,
+			],
+			surface: ratio( edge, luminance( surface ) ),
+			tint: ratio( edge, luminance( css.backgroundColor ) ),
+		};
+	} );
+}
+
 test( 'stage edges contrast with the surface and all five stage tints', async ( {
 	page,
 } ) => {
@@ -34,46 +70,7 @@ test( 'stage edges contrast with the surface and all five stage tints', async ( 
 		await page.emulateMedia( { colorScheme } );
 		const contrast = await page
 			.locator( '.pkiw-recipe-matrix__step' )
-			.evaluateAll( ( cells ) => {
-				const canvas = document.createElement( 'canvas' );
-				const context = canvas.getContext( '2d' );
-				const scroll = document.querySelector(
-					'.pkiw-recipe-matrix__scroll'
-				);
-				const surface =
-					window.getComputedStyle( scroll ).backgroundColor;
-				// Let Chromium resolve and composite CSS colors before checking WCAG contrast.
-				const luminance = ( foreground ) => {
-					context.fillStyle = surface;
-					context.fillRect( 0, 0, 1, 1 );
-					context.fillStyle = foreground;
-					context.fillRect( 0, 0, 1, 1 );
-					const [ r, g, b ] = Array.from(
-						context.getImageData( 0, 0, 1, 1 ).data
-					).map( ( byte ) => {
-						const c = byte / 255;
-						return c <= 0.04045
-							? c / 12.92
-							: ( ( c + 0.055 ) / 1.055 ) ** 2.4;
-					} );
-					return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
-				};
-				const ratio = ( a, b ) => Math.max( a, b ) / Math.min( a, b );
-				return cells.map( ( cell ) => {
-					const css = window.getComputedStyle( cell );
-					const edge = luminance( css.borderTopColor );
-					return {
-						widths: [
-							css.borderTopWidth,
-							css.borderRightWidth,
-							css.borderBottomWidth,
-							css.borderLeftWidth,
-						],
-						surface: ratio( edge, luminance( surface ) ),
-						tint: ratio( edge, luminance( css.backgroundColor ) ),
-					};
-				} );
-			} );
+			.evaluateAll( measureBorders );
 		process.stdout.write(
 			`${ colorScheme } edge contrast (surface / tints): ${ contrast[ 0 ].surface.toFixed( 2 ) } / ${ contrast.map( ( cell ) => cell.tint.toFixed( 2 ) ).join( ', ' ) }\n`
 		);
@@ -255,31 +252,38 @@ test( 'ingredient rules reach the step across empty stages', async ( {
 } ) => {
 	await page.setContent( `
 		<div class="pkiw-recipe-matrix">
-			<table class="pkiw-recipe-matrix__table">
-				<tbody>
-					<tr>
-						<th class="pkiw-recipe-matrix__ingredient">Sugar</th>
-						<td class="pkiw-recipe-matrix__step" colspan="2">Mix</td>
-						<td class="pkiw-recipe-matrix__step" rowspan="2">Bake</td>
-					</tr>
-					<tr>
-						<th class="pkiw-recipe-matrix__ingredient">Eggs</th>
-						<td class="pkiw-recipe-matrix__spacer" data-ingredient-guide="" colspan="2"></td>
-					</tr>
-				</tbody>
-			</table>
+			<div class="pkiw-recipe-matrix__scroll">
+				<table class="pkiw-recipe-matrix__table">
+					<tbody>
+						<tr>
+							<th class="pkiw-recipe-matrix__ingredient">Sugar</th>
+							<td class="pkiw-recipe-matrix__step" colspan="2">Mix</td>
+							<td class="pkiw-recipe-matrix__step" rowspan="2">Bake</td>
+						</tr>
+						<tr>
+							<th class="pkiw-recipe-matrix__ingredient">Eggs</th>
+							<td class="pkiw-recipe-matrix__spacer" data-ingredient-guide="" colspan="2"></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
 		</div>
 	` );
 	for ( const file of [ 'kind-tokens.css', 'recipe-matrix.css' ] ) {
 		await page.addStyleTag( { path: path.join( root, 'styles', file ) } );
 	}
 	const guide = page.locator( '[data-ingredient-guide]' );
-	for ( const colorScheme of [ 'light', 'dark' ] ) {
-		await page.emulateMedia( { colorScheme } );
+	for ( const mode of [ 'light', 'dark', 'forced' ] ) {
+		await page.emulateMedia( {
+			colorScheme: mode === 'dark' ? 'dark' : 'light',
+			forcedColors: mode === 'forced' ? 'active' : 'none',
+		} );
 		const rule = await page
 			.getByText( 'Eggs' )
 			.evaluate( ( cell ) => window.getComputedStyle( cell ).borderTop );
 		await expect( guide ).toHaveCSS( 'border-top-width', '1px' );
 		await expect( guide ).toHaveCSS( 'border-top', rule );
+		const [ paint ] = await guide.evaluateAll( measureBorders );
+		expect.soft( paint.surface, mode ).toBeGreaterThanOrEqual( 3 );
 	}
 } );
