@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { startPreview } from './preview-server.mjs';
+const { base, stop } = await startPreview(4326);
+const browser = await chromium.launch();
+try {
+  for (const colorScheme of ['light', 'dark']) {
+    for (const width of [320,1280]) {
+      const page = await browser.newPage({viewport:{width,height:800},colorScheme});
+      const response = await page.goto(base+'works-together/');
+      assert.equal(response.status(),200);
+      const intro = await page.locator('main').innerText();
+      assert.match(intro, /Daymark stores Likes in a nonpublic post type/);
+      const link = page.getByRole('link',{name:'Daymark settings for classification, archives and microformats'});
+      assert.equal(await link.count(),1,'Daymark settings link missing');
+      await link.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(base+'settings/#daymark-marks',{timeout:10000});
+      const heading=page.locator('main h2#daymark-marks');
+      await heading.waitFor({timeout:5000});
+      assert.equal(await heading.innerText(),'Daymark Marks');
+      const note = page.getByRole('link',{name:'what happens to existing kinds',exact:true});
+      assert.equal(await note.count(),1);
+      await note.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(base+'settings/#what-happens-to-existing-kinds',{timeout:5000});
+      await page.locator('main h3#what-happens-to-existing-kinds').waitFor({timeout:5000});
+      const text = await page.locator('main').innerText();
+      assert.match(text,/unchanged until you save them/);
+      assert.match(text,/taxonomy default .*Note/);
+      assert.match(text,/even if you chose that kind yourself/);
+      assert.match(text,/Reply keeps Reply/);
+      const blocks=await page.locator('main pre[data-language="json"] code').allTextContents();
+      assert.deepEqual(blocks.map(s=>JSON.parse(s)),[{pkiw_daymark_marks:{archives:'exclude'}},{meta:{_pkiw_mark_archives:'include'}}]);
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
+      assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme);
+      console.log('Guide link, anchor and payloads passed',width,colorScheme);
+      await page.close();
+    }
+  }
+} finally { await browser.close(); stop(); }
