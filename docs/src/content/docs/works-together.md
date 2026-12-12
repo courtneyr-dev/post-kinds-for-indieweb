@@ -29,6 +29,14 @@ The Outpost composer publishes to your site over Micropub. Kind-shaped posts —
 
 With [Games Collector](https://wordpress.org/plugins/games-collector/) 2.0.0 active, a play can link your own copy of a game, and Post Kinds can start a catalog draft for a game you add. Read [Games Collector](/post-kinds-for-indieweb/games-collector/) for who owns which data and how to turn catalog drafts on.
 
+## Daymark Marks
+
+With Daymark 0.23.0 and Post Kinds 1.11.0 active, you can publish a Mark in Daymark and find it in the corresponding kind archive. For example, a Mark with an image and a video gets the Photo kind. It keeps both media files. A reply Mark gets the Reply kind.
+
+To keep a photo Mark out of the main Photo archive, change its archive setting. You can keep the Photo kind on the post. Anyone who can read the post can still open its permalink.
+
+See [Daymark settings for classification, archives and microformats](/post-kinds-for-indieweb/settings/#daymark-marks) for the defaults and how to override them.
+
 ## What each plugin adds
 
 - **Post Kinds for IndieWeb** — this plugin: card blocks, media lookup, microformats, imports, and webhooks.
