@@ -4,6 +4,80 @@
 
 import { render, screen, fireEvent } from '@testing-library/react';
 
+import Edit from '../../../src/blocks/star-rating/edit';
+
+jest.mock( '@wordpress/components', () => ( {
+	PanelBody: () => null,
+} ) );
+
+describe( 'Star Rating editor', () => {
+	it.each( [
+		[ 'stars', 0, 0, '1 star' ],
+		[ 'hearts', 3, 3, '3 hearts' ],
+		[ 'circles', 1, 1, '1 circle' ],
+		[ 'stars', 3.5, 3, '3.5 stars' ],
+	] )(
+		'%s at %s separates paint from selection',
+		( style, rating, filled, name ) => {
+			const { container } = render(
+				<Edit
+					attributes={ {
+						style,
+						rating,
+						maxRating: 5,
+						allowHalf: true,
+						label: '  ',
+					} }
+					setAttributes={ jest.fn() }
+				/>
+			);
+			expect( screen.getByRole( 'radiogroup' ) ).toHaveAccessibleName(
+				'Rating'
+			);
+			const radios = screen.getAllByRole( 'radio' );
+			expect( radios ).toHaveLength( 5 );
+			expect(
+				container.querySelectorAll( '.rating-icon.filled' )
+			).toHaveLength( filled );
+			const target = screen.getByRole( 'radio', { name } );
+			expect(
+				radios.filter( ( radio ) => radio.tabIndex === 0 )
+			).toEqual( [ target ] );
+			expect(
+				screen.queryAllByRole( 'radio', { checked: true } )
+			).toEqual( rating ? [ target ] : [] );
+		}
+	);
+
+	it.each( [
+		[ 'ArrowRight', 5, 0.5 ],
+		[ 'ArrowLeft', 0.5, 5 ],
+		[ 'ArrowUp', 3.5, 3 ],
+		[ 'ArrowDown', 3, 3.5 ],
+		[ ' ', 3.5, 3.5 ],
+	] )( '%s moves from %s to %s', ( key, rating, next ) => {
+		const setAttributes = jest.fn();
+		render(
+			<Edit
+				attributes={ {
+					style: 'stars',
+					rating,
+					maxRating: 5,
+					allowHalf: true,
+				} }
+				setAttributes={ setAttributes }
+			/>
+		);
+		const selected = screen.getByRole( 'radio', { checked: true } );
+		selected.focus();
+		fireEvent.keyDown( selected, { key } );
+		expect( setAttributes ).toHaveBeenCalledWith( { rating: next } );
+		expect(
+			screen.getAllByRole( 'radio' )[ Math.ceil( next ) - 1 ]
+		).toHaveFocus();
+	} );
+} );
+
 // Mock the star rating component
 const StarRating = ( { rating = 0, maxRating = 5, onChange } ) => {
 	return (
