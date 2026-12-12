@@ -4,6 +4,7 @@
  * @package
  */
 
+import { useLayoutEffect, useRef } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
@@ -25,8 +26,8 @@ import {
  */
 export default function Edit( { attributes, setAttributes } ) {
 	const {
-		rating,
-		maxRating,
+		rating: storedRating = 0,
+		maxRating: storedMaximum = 5,
 		showLabel,
 		label,
 		showValue,
@@ -36,6 +37,32 @@ export default function Edit( { attributes, setAttributes } ) {
 		itemUrl,
 		itemName,
 	} = attributes;
+
+	// Older blocks can retain a rating outside the current scale. Never edit on mount.
+	const step = allowHalf ? 0.5 : 1;
+	const maxRating = Math.min(
+		10,
+		Math.max( 1, Math.round( storedMaximum ) )
+	);
+	const rating = Math.min(
+		maxRating,
+		Math.max( 0, Math.round( storedRating / step ) * step )
+	);
+	const selectedRadio = useRef( null );
+	const pendingFocus = useRef( null );
+
+	// Focus only after React commits the new accessible name and checked state.
+	useLayoutEffect( () => {
+		const request = pendingFocus.current;
+		pendingFocus.current = null;
+		if (
+			request &&
+			request.next === rating &&
+			request.origin.ownerDocument.activeElement === request.origin
+		) {
+			selectedRadio.current?.focus();
+		}
+	}, [ rating ] );
 
 	const blockProps = useBlockProps( {
 		className: `star-rating-block size-${ size } style-${ style }`,
@@ -99,8 +126,8 @@ export default function Edit( { attributes, setAttributes } ) {
 	 * @param {number} newRating New rating value.
 	 */
 	const handleRatingClick = ( newRating ) => {
-		// Toggle off if clicking same rating
-		if ( newRating === rating ) {
+		// A selected half step shares its button with the next whole rating.
+		if ( newRating === rating && Number.isInteger( newRating ) ) {
 			setAttributes( { rating: 0 } );
 		} else {
 			setAttributes( { rating: newRating } );
@@ -147,7 +174,6 @@ export default function Edit( { attributes, setAttributes } ) {
 	};
 
 	const handleKeyDown = ( e, value ) => {
-		const step = allowHalf ? 0.5 : 1;
 		let next = value;
 		switch ( e.key ) {
 			case 'ArrowRight':
@@ -166,9 +192,10 @@ export default function Edit( { attributes, setAttributes } ) {
 		}
 		e.preventDefault();
 		e.stopPropagation();
-		const icons = e.currentTarget.parentElement.children;
+		if ( next !== rating ) {
+			pendingFocus.current = { origin: e.currentTarget, next };
+		}
 		setAttributes( { rating: next } );
-		icons[ Math.ceil( next ) - 1 ].focus();
 	};
 
 	/**
@@ -186,7 +213,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				onChange={ ( value ) => setAttributes( { rating: value } ) }
 				min={ 0 }
 				max={ maxRating }
-				step={ allowHalf ? 0.5 : 1 }
+				step={ step }
 				withInputField
 			/>
 			<span className="rating-display">
@@ -217,11 +244,12 @@ export default function Edit( { attributes, setAttributes } ) {
 				return (
 					<button
 						key={ i }
+						ref={ selected ? selectedRadio : null }
 						type="button"
 						className={ `rating-icon ${
 							isFilled ? 'filled' : ''
 						} ${ isHalfFilled ? 'half-filled' : '' }` }
-						onClick={ () => handleRatingClick( value ) }
+						onClick={ () => handleRatingClick( choice ) }
 						onKeyDown={ ( e ) => handleKeyDown( e, choice ) }
 						role="radio"
 						aria-checked={ selected }
@@ -266,7 +294,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 						min={ 0 }
 						max={ maxRating }
-						step={ allowHalf ? 0.5 : 1 }
+						step={ step }
 					/>
 					<RangeControl
 						label={ __(
