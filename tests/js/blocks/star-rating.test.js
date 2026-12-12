@@ -114,6 +114,31 @@ describe( 'Star Rating editor', () => {
 		}
 	);
 
+	it( 'leaves focus outside the group when the attribute update arrives late', () => {
+		const onChange = jest.fn();
+		const editor = ( rating ) => (
+			<>
+				<Edit
+					attributes={ { rating, maxRating: 5, style: 'stars' } }
+					setAttributes={ onChange }
+				/>
+				<button type="button">Next control</button>
+			</>
+		);
+		const { rerender } = render( editor( 1 ) );
+		const first = screen.getByRole( 'radio', { checked: true } );
+		first.focus();
+		fireEvent.keyDown( first, { key: 'ArrowLeft' } );
+		expect( onChange ).toHaveBeenCalledWith( { rating: 5 } );
+		const outside = screen.getByRole( 'button', { name: 'Next control' } );
+		outside.focus();
+		rerender( editor( 5 ) );
+		expect(
+			screen.getByRole( 'radio', { checked: true } )
+		).toHaveAccessibleName( '5 stars' );
+		expect( outside ).toHaveFocus();
+	} );
+
 	it( 'commits the half step before focus and keeps its value on activation', () => {
 		const onChange = jest.fn();
 		render(
