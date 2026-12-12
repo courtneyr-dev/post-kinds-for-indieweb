@@ -114,6 +114,32 @@ describe( 'Star Rating editor', () => {
 		}
 	);
 
+	it( 'handles rating keys before the editor wrapper takes focus but lets Tab through', () => {
+		const onChange = jest.fn();
+		render(
+			<RatingEditor
+				initial={ { rating: 1, maxRating: 5 } }
+				onChange={ onChange }
+			/>
+		);
+		const first = screen.getByRole( 'radio', { checked: true } );
+		const group = screen.getByRole( 'radiogroup' );
+		const wrapper = group.parentElement;
+		wrapper.tabIndex = -1;
+		const intercepted = [];
+		wrapper.addEventListener( 'keydown', ( event ) => {
+			intercepted.push( event.key );
+			wrapper.focus();
+		} );
+		first.focus();
+		fireEvent.keyDown( first, { key: 'ArrowLeft' } );
+		const last = screen.getByRole( 'radio', { name: '5 stars' } );
+		expect( last ).toHaveFocus();
+		expect( last ).toHaveAttribute( 'aria-checked', 'true' );
+		fireEvent.keyDown( last, { key: 'Tab' } );
+		expect( intercepted ).toEqual( [ 'Tab' ] );
+	} );
+
 	it( 'leaves focus outside the group when the attribute update arrives late', () => {
 		const onChange = jest.fn();
 		const editor = ( rating ) => (
