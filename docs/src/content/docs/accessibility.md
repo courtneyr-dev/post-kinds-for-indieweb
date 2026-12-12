@@ -18,6 +18,7 @@ Accessibility matters in three places:
 - **Heading order in cards:** card titles render as `h2` rather than `h3` so published pages keep a logical heading order (changelog 1.3.0, referencing WCAG 1.3.1 Info and Relationships).
 - **Editor icon contrast:** block icons render with `currentColor` so they stay legible against the List View selection highlight instead of disappearing on dark backgrounds (changelog 1.3.0).
 - **Able Player for watch cards:** the plugin integrates the Able Player accessible media player for video in watch cards, and the Watch Card block has a `captionsUrl` attribute for providing a captions file.
+- **Star Rating keyboard controls:** In the block editor, Tab enters the icon group at your rating or the first icon if you haven't rated the item. Press Space to select the focused icon. Right and Down increase the rating. Left and Up decrease it. The arrows wrap at either end and move by half a point when you enable half stars. To clear a rating, set Current Rating to zero in the block settings.
 - **Star Rating options:** the Star Rating block exposes label and value display options (`label`, `showLabel`, `showValue`), so ratings can carry visible text rather than relying on icons alone.
 
 ## Automated accessibility testing in the repo

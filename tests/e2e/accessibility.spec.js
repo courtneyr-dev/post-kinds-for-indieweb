@@ -128,5 +128,29 @@ test.describe( 'Keyboard Navigation', () => {
 		} );
 
 		expect( focusedTag ).toBeTruthy();
+
+		const block = editor.locator(
+			'[data-type="post-kinds-indieweb/star-rating"]'
+		);
+		const group = block.getByRole( 'radiogroup', { name: 'Rating' } );
+		const checked = group.getByRole( 'radio', { checked: true } );
+		const tabStop = group.locator( '[role="radio"][tabindex="0"]' );
+		await expect( group.getByRole( 'radio' ) ).toHaveCount( 5 );
+		await expect( checked ).toHaveCount( 0 );
+		await expect( tabStop ).toHaveAccessibleName( '1 star' );
+		await tabStop.focus();
+		for ( const [ key, name ] of [
+			[ 'Space', '1 star' ],
+			[ 'ArrowLeft', '5 stars' ],
+			[ 'ArrowRight', '1 star' ],
+			[ 'ArrowDown', '2 stars' ],
+			[ 'ArrowUp', '1 star' ],
+		] ) {
+			await page.keyboard.press( key );
+			await expect( checked ).toHaveCount( 1 );
+			await expect( checked ).toHaveAccessibleName( name );
+			await expect( checked ).toBeFocused();
+			await expect( tabStop ).toBeFocused();
+		}
 	} );
 } );
