@@ -1,0 +1,18 @@
+name: Rating keyboard proof
+on:
+  push:
+    branches: [test/rating-radio-control-dec12, test/rating-radio-candidate-dec12]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build-storybook
+      - run: npm run test:storybook-a11y
