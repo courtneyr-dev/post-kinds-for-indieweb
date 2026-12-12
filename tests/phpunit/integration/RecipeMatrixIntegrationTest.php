@@ -107,6 +107,107 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( 'defer', wp_scripts()->get_data( 'pkiw-recipe-matrix', 'strategy' ) );
 	}
 
+	public function test_cell_markup_is_inline_and_balanced(): void {
+		$id     = $this->recipe();
+		$groups = get_post_meta( $id, 'wprm_ingredients', true );
+		$groups[0]['name'] = '<abbr title="Dark chocolate">DC</abbr><div> group</div>';
+		$groups[0]['ingredients'][1]['notes'] = '</th></tr></tbody></table><span class="note" style="position:fixed" onclick="example()">Note <code>this</code>';
+		$groups[] = [ 'name' => 'Finish', 'ingredients' => [ [ 'uid' => 3, 'name' => 'Salt' ] ] ];
+		update_post_meta( $id, 'wprm_ingredients', $groups );
+		$instructions = get_post_meta( $id, 'wprm_instructions', true );
+		$instructions[0]['instructions'][2]['ingredients'][] = 3;
+		update_post_meta( $id, 'wprm_instructions', $instructions );
+		$html = PKIW\render_recipe_matrix( $id );
+
+		self::assertStringContainsString( '<abbr title="Dark chocolate">DC</abbr> group', $html );
+		self::assertStringContainsString( '<span class="note">Note <code>this</code></span></span>', $html );
+		self::assertStringNotContainsString( 'position:fixed', $html );
+		self::assertStringNotContainsString( 'onclick=', $html );
+		self::assertSame( 1, substr_count( $html, '</table>' ) );
+
+		$dom = new DOMDocument();
+		$dom->loadHTML( $html );
+		$this->assert_table_grid( new DOMXPath( $dom ), 4 );
+	}
+
+	public function test_instruction_markup_has_no_empty_verb_and_keeps_the_full_text(): void {
+		$id = $this->recipe();
+		update_post_meta(
+			$id,
+			'wprm_instructions',
+			[ [ 'instructions' => [ [ 'text' => '<em>Mix</em> the batter.', 'ingredients' => [ 0, 1, 2 ] ] ] ] ]
+		);
+
+		$html = PKIW\render_recipe_matrix( $id );
+
+		self::assertStringContainsString( '<em>Mix</em> the batter.', $html );
+		self::assertStringNotContainsString( 'class="pkiw-recipe-matrix__verb"></span>', $html );
+	}
+
+	public function test_only_registered_wprm_inline_shortcodes_run_in_recipe_text(): void {
+		$id    = $this->recipe();
+		$calls = 0;
+		add_shortcode( 'timer', static fn( $atts, $content ) => '<span class="wprm-timer" data-seconds="' . esc_attr( (string) ( 60 * (int) $atts['minutes'] ) ) . '" onclick="example()">' . $content . '</span>' );
+		add_shortcode( 'adjustable', static fn( $atts, $content ) => '<span class="wprm-dynamic-quantity">' . $content . '</span>' );
+		add_shortcode( 'wprm-temperature', static fn() => '<span class="wprm-temperature-value">350 °F</span>' );
+		add_shortcode( 'wprm-ingredient', static fn( $atts ) => '<span class="wprm-ingredient">' . esc_html( (string) ( $atts['id'] ?? 0 ) ) . ' ' . do_shortcode( '[pkiw_recipe_site_only]' ) . '</span>' );
+		add_shortcode(
+			'pkiw_recipe_site_only',
+			static function () use ( &$calls ) {
+				++$calls;
+				return 'Site shortcode executed';
+			}
+		);
+		update_post_meta(
+			$id,
+			'wprm_instructions',
+			[
+				[
+					'instructions' => [
+						[ 'text' => 'Preheat to [wprm-temperature value="350" unit="F"].' ],
+						[ 'name' => 'Bake', 'text' => '<em>Bake</em> [wprm-ingredient uid="0"] for [timer minutes="5"]5 minutes[/timer].', 'ingredients' => [ 0, 1, 2 ] ],
+						[ 'type' => 'tip', 'text' => 'Makes [adjustable]2[/adjustable] portions.' ],
+					],
+				],
+			]
+		);
+
+		try {
+			$html = PKIW\render_recipe_matrix( $id );
+
+			self::assertSame( 0, $calls );
+			self::assertStringContainsString( '<span class="wprm-timer" data-seconds="300">5 minutes</span>', $html );
+			self::assertStringContainsString( '<span class="wprm-ingredient">' . $id . ' [pkiw_recipe_site_only]</span>', $html );
+			self::assertTrue( shortcode_exists( 'pkiw_recipe_site_only' ) );
+			self::assertStringContainsString( '<span class="wprm-temperature-value">350 °F</span>', $html );
+			self::assertStringContainsString( '<span class="wprm-dynamic-quantity">2</span>', $html );
+			self::assertStringNotContainsString( 'onclick=', $html );
+		} finally {
+			foreach ( [ 'timer', 'adjustable', 'wprm-temperature', 'wprm-ingredient', 'pkiw_recipe_site_only' ] as $tag ) {
+				remove_shortcode( $tag );
+			}
+		}
+	}
+
+	public function test_unregistered_inline_shortcode_remains_literal(): void {
+		$id = $this->recipe();
+		update_post_meta(
+			$id,
+			'wprm_instructions',
+			[ [ 'instructions' => [ [ 'name' => 'Bake', 'text' => 'Bake for [timer minutes="5"]5 minutes[/timer].', 'ingredients' => [ 0, 1, 2 ] ] ] ] ]
+		);
+
+		self::assertStringContainsString( '[timer minutes="5"]5 minutes[/timer]', PKIW\render_recipe_matrix( $id ) );
+	}
+
+	public function test_invalid_heading_tag_falls_back_to_h2(): void {
+		$id = $this->recipe();
+
+		$html = do_shortcode( '[pkiw-recipe-matrix id="' . $id . '" heading_tag="div"]' );
+
+		self::assertStringContainsString( '<h2 id="pkiw-recipe-matrix-heading-' . $id . '"', $html );
+	}
+
 	public function test_classic_content_is_visible_before_javascript_and_controls_are_radios(): void {
 		$id   = $this->recipe();
 		$html = PKIW\render_recipe_matrix( $id, [ 'classic_content' => '<a href="/print">Print</a>' ] );
@@ -115,6 +216,7 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		$xpath = new DOMXPath( $dom );
 
 		self::assertSame( 1, $xpath->query( '//div[@class="pkiw-recipe-matrix__classic" and not(@hidden)]/a' )->length );
+		self::assertSame( 1, $xpath->query( '//div[@role="region" and @tabindex="0"]' )->length );
 		self::assertSame( 1, $xpath->query( '//div[@role="radiogroup" and @hidden]/button[@role="radio" and @aria-checked="true" and @tabindex="0"]' )->length );
 		self::assertSame( 1, $xpath->query( '//div[@role="radiogroup"]/button[@role="radio" and @aria-checked="false" and @tabindex="-1" and @aria-controls="pkiw-recipe-classic-panel-' . $id . '"]' )->length );
 	}

@@ -179,6 +179,53 @@ final class RecipeMatrixTest extends TestCase {
 		self::assertFalse( $model['can_render_matrix'] );
 	}
 
+	public function test_whole_recipe_ingredient_cap_rejects_many_groups_before_building_rows(): void {
+		$groups = [];
+		foreach ( range( 0, 199 ) as $index ) {
+			$first    = $index * 80;
+			$groups[] = $this->group( '', range( $first, $first + 79 ) );
+		}
+
+		$model = $this->build( $groups, array_fill( 0, 120, $this->step( 'Mix', range( 0, 15999 ) ) ) );
+
+		self::assertSame( 'too_large', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
+		self::assertSame( [], $model['ingredient_rows'] );
+	}
+
+	public function test_large_table_falls_back_even_when_each_dimension_fits(): void {
+		$uids  = range( 0, 79 );
+		$model = $this->build( [ $this->group( '', $uids ) ], array_fill( 0, 120, $this->step( 'Mix', $uids ) ) );
+
+		self::assertSame( 'too_large', $model['reason'] );
+		self::assertFalse( $model['can_render_matrix'] );
+	}
+
+	public function test_unnamed_step_keeps_its_full_instruction_in_detail(): void {
+		$model = $this->build(
+			[ $this->group( '', [ 0 ] ) ],
+			[ [ 'text' => 'Mix the batter and fold in the carrots.', 'ingredients' => [ 0 ] ] ]
+		);
+		$stage = $model['columns'][0]['cells'][0];
+
+		self::assertSame( 'Mix the batter and fold in the carrots.', $stage['detail'] );
+		self::assertSame( '', $stage['verb'] );
+	}
+
+	public function test_all_matrix_cells_set_token_colors(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 3 ) . '/styles/recipe-matrix.css' );
+
+		self::assertMatchesRegularExpression( '/\.pkiw-recipe-matrix\s+\.pkiw-recipe-matrix__table[^{}]*:is\(th, td\)\s*\{[^}]*background:\s*(?:transparent|var\(--pkiw-recipe-matrix-surface\))[^}]*color:\s*var\(--pkiw-recipe-matrix-ink\)/s', $css );
+		self::assertMatchesRegularExpression( '/\.pkiw-recipe-matrix\s+\.pkiw-recipe-matrix__table[^{}]*> tr\s*\{[^}]*background:\s*transparent/s', $css );
+	}
+
+	public function test_os_dark_matrix_tokens_match_system_but_respect_explicit_light(): void {
+		$css = (string) file_get_contents( dirname( __DIR__, 3 ) . '/styles/kind-tokens.css' );
+
+		self::assertMatchesRegularExpression( '/@media \(prefers-color-scheme: dark\)\s*\{\s*:root:where\(:not\(\[data-theme="light"\]\)\)\s*\{[^}]*--pkiw-recipe-matrix-surface:/s', $css );
+		self::assertMatchesRegularExpression( '/:root:where\(\[data-theme="dark"\]\)\s*\{[^}]*--pkiw-recipe-matrix-surface:/s', $css );
+	}
+
 	public function test_recipes_are_capped_at_one_hundred_twenty_steps(): void {
 		$groups = [ $this->group( '', [ 0 ] ) ];
 		$steps  = array_fill( 0, 120, $this->step( 'Mix', [ 0 ] ) );
