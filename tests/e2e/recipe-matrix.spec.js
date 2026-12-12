@@ -105,6 +105,91 @@ test( 'stage edges contrast with the surface and all five stage tints', async ( 
 		.toHaveCSS( 'white-space', 'nowrap' );
 } );
 
+test( 'the first stage edge paints beside the ingredient rule in prose', async ( {
+	page,
+} ) => {
+	await page.setContent( `
+		<div class="entry-content">
+			<div class="pkiw-recipe-matrix">
+				<div class="pkiw-recipe-matrix__scroll">
+					<table class="pkiw-recipe-matrix__table">
+						<tbody><tr>
+							<th class="pkiw-recipe-matrix__ingredient">Chocolate</th>
+							<td class="pkiw-recipe-matrix__step pkiw-recipe-matrix__step--col-1">Mix</td>
+						</tr></tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	` );
+	for ( const file of [ 'kind-tokens.css', 'recipe-matrix.css' ] ) {
+		await page.addStyleTag( { path: path.join( root, 'styles', file ) } );
+	}
+	await page.addStyleTag( {
+		content: '.entry-content table { border-collapse: collapse; }',
+	} );
+
+	for ( const [ colorScheme, theme ] of [
+		[ 'light', 'system' ],
+		[ 'dark', 'system' ],
+		[ 'light', 'dark' ],
+	] ) {
+		await page.emulateMedia( { colorScheme } );
+		await page.evaluate( ( value ) => {
+			document.documentElement.dataset.theme = value;
+		}, theme );
+		const step = page.locator( '.pkiw-recipe-matrix__step' );
+		const { x, y } = await step.boundingBox();
+		const strip = await page.screenshot( {
+			clip: {
+				x: Math.floor( x ) - 3,
+				y: Math.floor( y ) + 5,
+				width: 7,
+				height: 1,
+			},
+			scale: 'css',
+		} );
+		const ratio = await page.evaluate( async ( png ) => {
+			const image = new window.Image();
+			image.src = 'data:image/png;base64,' + png;
+			await image.decode();
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 7;
+			canvas.height = 1;
+			const context = canvas.getContext( '2d' );
+			context.drawImage( image, 0, 0 );
+			const luminance = ( position ) => {
+				const [ r, g, b ] = [
+					...context.getImageData( position, 0, 1, 1 ).data,
+				]
+					.slice( 0, 3 )
+					.map( ( byte ) => {
+						const channel = byte / 255;
+						return channel <= 0.04045
+							? channel / 12.92
+							: ( ( channel + 0.055 ) / 1.055 ) ** 2.4;
+					} );
+				return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+			};
+			const contrast = ( a, b ) => Math.max( a, b ) / Math.min( a, b );
+			const ingredient = luminance( 0 );
+			const tint = luminance( 6 );
+			return Math.max(
+				...[ 2, 3, 4 ].map( ( position ) => {
+					const edge = luminance( position );
+					return Math.min(
+						contrast( ingredient, edge ),
+						contrast( tint, edge )
+					);
+				} )
+			);
+		}, strip.toString( 'base64' ) );
+		expect
+			.soft( ratio, `${ colorScheme } OS scheme with ${ theme } theme` )
+			.toBeGreaterThanOrEqual( 3 );
+	}
+} );
+
 test( 'the recipe view radios follow the keyboard and announce the selected view', async ( {
 	page,
 } ) => {
