@@ -130,6 +130,31 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		$this->assert_table_grid( new DOMXPath( $dom ), 4 );
 	}
 
+	public function test_step_prep_and_finishing_text_cannot_close_the_table(): void {
+		$id  = $this->recipe();
+		$bad = 'Stir.</td></tr></tbody></table><p>outside</p>';
+		update_post_meta(
+			$id,
+			'wprm_instructions',
+			[
+				[
+					'instructions' => [
+						[ 'text' => 'Prep. ' . $bad, 'ingredients' => [] ],
+						[ 'text' => 'Mix. ' . $bad, 'ingredients' => [ 0, 1, 2 ] ],
+						[ 'type' => 'tip', 'text' => 'Tip. ' . $bad ],
+					],
+				],
+			]
+		);
+
+		$html = PKIW\render_recipe_matrix( $id );
+
+		self::assertSame( 1, substr_count( $html, '<table' ) );
+		self::assertSame( 1, substr_count( $html, '</table>' ) );
+		self::assertSame( substr_count( $html, '<td' ), substr_count( $html, '</td>' ) );
+		self::assertStringContainsString( 'Stir.', $html );
+	}
+
 	public function test_instruction_markup_has_no_empty_verb_and_keeps_the_full_text(): void {
 		$id = $this->recipe();
 		update_post_meta(

@@ -380,6 +380,15 @@ final class Recipe_Matrix_Renderer {
 	}
 
 	/**
+	 * Sanitize step text like a post and balance it so stray closers cannot end the table.
+	 *
+	 * @param string $markup Recipe instruction text.
+	 */
+	private static function step_text_markup( string $markup ): string {
+		return force_balance_tags( wp_kses_post( $markup ) );
+	}
+
+	/**
 	 * Expand WPRM's inline tags with a scoped shortcode registry.
 	 *
 	 * @param string $text      Recipe instruction text.
@@ -436,7 +445,7 @@ final class Recipe_Matrix_Renderer {
 				<span class="pkiw-recipe-matrix__verb"><?php echo esc_html( $cell['verb'] ); ?></span>
 			<?php endif; ?>
 			<?php if ( '' !== $cell['detail'] ) : ?>
-				<div class="pkiw-recipe-matrix__detail"><?php echo wp_kses_post( self::expand_inline_shortcodes( $cell['detail'], $recipe_id ) ); ?></div>
+				<div class="pkiw-recipe-matrix__detail"><?php echo self::step_text_markup( self::expand_inline_shortcodes( $cell['detail'], $recipe_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by step_text_markup(). ?></div>
 			<?php endif; ?>
 		</td>
 		<?php
@@ -456,6 +465,6 @@ final class Recipe_Matrix_Renderer {
 
 		$parts  = [ trim( $instruction['summary'] ?? '' ), trim( $instruction['text'] ?? '' ) ];
 		$detail = implode( "\n", array_unique( array_diff( $parts, [ '', $name ] ) ) );
-		echo wp_kses_post( self::expand_inline_shortcodes( $detail, $recipe_id ) );
+		echo self::step_text_markup( self::expand_inline_shortcodes( $detail, $recipe_id ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by step_text_markup().
 	}
 }
