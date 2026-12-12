@@ -54,6 +54,27 @@ export default function Edit( { attributes, setAttributes } ) {
 	// Focus only after React commits the new accessible name and checked state.
 	useLayoutEffect( () => {
 		const request = pendingFocus.current;
+		if ( request ) {
+			const describe = () => {
+				const active = request.origin.ownerDocument.activeElement;
+				return [
+					rating,
+					request.next,
+					request.origin.isConnected,
+					active === request.origin,
+					active?.tagName,
+					active?.getAttribute( 'aria-label' ),
+					selectedRadio.current?.getAttribute( 'aria-label' ),
+				].join( '|' );
+			};
+			window.console.info( 'rating trace effect', describe() );
+			queueMicrotask( () =>
+				window.console.info( 'rating trace microtask', describe() )
+			);
+			window.requestAnimationFrame( () =>
+				window.console.info( 'rating trace frame', describe() )
+			);
+		}
 		pendingFocus.current = null;
 		if (
 			request &&
@@ -192,6 +213,11 @@ export default function Edit( { attributes, setAttributes } ) {
 		}
 		e.preventDefault();
 		e.stopPropagation();
+		window.console.info(
+			'rating trace key',
+			next,
+			e.currentTarget.ownerDocument.activeElement === e.currentTarget
+		);
 		if ( next !== rating ) {
 			pendingFocus.current = { origin: e.currentTarget, next };
 		}

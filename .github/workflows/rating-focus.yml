@@ -1,0 +1,56 @@
+name: Rating focus trace
+on:
+  push:
+    branches: [test/rating-focus-trace-dec12, test/rating-focus-candidate-dec12]
+permissions:
+  contents: read
+jobs:
+
+  accessibility:
+    name: Accessibility Tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - run: npm run build:prod
+
+      - name: Skip companion-plugin bootstrap
+        # Accessibility coverage only exercises the plugin's own admin UI
+        # and editor blocks; it does not hit the Micropub/IndieAuth flow.
+        # Avoid making this job depend on wordpress.org downloads from
+        # .wp-env.json's afterStart lifecycle.
+        run: |
+          printf '{ "lifecycleScripts": {} }\n' > .wp-env.override.json
+
+      - name: Start wp-env
+        run: npm run env:start
+
+      # Persist the dismissed welcome guide server-side so the editor scan
+      # runs against the actual canvas instead of a first-run modal.
+      - name: Dismiss editor welcome guide
+        run: npx wp-env run cli wp user meta update admin wp_persisted_preferences --format=json '{"core":{"welcomeGuide":false},"core/edit-post":{"welcomeGuide":false},"_modified":"2026-01-01T00:00:00.000Z"}'
+
+      - name: Run accessibility tests
+        run: npm run test:a11y -- --project=chromium
+
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: a11y-report
+          path: playwright-report/
+          retention-days: 7

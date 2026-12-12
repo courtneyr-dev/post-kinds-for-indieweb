@@ -138,6 +138,24 @@ test.describe( 'Keyboard Navigation', () => {
 		await expect( group.getByRole( 'radio' ) ).toHaveCount( 5 );
 		await expect( checked ).toHaveCount( 0 );
 		await expect( tabStop ).toHaveAccessibleName( '1 star' );
+		page.on( 'console', ( msg ) => {
+			if ( msg.text().includes( 'rating trace' ) ) {
+				process.stdout.write( msg.text() + '\n' );
+			}
+		} );
+		await tabStop.evaluate( ( node ) => {
+			for ( const type of [ 'focusin', 'focusout' ] ) {
+				node.ownerDocument.addEventListener( type, ( { target } ) => {
+					window.console.info(
+						'rating trace',
+						type,
+						target.tagName,
+						target.getAttribute( 'aria-label' ),
+						target.getAttribute( 'aria-checked' )
+					);
+				} );
+			}
+		} );
 		await tabStop.focus();
 		for ( const [ key, name ] of [
 			[ 'Space', '1 star' ],
