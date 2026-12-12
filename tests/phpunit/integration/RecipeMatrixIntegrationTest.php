@@ -172,6 +172,42 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertStringContainsString( 'Stir.', $html );
 	}
 
+	/**
+	 * @dataProvider step_text_positions
+	 */
+	public function test_step_prep_and_finishing_text_cannot_add_table_structure_or_styles( int $position ): void {
+		$id           = $this->recipe();
+		$instructions = [
+			[ 'text' => 'Prep.' ],
+			[ 'text' => 'Mix.', 'ingredients' => [ 0, 1, 2 ] ],
+			[ 'type' => 'tip', 'text' => 'Tip.' ],
+		];
+		update_post_meta( $id, 'wprm_instructions', [ [ 'instructions' => $instructions ] ] );
+		$control = PKIW\render_recipe_matrix( $id );
+
+		$instructions[ $position ]['text'] .= ' <table><tr><td>EVIL</td></tr><caption>Extra caption</caption></table><span class="example" style="position:fixed;z-index:9999">Keep this text.</span>';
+		update_post_meta( $id, 'wprm_instructions', [ [ 'instructions' => $instructions ] ] );
+		$html = PKIW\render_recipe_matrix( $id );
+
+		self::assertSame(
+			[ 1, substr_count( $control, '<tr' ), substr_count( $control, '<td' ), 1, 0 ],
+			[ substr_count( $html, '<table' ), substr_count( $html, '<tr' ), substr_count( $html, '<td' ), substr_count( $html, '<caption' ), substr_count( $html, 'style=' ) ],
+			'Instruction markup adds a table, row, cell, caption, or style attribute.'
+		);
+		self::assertStringContainsString( '<span class="example">Keep this text.</span>', $html );
+
+		$dom = new DOMDocument();
+		$dom->loadHTML( $html );
+		$this->assert_table_grid( new DOMXPath( $dom ), 2 );
+	}
+
+	/**
+	 * @return array<string, array{int}>
+	 */
+	public static function step_text_positions(): array {
+		return [ 'prep' => [ 0 ], 'stage' => [ 1 ], 'finishing' => [ 2 ] ];
+	}
+
 	public function test_instruction_markup_has_no_empty_verb_and_keeps_the_full_text(): void {
 		$id = $this->recipe();
 		update_post_meta(
