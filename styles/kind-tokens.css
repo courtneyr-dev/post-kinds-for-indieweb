@@ -332,7 +332,7 @@
 
 	@media (prefers-color-scheme: dark) {
 
-		:root:where(:not([data-theme])) {
+		:root:where(:not([data-theme="light"])) {
 			--pkiw-recipe-matrix-ink: #f5f5f5;
 			--pkiw-recipe-matrix-muted: #ccc;
 			--pkiw-recipe-matrix-surface: #242527;

@@ -27,6 +27,36 @@ final class Recipe_Matrix_Renderer {
 	 */
 	private static array $instances = [];
 
+	private const INLINE_CELL_TAGS = [
+		'a'      => [
+			'href'   => true,
+			'title'  => true,
+			'rel'    => true,
+			'target' => [ 'values' => [ '_blank', '_self' ] ],
+		],
+		'abbr'   => [ 'title' => true ],
+		'b'      => [],
+		'strong' => [],
+		'i'      => [],
+		'em'     => [],
+		'br'     => [],
+		'span'   => [ 'class' => true ],
+		'sub'    => [],
+		'sup'    => [],
+		'small'  => [],
+		'mark'   => [],
+		'code'   => [],
+	];
+
+	private const WPRM_INLINE_SHORTCODES = [
+		'adjustable'       => 'adjustable_shortcode',
+		'timer'            => 'timer_shortcode',
+		'wprm-glossary'    => 'glossary_shortcode',
+		'wprm-ingredient'  => 'ingredient_shortcode',
+		'wprm-pan-size'    => 'pan_size_shortcode',
+		'wprm-temperature' => 'temperature_shortcode',
+	];
+
 	/**
 	 * Register the shortcode and optional template integration.
 	 */
@@ -167,12 +197,12 @@ final class Recipe_Matrix_Renderer {
 						aria-labelledby="<?php echo esc_attr( $heading_id ); ?>"
 					<?php endif; ?>
 				>
-					<?php self::table( $model, $suffix ); ?>
+					<?php self::table( $model, $recipe_id, $suffix ); ?>
 				</div>
 				<?php if ( $model['finishing_notes'] ) : ?>
 					<ul class="pkiw-recipe-matrix__finishing-notes">
 						<?php foreach ( $model['finishing_notes'] as $note ) : ?>
-							<li><?php self::instruction( $note ); ?></li>
+							<li><?php self::instruction( $note, $recipe_id ); ?></li>
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
@@ -197,10 +227,11 @@ final class Recipe_Matrix_Renderer {
 	/**
 	 * Render table slots, omitting cells already covered by rowspans.
 	 *
-	 * @param array<string, mixed> $model  Matrix model.
-	 * @param string               $suffix Instance suffix for header IDs.
+	 * @param array<string, mixed> $model     Matrix model.
+	 * @param int                  $recipe_id WP Recipe Maker recipe ID.
+	 * @param string               $suffix    Instance suffix for header IDs.
 	 */
-	private static function table( array $model, string $suffix = '' ): void {
+	private static function table( array $model, int $recipe_id, string $suffix ): void {
 		$width          = 1 + $model['column_count'];
 		$headers        = self::group_headers( $model );
 		$columns        = [];
@@ -249,13 +280,13 @@ final class Recipe_Matrix_Renderer {
 			<tbody>
 				<?php foreach ( $model['prep_rows'] as $prep ) : ?>
 					<tr class="pkiw-recipe-matrix__prep-row">
-						<td colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__prep-cell"><?php self::instruction( $prep ); ?></td>
+						<td colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__prep-cell"><?php self::instruction( $prep, $recipe_id ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 				<?php foreach ( $model['ingredient_rows'] as $index => $row ) : ?>
 					<?php if ( isset( $headers[ $index ] ) ) : ?>
 						<tr class="pkiw-recipe-matrix__group-row">
-							<th scope="colgroup" colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__group-cell"><?php echo wp_kses_post( $headers[ $index ] ); ?></th>
+							<th scope="colgroup" colspan="<?php echo esc_attr( (string) $width ); ?>" class="pkiw-recipe-matrix__group-cell"><?php echo self::inline_cell_markup( $headers[ $index ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by inline_cell_markup(). ?></th>
 						</tr>
 					<?php endif; ?>
 					<tr>
@@ -265,7 +296,7 @@ final class Recipe_Matrix_Renderer {
 								<?php
 								$cell    = $column['cells'][ $index ];
 								$covered = array_slice( $ingredient_ids, $index, $cell['row_span'] );
-								self::step( $cell, $column_index + 1, implode( ' ', [ $column['id'], ...$covered ] ) );
+								self::step( $cell, $column_index + 1, implode( ' ', [ $column['id'], ...$covered ] ), $recipe_id );
 								?>
 							<?php elseif ( isset( $column['spacers'][ $index ] ) ) : ?>
 								<td rowspan="<?php echo esc_attr( (string) $column['spacers'][ $index ] ); ?>" class="pkiw-recipe-matrix__spacer"></td>
@@ -320,9 +351,9 @@ final class Recipe_Matrix_Renderer {
 		?>
 		<th scope="row" id="<?php echo esc_attr( $id ); ?>" class="pkiw-recipe-matrix__ingredient">
 			<?php if ( '' !== $amount ) : ?>
-				<span class="pkiw-recipe-matrix__amount"><?php echo wp_kses_post( $amount ); ?></span>
+				<span class="pkiw-recipe-matrix__amount"><?php echo self::inline_cell_markup( $amount ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by inline_cell_markup(). ?></span>
 			<?php endif; ?>
-			<span class="pkiw-recipe-matrix__name"><?php echo wp_kses_post( $row['name'] ); ?></span>
+			<span class="pkiw-recipe-matrix__name"><?php echo self::inline_cell_markup( $row['name'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by inline_cell_markup(). ?></span>
 			<?php foreach ( $row['converted'] as $entry ) : ?>
 				<?php
 				$converted_amount = trim( $entry['amount'] ?? '' );
@@ -333,25 +364,79 @@ final class Recipe_Matrix_Renderer {
 				<?php endif; ?>
 			<?php endforeach; ?>
 			<?php if ( '' !== $row['notes'] ) : ?>
-				<span class="pkiw-recipe-matrix__notes"><?php echo wp_kses_post( $row['notes'] ); ?></span>
+				<span class="pkiw-recipe-matrix__notes"><?php echo self::inline_cell_markup( $row['notes'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized and balanced by inline_cell_markup(). ?></span>
 			<?php endif; ?>
 		</th>
 		<?php
 	}
 
 	/**
+	 * Sanitize and balance an inline fragment before placing it in a table cell.
+	 *
+	 * @param string $markup Recipe text.
+	 */
+	private static function inline_cell_markup( string $markup ): string {
+		return force_balance_tags( wp_kses( $markup, self::INLINE_CELL_TAGS ) );
+	}
+
+	/**
+	 * Expand WPRM's inline tags with a scoped shortcode registry.
+	 *
+	 * @param string $text      Recipe instruction text.
+	 * @param int    $recipe_id WP Recipe Maker recipe ID.
+	 */
+	private static function expand_inline_shortcodes( string $text, int $recipe_id ): string {
+		global $shortcode_tags;
+
+		if ( ! str_contains( $text, '[' ) || ! class_exists( '\WPRM_Recipe_Manager' ) ) {
+			return $text;
+		}
+
+		$registered        = $shortcode_tags;
+		$allowed           = [];
+		$has_wprm_handlers = class_exists( '\WPRM_Shortcode_Other' );
+		foreach ( self::WPRM_INLINE_SHORTCODES as $tag => $method ) {
+			$callback = $registered[ $tag ] ?? null;
+			if ( ! is_callable( $callback ) || ( $has_wprm_handlers && [ 'WPRM_Shortcode_Other', $method ] !== $callback ) ) {
+				continue;
+			}
+
+			if ( in_array( $tag, [ 'wprm-ingredient', 'wprm-pan-size' ], true ) ) {
+				$allowed[ $tag ] = static function ( array|string $atts, ?string $content, string $tag ) use ( $callback, $recipe_id ): string {
+					$atts       = (array) $atts;
+					$atts['id'] = $recipe_id;
+					return $callback( $atts, $content, $tag );
+				};
+			} else {
+				$allowed[ $tag ] = $callback;
+			}
+		}
+
+		// WPRM's ingredient handler can call do_shortcode() again on ingredient text.
+		$shortcode_tags = $allowed; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Scope nested calls to WPRM tags.
+		try {
+			return do_shortcode( $text, true );
+		} finally {
+			$shortcode_tags = $registered; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Restore the original registry.
+		}
+	}
+
+	/**
 	 * Render a recipe stage at the start of its span.
 	 *
-	 * @param array<string, mixed> $cell    Stage cell.
-	 * @param int                  $stage   One-based stage column.
-	 * @param string               $headers IDs of the column and covered ingredients.
+	 * @param array<string, mixed> $cell      Stage cell.
+	 * @param int                  $stage     One-based stage column.
+	 * @param string               $headers   IDs of the column and covered ingredients.
+	 * @param int                  $recipe_id WP Recipe Maker recipe ID.
 	 */
-	private static function step( array $cell, int $stage, string $headers ): void {
+	private static function step( array $cell, int $stage, string $headers, int $recipe_id ): void {
 		?>
 		<td rowspan="<?php echo esc_attr( (string) $cell['row_span'] ); ?>" headers="<?php echo esc_attr( $headers ); ?>" class="pkiw-recipe-matrix__step pkiw-recipe-matrix__step--col-<?php echo esc_attr( (string) $stage ); ?>" data-stage="<?php echo esc_attr( (string) $stage ); ?>">
-			<span class="pkiw-recipe-matrix__verb"><?php echo esc_html( $cell['verb'] ); ?></span>
+			<?php if ( '' !== $cell['verb'] ) : ?>
+				<span class="pkiw-recipe-matrix__verb"><?php echo esc_html( $cell['verb'] ); ?></span>
+			<?php endif; ?>
 			<?php if ( '' !== $cell['detail'] ) : ?>
-				<div class="pkiw-recipe-matrix__detail"><?php echo wp_kses_post( $cell['detail'] ); ?></div>
+				<div class="pkiw-recipe-matrix__detail"><?php echo wp_kses_post( self::expand_inline_shortcodes( $cell['detail'], $recipe_id ) ); ?></div>
 			<?php endif; ?>
 		</td>
 		<?php
@@ -361,14 +446,16 @@ final class Recipe_Matrix_Renderer {
 	 * Render a full-width prep instruction or tip.
 	 *
 	 * @param array<string, mixed> $instruction WPRM instruction.
+	 * @param int                  $recipe_id   WP Recipe Maker recipe ID.
 	 */
-	private static function instruction( array $instruction ): void {
+	private static function instruction( array $instruction, int $recipe_id ): void {
 		$name = trim( $instruction['name'] ?? '' );
 		if ( '' !== $name ) {
 			echo '<strong>' . esc_html( $name ) . '</strong> ';
 		}
 
-		$parts = [ trim( $instruction['summary'] ?? '' ), trim( $instruction['text'] ?? '' ) ];
-		echo wp_kses_post( implode( "\n", array_unique( array_diff( $parts, [ '', $name ] ) ) ) );
+		$parts  = [ trim( $instruction['summary'] ?? '' ), trim( $instruction['text'] ?? '' ) ];
+		$detail = implode( "\n", array_unique( array_diff( $parts, [ '', $name ] ) ) );
+		echo wp_kses_post( self::expand_inline_shortcodes( $detail, $recipe_id ) );
 	}
 }

@@ -19,7 +19,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Recipe_Matrix {
 
 	private const MAX_INGREDIENTS_PER_GROUP = 80;
+	private const MAX_INGREDIENT_ROWS       = 240;
 	private const MAX_STEPS                 = 120;
+	private const MAX_TABLE_SLOTS           = 8000;
 	private const ORDER_SEARCH_BUDGET       = 5000;
 
 	/**
@@ -106,6 +108,15 @@ final class Recipe_Matrix {
 			return $model;
 		}
 
+		// Count the header and prep rows, plus at most one header per nonempty ingredient group.
+		$table_rows = 1 + $model['row_count'] + count( $model['prep_rows'] ) + min( count( $groups ), $model['row_count'] );
+		if ( $table_rows * ( 1 + count( $model['columns'] ) ) > self::MAX_TABLE_SLOTS ) {
+			$model['reason']    = 'too_large';
+			$model['prep_rows'] = [];
+			$model['columns']   = [];
+			return $model;
+		}
+
 		$model['columns']           = self::finish_columns( $model['columns'], $model['row_count'] );
 		$model['column_count']      = count( $model['columns'] );
 		$model['mode']              = $mode;
@@ -120,8 +131,11 @@ final class Recipe_Matrix {
 	 * @param array<int, array<string, mixed>> $instruction_groups Instruction groups.
 	 */
 	private static function exceeds_size_limits( array $groups, array $instruction_groups ): bool {
+		$ingredient_count = 0;
 		foreach ( $groups as $group ) {
-			if ( count( $group['ingredients'] ?? [] ) > self::MAX_INGREDIENTS_PER_GROUP ) {
+			$group_count       = count( $group['ingredients'] ?? [] );
+			$ingredient_count += $group_count;
+			if ( $group_count > self::MAX_INGREDIENTS_PER_GROUP || $ingredient_count > self::MAX_INGREDIENT_ROWS ) {
 				return true;
 			}
 		}
@@ -465,11 +479,8 @@ final class Recipe_Matrix {
 		$label   = trim( $step['name'] ?? '' );
 		$summary = trim( $step['summary'] ?? '' );
 		$text    = trim( $step['text'] ?? '' );
-		if ( '' === $label && '' === $summary && strcspn( $text, '<&' ) === strlen( $text ) ) {
-			[ $label, $text ] = array_pad( preg_split( '/\s+/', $text, 2 ), 2, '' );
-		}
-		$detail = implode( "\n", array_unique( array_diff( [ $summary, $text ], [ '', $label ] ) ) );
-		$rows   = $model['ingredient_rows'];
+		$detail  = implode( "\n", array_unique( array_diff( [ $summary, $text ], [ '', $label ] ) ) );
+		$rows    = $model['ingredient_rows'];
 
 		$model['columns'][ $col_index ]          ??= [
 			'col_index' => $col_index,

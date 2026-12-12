@@ -86,9 +86,30 @@
 	border: 0;
 	border-collapse: separate;
 	border-spacing: 0;
-	background: transparent;
 	color: inherit;
 	text-align: start;
+}
+
+.pkiw-recipe-matrix .pkiw-recipe-matrix__table,
+.pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr {
+	background: transparent;
+}
+
+div.pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is(th, td) {
+	background: var(--pkiw-recipe-matrix-surface);
+	color: var(--pkiw-recipe-matrix-ink);
+}
+
+/* Theme prose tables force dark cell colors with !important. */
+:root[data-theme="dark"] .pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is(th, td) {
+	color: var(--pkiw-recipe-matrix-ink) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+
+	:root:not([data-theme="light"]) .pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is(th, td) {
+		color: var(--pkiw-recipe-matrix-ink) !important;
+	}
 }
 
 .pkiw-recipe-matrix__table :is(th, td) {
@@ -116,6 +137,9 @@
 .pkiw-recipe-matrix__table .pkiw-recipe-matrix__step {
 	min-inline-size: 7rem;
 	border: 1px solid var(--pkiw-recipe-matrix-edge);
+}
+
+.pkiw-recipe-matrix .pkiw-recipe-matrix__table > tbody > tr > .pkiw-recipe-matrix__step {
 	background: var(--pkiw-matrix-stage, var(--pkiw-recipe-matrix-stage-5)) padding-box;
 }
 
@@ -214,6 +238,10 @@
 
 	.pkiw-recipe-matrix__table :is(.pkiw-recipe-matrix__ingredient, .pkiw-recipe-matrix__step) {
 		min-inline-size: 0;
+	}
+
+	div.pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is(th, td),
+	.pkiw-recipe-matrix .pkiw-recipe-matrix__table > tbody > tr > .pkiw-recipe-matrix__step {
 		background: none;
 	}
 }

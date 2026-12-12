@@ -247,7 +247,7 @@ The media lookup block surfaces external API search results in the editor.
 
 ## Recipe matrix tokens
 
-The recipe matrix uses the dark defaults when the root has `data-theme="dark"` or when the OS prefers dark and the root has no explicit theme. Themes can override these tokens on the root or a matrix ancestor.
+The recipe matrix uses the dark defaults when the root has `data-theme="dark"` or when the OS prefers dark and the root does not set `data-theme="light"`. This includes `data-theme="system"`. Themes can override these tokens on the root or a matrix ancestor.
 
 | Token | Default | Paints |
 |---|---|---|
