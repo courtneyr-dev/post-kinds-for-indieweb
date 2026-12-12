@@ -47,10 +47,11 @@ try {
 
 	if ( PAGES.includes( 'games-collector/' ) ) {
 		for ( const colorScheme of [ 'light', 'dark' ] ) {
-			const guide = await browser.newPage( {
+			const narrow = await browser.newContext( {
 				viewport: { width: 320, height: 800 },
 				colorScheme,
 			} );
+			const guide = await narrow.newPage();
 			const url = base + 'games-collector/';
 			const response = await guide.goto( url, { waitUntil: 'networkidle' } );
 			if ( response.status() !== 200 || guide.url() !== url ) {
@@ -65,7 +66,7 @@ try {
 				failures++;
 				console.error( violation.id, violation.nodes.map( ( node ) => node.target ) );
 			}
-			await guide.close();
+			await narrow.close();
 		}
 	}
 } finally {
