@@ -152,5 +152,37 @@ test.describe( 'Keyboard Navigation', () => {
 			await expect( checked ).toBeFocused();
 			await expect( tabStop ).toBeFocused();
 		}
+
+		const clientId = await block.getAttribute( 'data-block' );
+		await page.evaluate( ( id ) => {
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.updateBlockAttributes( id, { allowHalf: true } );
+		}, clientId );
+		const second = group.getByRole( 'radio' ).nth( 1 );
+		const focusEvents = await second.evaluateHandle( ( radio ) => {
+			const events = [];
+			radio.addEventListener(
+				'focus',
+				() => {
+					events.push( [
+						radio.getAttribute( 'aria-label' ),
+						radio.getAttribute( 'aria-checked' ),
+					] );
+				},
+				{ once: true }
+			);
+			return events;
+		} );
+		await expect( checked ).toBeFocused();
+		await page.keyboard.press( 'ArrowRight' );
+		await expect( checked ).toHaveAccessibleName( '1.5 stars' );
+		await expect( second ).toBeFocused();
+		expect( await focusEvents.jsonValue() ).toEqual( [
+			[ '1.5 stars', 'true' ],
+		] );
+		await focusEvents.dispose();
+		await second.click();
+		await expect( checked ).toHaveAccessibleName( '1.5 stars' );
 	} );
 } );
