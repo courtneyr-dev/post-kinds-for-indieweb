@@ -199,6 +199,9 @@ final class Recipe_Matrix_Renderer {
 				>
 					<?php self::table( $model, $recipe_id, $suffix ); ?>
 				</div>
+				<?php if ( 'matched_groups' === $model['mode'] ) : ?>
+					<p class="pkiw-recipe-matrix__matching-note"><?php echo esc_html__( 'Steps are matched to ingredients by group name.', 'post-kinds-for-indieweb-in-block-themes' ); ?></p>
+				<?php endif; ?>
 				<?php if ( $model['finishing_notes'] ) : ?>
 					<ul class="pkiw-recipe-matrix__finishing-notes">
 						<?php foreach ( $model['finishing_notes'] as $note ) : ?>

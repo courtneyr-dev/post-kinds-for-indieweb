@@ -186,6 +186,12 @@ div.pkiw-recipe-matrix .pkiw-recipe-matrix__table > :is(thead, tbody) > tr > :is
 	display: block;
 }
 
+.pkiw-recipe-matrix__matching-note {
+	margin-block: 0.5rem 0;
+	color: var(--pkiw-recipe-matrix-muted);
+	font-size: 0.9em;
+}
+
 .pkiw-recipe-matrix__verb,
 .pkiw-recipe-matrix__group-cell {
 	font-weight: 600;
