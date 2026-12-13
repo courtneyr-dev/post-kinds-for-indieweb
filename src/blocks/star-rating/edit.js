@@ -4,7 +4,8 @@
  * @package
  */
 
-import { __ } from '@wordpress/i18n';
+import { useLayoutEffect, useRef } from '@wordpress/element';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
 import {
 	PanelBody,
@@ -25,8 +26,8 @@ import {
  */
 export default function Edit( { attributes, setAttributes } ) {
 	const {
-		rating,
-		maxRating,
+		rating: storedRating = 0,
+		maxRating: storedMaximum = 5,
 		showLabel,
 		label,
 		showValue,
@@ -36,6 +37,32 @@ export default function Edit( { attributes, setAttributes } ) {
 		itemUrl,
 		itemName,
 	} = attributes;
+
+	// Older blocks can retain a rating outside the current scale. Never edit on mount.
+	const step = allowHalf ? 0.5 : 1;
+	const maxRating = Math.min(
+		10,
+		Math.max( 1, Math.round( storedMaximum ) )
+	);
+	const rating = Math.min(
+		maxRating,
+		Math.max( 0, Math.round( storedRating / step ) * step )
+	);
+	const selectedRadio = useRef( null );
+	const pendingFocus = useRef( null );
+
+	// Focus only after React commits the new accessible name and checked state.
+	useLayoutEffect( () => {
+		const request = pendingFocus.current;
+		pendingFocus.current = null;
+		if (
+			request &&
+			request.next === rating &&
+			request.origin.ownerDocument.activeElement === request.origin
+		) {
+			selectedRadio.current?.focus();
+		}
+	}, [ rating ] );
 
 	const blockProps = useBlockProps( {
 		className: `star-rating-block size-${ size } style-${ style }`,
@@ -99,36 +126,76 @@ export default function Edit( { attributes, setAttributes } ) {
 	 * @param {number} newRating New rating value.
 	 */
 	const handleRatingClick = ( newRating ) => {
-		// Toggle off if clicking same rating
-		if ( newRating === rating ) {
+		// A selected half step shares its button with the next whole rating.
+		if ( newRating === rating && Number.isInteger( newRating ) ) {
 			setAttributes( { rating: 0 } );
 		} else {
 			setAttributes( { rating: newRating } );
 		}
 	};
 
-	/**
-	 * Handle keyboard navigation
-	 *
-	 * @param {KeyboardEvent} e     Keyboard event.
-	 * @param {number}        index Star index.
-	 */
-	const handleKeyDown = ( e, index ) => {
-		const newRating = index + 1;
-		if ( e.key === 'Enter' || e.key === ' ' ) {
-			e.preventDefault();
-			handleRatingClick( newRating );
-		} else if ( e.key === 'ArrowRight' || e.key === 'ArrowUp' ) {
-			e.preventDefault();
-			if ( rating < maxRating ) {
-				setAttributes( { rating: rating + ( allowHalf ? 0.5 : 1 ) } );
-			}
-		} else if ( e.key === 'ArrowLeft' || e.key === 'ArrowDown' ) {
-			e.preventDefault();
-			if ( rating > 0 ) {
-				setAttributes( { rating: rating - ( allowHalf ? 0.5 : 1 ) } );
-			}
+	const selectedIcon = Math.ceil( rating );
+
+	const iconLabel = ( value ) => {
+		if ( style === 'hearts' ) {
+			return sprintf(
+				/* translators: %s: Rating in hearts, including half steps. */
+				_n(
+					'%s heart',
+					'%s hearts',
+					value,
+					'post-kinds-for-indieweb-in-block-themes'
+				),
+				value
+			);
 		}
+		if ( style === 'circles' ) {
+			return sprintf(
+				/* translators: %s: Rating in circles, including half steps. */
+				_n(
+					'%s circle',
+					'%s circles',
+					value,
+					'post-kinds-for-indieweb-in-block-themes'
+				),
+				value
+			);
+		}
+		return sprintf(
+			/* translators: %s: Rating in stars, including half steps. */
+			_n(
+				'%s star',
+				'%s stars',
+				value,
+				'post-kinds-for-indieweb-in-block-themes'
+			),
+			value
+		);
+	};
+
+	const handleKeyDown = ( e, value ) => {
+		let next = value;
+		switch ( e.key ) {
+			case 'ArrowRight':
+			case 'ArrowDown':
+				next = value >= maxRating ? step : value + step;
+				break;
+			case 'ArrowLeft':
+			case 'ArrowUp':
+				next = value <= step ? maxRating : value - step;
+				break;
+			case 'Enter':
+			case ' ':
+				break;
+			default:
+				return;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+		if ( next !== rating ) {
+			pendingFocus.current = { origin: e.currentTarget, next };
+		}
+		setAttributes( { rating: next } );
 	};
 
 	/**
@@ -146,7 +213,7 @@ export default function Edit( { attributes, setAttributes } ) {
 				onChange={ ( value ) => setAttributes( { rating: value } ) }
 				min={ 0 }
 				max={ maxRating }
-				step={ allowHalf ? 0.5 : 1 }
+				step={ step }
 				withInputField
 			/>
 			<span className="rating-display">
@@ -163,38 +230,31 @@ export default function Edit( { attributes, setAttributes } ) {
 			className="rating-icons"
 			role="radiogroup"
 			aria-label={
-				label ||
+				label?.trim() ||
 				__( 'Rating', 'post-kinds-for-indieweb-in-block-themes' )
 			}
 		>
 			{ Array.from( { length: maxRating }, ( _, i ) => {
 				const value = i + 1;
 				const isFilled = value <= rating;
+				const selected = value === selectedIcon;
+				const choice = selected ? rating : value;
 				const isHalfFilled = allowHalf && value - 0.5 === rating;
 
 				return (
 					<button
 						key={ i }
+						ref={ selected ? selectedRadio : null }
 						type="button"
 						className={ `rating-icon ${
 							isFilled ? 'filled' : ''
 						} ${ isHalfFilled ? 'half-filled' : '' }` }
-						onClick={ () => handleRatingClick( value ) }
-						onKeyDown={ ( e ) => handleKeyDown( e, i ) }
+						onClick={ () => handleRatingClick( choice ) }
+						onKeyDownCapture={ ( e ) => handleKeyDown( e, choice ) }
 						role="radio"
-						aria-checked={ isFilled }
-						aria-label={ `${ value } ${
-							value === 1
-								? __(
-										'star',
-										'post-kinds-for-indieweb-in-block-themes'
-									)
-								: __(
-										'stars',
-										'post-kinds-for-indieweb-in-block-themes'
-									)
-						}` }
-						tabIndex={ i === 0 ? 0 : -1 }
+						aria-checked={ selected }
+						aria-label={ iconLabel( choice ) }
+						tabIndex={ value === ( selectedIcon || 1 ) ? 0 : -1 }
 					>
 						{ isHalfFilled ? (
 							<span className="half-star">
@@ -234,7 +294,7 @@ export default function Edit( { attributes, setAttributes } ) {
 						}
 						min={ 0 }
 						max={ maxRating }
-						step={ allowHalf ? 0.5 : 1 }
+						step={ step }
 					/>
 					<RangeControl
 						label={ __(
@@ -243,7 +303,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						) }
 						value={ maxRating }
 						onChange={ ( value ) =>
-							setAttributes( { maxRating: value } )
+							setAttributes( {
+								maxRating: value,
+								rating: Math.min( rating, value ),
+							} )
 						}
 						min={ 3 }
 						max={ 10 }
@@ -255,7 +318,10 @@ export default function Edit( { attributes, setAttributes } ) {
 						) }
 						checked={ allowHalf }
 						onChange={ ( value ) =>
-							setAttributes( { allowHalf: value } )
+							setAttributes( {
+								allowHalf: value,
+								rating: value ? rating : Math.round( rating ),
+							} )
 						}
 					/>
 				</PanelBody>

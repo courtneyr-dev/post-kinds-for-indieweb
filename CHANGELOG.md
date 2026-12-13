@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Show ingredient-by-step tables from WP Recipe Maker with `[pkiw-recipe-matrix]`. Unpublished recipes require WordPress read access. Ambiguous ingredient associations fall back to the classic card. The classic card stays available without JavaScript when you enclose it in the shortcode.
 
+### Fixed
+
+- The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
+
 ## [1.11.0] - 2026-12-10
 
 ### Added
