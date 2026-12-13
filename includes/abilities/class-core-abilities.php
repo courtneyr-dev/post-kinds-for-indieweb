@@ -148,6 +148,7 @@ final class Core_Abilities {
 				'input_schema'        => [
 					'type'       => 'object',
 					'properties' => new \stdClass(),
+					'default'    => [],
 				],
 				'output_schema'       => [
 					'type'       => 'object',

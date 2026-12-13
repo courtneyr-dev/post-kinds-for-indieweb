@@ -27,7 +27,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          fetch-depth: 3
 
       # `bin/install-wp-tests.sh` checks out the WP test fixtures via
       # subversion, which isn't on the default ubuntu-24.04 image.
