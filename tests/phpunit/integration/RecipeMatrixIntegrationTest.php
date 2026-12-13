@@ -375,11 +375,36 @@ final class RecipeMatrixIntegrationTest extends WP_UnitTestCase {
 		self::assertSame( 1, $xpath->query( '//table/caption' )->length );
 		self::assertSame( 4, $xpath->query( '//thead//th[@scope="col"]' )->length );
 		self::assertSame( 3, $xpath->query( '//tbody//th[@scope="row"]' )->length );
-		self::assertSame( 1, $xpath->query( '//td[@class="pkiw-recipe-matrix__spacer" and @rowspan="2"]' )->length );
+		self::assertSame( 2, $xpath->query( '//tr[th[@scope="row"]]/td[1][@data-ingredient-guide and not(@rowspan)]' )->length );
 		self::assertSame( 0, $xpath->query( '//td[@aria-hidden]' )->length );
 
 		$this->assert_table_grid( $xpath, 4 );
 		self::assertFalse( wp_script_is( 'pkiw-recipe-matrix', 'enqueued' ) );
+	}
+
+	public function test_guides_stop_at_the_first_step_even_when_it_starts_on_an_earlier_row(): void {
+		$id = $this->recipe();
+		update_post_meta(
+			$id,
+			'wprm_instructions',
+			[
+				[
+					'instructions' => [
+						[ 'text' => 'Melt.', 'ingredients' => [ 0 ] ],
+						[ 'text' => 'Stir.', 'ingredients' => [ 0, 1 ] ],
+						[ 'text' => 'Fold.', 'ingredients' => [ 1, 2 ] ],
+					],
+				],
+			]
+		);
+		$dom = new DOMDocument();
+		$dom->loadHTML( PKIW\render_recipe_matrix( $id ) );
+		$xpath  = new DOMXPath( $dom );
+		$guides = $xpath->query( '//td[@data-ingredient-guide]' );
+		self::assertSame( 2, $guides->length );
+		self::assertSame( '1', $guides->item( 0 )->getAttribute( 'colspan' ) );
+		self::assertSame( '2', $guides->item( 1 )->getAttribute( 'colspan' ) );
+		$this->assert_table_grid( $xpath, 4 );
 	}
 
 	public function test_group_headers_split_spacers_and_stay_out_of_action_rowspans(): void {

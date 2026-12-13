@@ -242,15 +242,30 @@ final class Recipe_Matrix_Renderer {
 		foreach ( array_keys( $model['ingredient_rows'] ) as $index ) {
 			$ingredient_ids[ $index ] = 'pkiw-recipe-matrix-ingredient-' . $suffix . '-' . $index;
 		}
+		// A row needs one continuous guide up to its first instruction, even across multiple stages.
+		$first_stage = [];
 		foreach ( $model['columns'] as $index => $column ) {
-			$spacers = $column['spacers'];
-			foreach ( $headers as $row_index => $unused ) {
-				foreach ( $spacers as $start => $span ) {
-					if ( $start < $row_index && $row_index < $start + $span ) {
-						$spacers[ $start ]     = $row_index - $start;
-						$spacers[ $row_index ] = $start + $span - $row_index;
-						break;
+			foreach ( $column['cells'] as $cell ) {
+				for ( $row = $cell['row_start']; $row <= $cell['row_end']; ++$row ) {
+					$first_stage[ $row ] ??= $index;
+				}
+			}
+		}
+		foreach ( $model['columns'] as $index => $column ) {
+			$spacers = [];
+			foreach ( $column['spacers'] as $start => $span ) {
+				// Keep blank runs after instructions merged, without crossing a group heading.
+				$run = null;
+				for ( $row = $start; $row < $start + $span; ++$row ) {
+					if ( ( $first_stage[ $row ] ?? 0 ) > $index ) {
+						$run = null;
+						continue;
 					}
+					if ( null === $run || isset( $headers[ $row ] ) ) {
+						$run             = $row;
+						$spacers[ $run ] = 0;
+					}
+					++$spacers[ $run ];
 				}
 			}
 			$columns[] = [
@@ -294,6 +309,9 @@ final class Recipe_Matrix_Renderer {
 					<?php endif; ?>
 					<tr>
 						<?php self::ingredient( $row, $ingredient_ids[ $index ] ); ?>
+						<?php if ( ! empty( $first_stage[ $index ] ) ) : ?>
+							<td colspan="<?php echo esc_attr( (string) $first_stage[ $index ] ); ?>" class="pkiw-recipe-matrix__spacer" data-ingredient-guide=""></td>
+						<?php endif; ?>
 						<?php foreach ( $columns as $column_index => $column ) : ?>
 							<?php if ( isset( $column['cells'][ $index ] ) ) : ?>
 								<?php
