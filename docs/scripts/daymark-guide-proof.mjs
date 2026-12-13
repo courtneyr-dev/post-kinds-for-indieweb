@@ -7,7 +7,8 @@ const browser = await chromium.launch();
 try {
   for (const colorScheme of ['light', 'dark']) {
     for (const width of [320,1280]) {
-      const page = await browser.newPage({viewport:{width,height:800},colorScheme});
+      const context = await browser.newContext({viewport:{width,height:800},colorScheme});
+      const page = await context.newPage();
       const response = await page.goto(base+'works-together/');
       assert.equal(response.status(),200);
       const intro = await page.locator('main').innerText();
@@ -49,7 +50,7 @@ try {
       console.log(width,colorScheme,JSON.stringify(violations.map(v=>[v.id,v.nodes.length])),overflow);
       if (violations.length || overflow.length) process.exitCode = 1;
       console.log('Guide link, anchor and payloads passed',width,colorScheme);
-      await page.close();
+      await context.close();
     }
   }
 } finally { await browser.close(); stop(); }
