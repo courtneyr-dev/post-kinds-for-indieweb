@@ -324,6 +324,13 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 	// 1. Schema snapshot.
 	// ---------------------------------------------------------------------
 
+	public function test_list_kinds_http_method(): void {
+		wp_set_current_user( $this->users['editor'] );
+		$response = $this->dispatch( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/post-kinds/list-kinds/run' ) );
+		echo 'Editor GET list-kinds HTTP ' . $response->get_status() . PHP_EOL;
+		$this->assertSame( 200, $response->get_status() );
+	}
+
 	public function test_surface_matches_committed_snapshot(): void {
 		$actual = wp_json_encode( $this->surface(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) . "\n";
 
