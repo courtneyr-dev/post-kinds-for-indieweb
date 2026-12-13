@@ -130,7 +130,7 @@ If you also use Post Formats for Block Themes, check the kind after the first sa
 
 To omit Marks by default, send this JSON in an authenticated `POST` request to `/wp-json/wp/v2/settings` with the content type `application/json`. WordPress keeps the other two choices.
 
-```json
+```json wrap
 {
   "pkiw_daymark_marks": {
     "archives": "exclude"
@@ -142,7 +142,7 @@ Check the response for `"archives": "exclude"`. To restore the default, send the
 
 To include one Mark while the site excludes others, send the following JSON to `POST /wp-json/wp/v2/posts/123`. Replace `123` with the Mark's post ID. You need permission to edit that post.
 
-```json
+```json wrap
 {
   "meta": {
     "_pkiw_mark_archives": "include"
