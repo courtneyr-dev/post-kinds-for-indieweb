@@ -15,63 +15,51 @@ The Settings page has nine tabs: **General, Content, Listen, Watch, Read, Checki
 
 ### General tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Default category | Automatically adds this category to any post that has a post kind (including posts made through Micropub). Applied once when the post is first saved; you can remove it from an individual post. Choose "— None —" to turn it off. Since 1.4.2 it applies only to stream-shaped posts (composer posts, Status/Aside formats, or activity kinds like listen/watch/checkin) — long-form articles and reviews don't get it. | None |
-| Default Post Status | Status for new reaction posts: Published, Draft, Pending Review, or Private. | Published |
-| Enable Microformats | Adds microformats2 markup to reaction posts for IndieWeb compatibility. Turn off only if another plugin or your theme handles microformats. | On |
-| Enable Syndication | Allows sending reactions to syndication targets. The setting notes it requires the Syndication Links plugin. | On |
-| Sync Post Formats to Kinds | Automatically sets the Post Kind when the Post Format changes, and vice versa, using a mapping table shown on this tab (for example Audio → listen, Video → watch, Link → bookmark, Image → photo). You can adjust the mapping per format. | On |
+- **Default category** (default None). Automatically adds this category to any post that has a post kind (including posts made through Micropub). Applied once when the post is first saved; you can remove it from an individual post. Choose "— None —" to turn it off. Since 1.4.2 it applies only to stream-shaped posts (composer posts, Status/Aside formats, or activity kinds like listen/watch/checkin) — long-form articles and reviews don't get it.
+- **Default Post Status** (default Published). Status for new reaction posts: Published, Draft, Pending Review, or Private.
+- **Enable Microformats** (default On). Adds microformats2 markup to reaction posts for IndieWeb compatibility. Turn off only if another plugin or your theme handles microformats.
+- **Enable Syndication** (default On). Allows sending reactions to syndication targets. The setting notes it requires the Syndication Links plugin.
+- **Sync Post Formats to Kinds** (default On). Automatically sets the Post Kind when the Post Format changes, and vice versa, using a mapping table shown on this tab (for example Audio → listen, Video → watch, Link → bookmark, Image → photo). You can adjust the mapping per format.
 
 Note: earlier versions showed an **Enabled Reaction Types** checkbox grid here. It was removed on 2026-07-10 because nothing at runtime read it — disabling a kind never changed the editor, taxonomy, or blocks. The control returns if and when that enforcement is implemented.
 
 ### Content tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Auto-fetch Metadata | Automatically fetches metadata from external APIs when creating posts. | On |
-| Cache Duration | How long to cache API responses: 1 hour, 6 hours, 12 hours, 24 hours, 3 days, or 1 week. | 24 hours |
-| Image Handling | What to do with cover art and artwork from external sources: Download to Media Library (sideload), Link to External URL (hotlink), or Do Not Include Images. | Download to Media Library |
+- **Auto-fetch Metadata** (default On). Automatically fetches metadata from external APIs when creating posts.
+- **Cache Duration** (default 24 hours). How long to cache API responses: 1 hour, 6 hours, 12 hours, 24 hours, 3 days, or 1 week.
+- **Image Handling** (default Download to Media Library). What to do with cover art and artwork from external sources: Download to Media Library (sideload), Link to External URL (hotlink), or Do Not Include Images.
 
 ### Listen tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Auto-Sync Music | Automatically imports new music scrobbles from your connected music service. | Off |
-| Music Import Source | Primary source for importing scrobble history: ListenBrainz or Last.fm. | ListenBrainz |
-| Embed Player | Preferred music service for embedding players in listen posts: None, Spotify, Apple Music, YouTube Music, Bandcamp, or SoundCloud. The plugin searches for and embeds tracks from this service when importing. | None |
-| Auto-Sync Podcasts | Automatically imports podcast episodes with highlights from Readwise/Snipd. | Off |
-| Default Rating | Default rating for listen posts (0 = no rating). | 0 |
-| Scrobble to Last.fm | Automatically scrobbles listen posts to Last.fm when published. Requires a Last.fm session key (connect on the API Connections page). This is a POSSE feature — it sends data out only when you turn it on. | Off |
+- **Auto-Sync Music** (default Off). Automatically imports new music scrobbles from your connected music service.
+- **Music Import Source** (default ListenBrainz). Primary source for importing scrobble history: ListenBrainz or Last.fm.
+- **Embed Player** (default None). Preferred music service for embedding players in listen posts: None, Spotify, Apple Music, YouTube Music, Bandcamp, or SoundCloud. The plugin searches for and embeds tracks from this service when importing.
+- **Auto-Sync Podcasts** (default Off). Automatically imports podcast episodes with highlights from Readwise/Snipd.
+- **Default Rating** (default 0). Default rating for listen posts (0 = no rating).
+- **Scrobble to Last.fm** (default Off). Automatically scrobbles listen posts to Last.fm when published. Requires a Last.fm session key (connect on the API Connections page). This is a POSSE feature — it sends data out only when you turn it on.
 
 ### Watch tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Auto-Sync Movies & TV | Automatically imports movies and TV shows you watch. | Off |
-| Import Source | Primary source for watch history: Trakt or Simkl. | Trakt |
-| Default Rating | Default rating for watch posts (0 = no rating). | 0 |
-| Include Rewatches | Creates posts for rewatched content (the screen warns this may create duplicates). | Off |
-| Sync to Trakt | Automatically syncs watch posts to Trakt history when published. Requires a Trakt OAuth connection. POSSE feature, off unless you enable it. | Off |
+- **Auto-Sync Movies & TV** (default Off). Automatically imports movies and TV shows you watch.
+- **Import Source** (default Trakt). Primary source for watch history: Trakt or Simkl.
+- **Default Rating** (default 0). Default rating for watch posts (0 = no rating).
+- **Include Rewatches** (default Off). Creates posts for rewatched content (the screen warns this may create duplicates).
+- **Sync to Trakt** (default Off). Automatically syncs watch posts to Trakt history when published. Requires a Trakt OAuth connection. POSSE feature, off unless you enable it.
 
 ### Read tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Auto-Sync Books | Automatically imports books you're reading or have read. | Off |
-| Book Import Source | Primary source for book history: Hardcover or Readwise Books. Readwise imports include Kindle highlights. | Hardcover |
-| Auto-Sync Articles | Automatically imports articles with highlights from Readwise. | Off |
-| Default Read Status | Default status for new read posts: To Read, Currently Reading, Finished, or Abandoned. | To Read |
+- **Auto-Sync Books** (default Off). Automatically imports books you're reading or have read.
+- **Book Import Source** (default Hardcover). Primary source for book history: Hardcover or Readwise Books. Readwise imports include Kindle highlights.
+- **Auto-Sync Articles** (default Off). Automatically imports articles with highlights from Readwise.
+- **Default Read Status** (default To Read). Default status for new read posts: To Read, Currently Reading, Finished, or Abandoned.
 
 ### Checkin tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Auto-Sync Checkins | Automatically imports check-ins from Foursquare/Swarm. | Off |
-| Default Location Privacy | Default privacy level for new check-ins: **Public (exact location)** shows full address, venue name, and precise coordinates; **Approximate** shows the venue name, city, region and country, and withholds the street address, postal code, coordinates, map, venue URL and OpenStreetMap ID, so an approximate check-in gets no map pin; **Private (hidden)** stores the location but never displays it publicly — for home, work, or other private places. | Approximate |
-| Venue Search Source | Which service powers venue search in the editor: OpenStreetMap (Nominatim), Foursquare (requires API key), or Both (Foursquare first, OSM fallback). | — |
-| Sync to Foursquare | Posts check-ins to Foursquare when publishing. Requires a Foursquare OAuth connection. The screen describes it as a POSSE approach — Publish on your Own Site, Syndicate Elsewhere. | Off |
-| Foursquare Connection | Connect/disconnect button for the Foursquare OAuth link used by import and sync. | Not connected |
+- **Auto-Sync Checkins** (default Off). Automatically imports check-ins from Foursquare/Swarm.
+- **Default Location Privacy** (default Approximate). Default privacy level for new check-ins: **Public (exact location)** shows full address, venue name, and precise coordinates; **Approximate** shows the venue name, city, region and country, and withholds the street address, postal code, coordinates, map, venue URL and OpenStreetMap ID, so an approximate check-in gets no map pin; **Private (hidden)** stores the location but never displays it publicly — for home, work, or other private places.
+- **Venue Search Source** (no default listed). Which service powers venue search in the editor: OpenStreetMap (Nominatim), Foursquare (requires API key), or Both (Foursquare first, OSM fallback).
+- **Sync to Foursquare** (default Off). Posts check-ins to Foursquare when publishing. Requires a Foursquare OAuth connection. The screen describes it as a POSSE approach — Publish on your Own Site, Syndicate Elsewhere.
+- **Foursquare Connection** (default Not connected). Connect/disconnect button for the Foursquare OAuth link used by import and sync.
 
 What visitors see of a check-in's location, coordinates included, follows each post's Location Privacy setting in the block editor: Public (exact location), Approximate or Private (hidden).
 
@@ -97,11 +85,9 @@ There are no settings to change here; it's a dashboard of what's installed.
 
 ### Performance tab
 
-| Setting | What it does | Default |
-| --- | --- | --- |
-| Automatic Sync | Enables background sync (WP-Cron) for the auto-import toggles on the Listen/Watch/Read/Checkin tabs. | Off |
-| Rate Limit Delay | Milliseconds to wait between API requests, to avoid provider rate limits. | 1000 ms |
-| Import Batch Size | Number of items processed per batch during imports. | 50 |
+- **Automatic Sync** (default Off). Enables background sync (WP-Cron) for the auto-import toggles on the Listen/Watch/Read/Checkin tabs.
+- **Rate Limit Delay** (default 1000 ms). Milliseconds to wait between API requests, to avoid provider rate limits.
+- **Import Batch Size** (default 50). Number of items processed per batch during imports.
 
 ### Tools tab
 
