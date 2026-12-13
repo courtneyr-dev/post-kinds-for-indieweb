@@ -44,6 +44,31 @@ try {
 			}
 		}
 	}
+
+	if ( PAGES.includes( 'games-collector/' ) ) {
+		for ( const colorScheme of [ 'light', 'dark' ] ) {
+			const narrow = await browser.newContext( {
+				viewport: { width: 320, height: 800 },
+				colorScheme,
+			} );
+			const guide = await narrow.newPage();
+			const url = base + 'games-collector/';
+			const response = await guide.goto( url, { waitUntil: 'networkidle' } );
+			if ( response.status() !== 200 || guide.url() !== url ) {
+				throw new Error( 'Games Collector guide did not load' );
+			}
+			await guide.getByRole( 'heading', { name: 'Who owns which data' } ).waitFor();
+			const { violations } = await new AxeBuilder( { page: guide } )
+				.withRules( [ 'scrollable-region-focusable' ] )
+				.analyze();
+			console.log( `Games Collector 320px ${ colorScheme }: ${ violations.length } scroll violations` );
+			for ( const violation of violations ) {
+				failures++;
+				console.error( violation.id, violation.nodes.map( ( node ) => node.target ) );
+			}
+			await narrow.close();
+		}
+	}
 } finally {
 	await browser.close();
 	stop();

@@ -7,14 +7,10 @@ Post Kinds logs what you do with games: plays, wishes, acquisitions, reviews and
 
 ## Who owns which data
 
-Each plugin writes its own records, and only Post Kinds crosses into the catalog, as drafts.
-
-| Plugin | Owns | Writes to the other's data |
-| --- | --- | --- |
-| Games Collector | Catalog records (`gc_game` posts), their `_gc_` fields and the game attributes taxonomy | Nothing |
-| Post Kinds for IndieWeb | Activities (play, wish, acquisition, review, collection), each game reference (`_pkiw_game_ref`) and play session details | New `gc_game` drafts only, and only after you turn catalog writes on |
-| Outpost | Capture on your phone: it sends posts through Micropub and Post Kinds | Post Kinds' registered `_pkiw_game_ref` and session fields, through WordPress's REST meta handling, so Post Kinds' schema and permission checks still apply. It asks Post Kinds to write catalog drafts. |
-| Post Formats for Block Themes | The `status` post format for plays, wishes and acquisitions | Nothing |
+- **Games Collector** stores your catalog records (`gc_game` posts), their `_gc_` fields and the game attributes taxonomy. It leaves your activity posts alone.
+- **Post Kinds for IndieWeb** stores your plays, wishes, acquisitions, reviews and collections. It keeps each game reference (`_pkiw_game_ref`) and the details of each play session. If you enable catalog writes, Post Kinds can create a new `gc_game` draft.
+- **Outpost** sends posts from your phone through Micropub and Post Kinds. It writes `_pkiw_game_ref` and session fields through the WordPress REST API, which applies the schema and permission checks that Post Kinds registers. Outpost asks Post Kinds to create catalog drafts.
+- **Post Formats for Block Themes** handles the `status` post format for plays, wishes and acquisitions. It leaves your catalog alone.
 
 Post Kinds never publishes, edits or deletes a catalog record. Publishing a play, wish or acquisition never writes to the catalog. You publish each draft yourself in Games Collector's own screen.
 
