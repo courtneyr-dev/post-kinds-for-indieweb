@@ -44,11 +44,21 @@ try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),0);
       assert.equal(await page.locator('html').getAttribute('data-theme'),colorScheme);
       await page.evaluate(() => document.fonts.ready);
+      for (let pass=1; pass<=3; pass++) {
       const { violations } = await new AxeBuilder({ page }).withRules(['scrollable-region-focusable']).analyze();
+      for (const v of violations) for (const node of v.nodes) {
+        console.log(JSON.stringify({pass,width,colorScheme,target:node.target,html:node.html,reason:node.failureSummary}));
+        if (node.target.length===1) console.log(await page.evaluate(sel=>{
+          const el=document.querySelector(sel);
+          if (!el) return 'missing';
+          return [el.tagName,el.clientWidth,el.scrollWidth,el.clientHeight,el.scrollHeight,getComputedStyle(el).overflow,el.tabIndex];
+        },node.target[0]));
+      }
       const overflow = await page.locator('main table, main li').evaluateAll(nodes =>
         nodes.filter(n => n.scrollWidth > n.clientWidth + 1).map(n => n.tagName));
       console.log(width,colorScheme,JSON.stringify(violations.map(v=>[v.id,v.nodes.length])),overflow);
       if (violations.length || overflow.length) process.exitCode = 1;
+      }
       console.log('Guide link, anchor and payloads passed',width,colorScheme);
       await context.close();
     }
