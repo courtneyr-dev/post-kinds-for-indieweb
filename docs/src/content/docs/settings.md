@@ -3,7 +3,7 @@ title: Settings
 description: "Reference for every Reactions screen in wp-admin: Settings tabs, API Connections, Import, Webhooks, Quick Post, Syndication, and Check-ins."
 ---
 
-Every user-facing option lives under the **Reactions** menu (heart icon) in wp-admin. This page covers the tabbed Settings screen and the other Reactions pages: API Connections, Import, Webhooks, Quick Post, Syndication, and Check-ins.
+Find the settings screens under **Reactions** in wp-admin. Administrators can also change [Daymark settings](#daymark-marks) through the WordPress REST API.
 
 Defaults below are the values the plugin registers in code. Settings, API Connections, Import, and Webhooks require the `manage_options` capability (administrators); Quick Post, Syndication, and Check-ins require `edit_posts` (authors and up).
 
@@ -121,6 +121,56 @@ The Integrations tab carries the Standard.site publishing controls:
 - One checkbox per kind, controlling which kinds publish Standard.site documents **by default**. Content kinds ship checked; reaction and log kinds ship unchecked. A post's own sharing toggle (ATmosphere's, in the editor sidebar) always overrides the default, and unchecking a kind never removes records that already published — it only changes what future posts do.
 
 See [Standard.site records](/post-kinds-for-indieweb/standard-site/) for how publishing works end to end.
+
+## Daymark Marks
+
+Activate Daymark and Post Kinds together to use these settings. As an administrator, send an authenticated `GET` request to `/wp-json/wp/v2/settings` and look for `pkiw_daymark_marks`. If you deactivate Daymark, Post Kinds stops registering these controls and ignores the Mark fields left on posts.
+
+### Choose what happens to a Mark
+
+- **Classification** (`classification`) defaults to `post-kinds`. Daymark assigns a kind to Marks it saves as WordPress posts. Like Marks use a separate, nonpublic post type and get no kind. Choose `none` to stop Daymark and Post Kinds from assigning kinds automatically. Before you switch, check [what happens to existing kinds](#what-happens-to-existing-kinds).
+- **Archives** (`archives`) defaults to `include`. Choose `exclude` to omit Marks from the main kind archives, their feeds and the public Follow OPML file. WordPress still checks who can read each post.
+- **Microformats** (`semantics`) defaults to `post-kinds`. Post Kinds adds microformats and can supply a missing reply or repost target on a single Mark. Choose `daymark` to leave the markup to Daymark.
+
+### What happens to existing kinds
+
+Switching classification to `none` leaves existing posts unchanged until you save them. On save, Post Kinds clears a Mark's only kind if it matches the taxonomy default (usually **Note**). This happens even if you chose that kind yourself.
+
+You can still choose a different kind in the editor. For example, if **Note** is the default, a Mark with **Reply** keeps **Reply** when you edit it in Daymark.
+
+If you also use Post Formats for Block Themes, check the kind after the first save. Post Formats can assign a kind before Daymark flags the post as a Mark. For example, a new Mark that starts with a photo and also contains a video can get **Photo** even with classification set to `none`. Editing the Mark in Daymark keeps **Photo** when **Note** is the default.
+
+### Change archive membership
+
+To omit Marks by default, send this JSON in an authenticated `POST` request to `/wp-json/wp/v2/settings` with the content type `application/json`. WordPress keeps the other two choices.
+
+```json
+{
+  "pkiw_daymark_marks": {
+    "archives": "exclude"
+  }
+}
+```
+
+Check the response for `"archives": "exclude"`. To restore the default, send the same request with `include`.
+
+To include one Mark while the site excludes others, send the following JSON to `POST /wp-json/wp/v2/posts/123`. Replace `123` with the Mark's post ID. You need permission to edit that post.
+
+```json
+{
+  "meta": {
+    "_pkiw_mark_archives": "include"
+  }
+}
+```
+
+Use `exclude` to omit that Mark or an empty string (`""`) to follow the site setting again.
+
+### Why a Mark still appears
+
+Turning off automatic classification doesn't hide Marks that still have a kind. Use the archive setting to change where they appear.
+
+Archive exclusion leaves the permalink and kind intact. A Query Loop, the Check-ins Feed block, Recent Specials or a REST request to `/wp-json/wp/v2/posts?kind=…` can still show the Mark. Use WordPress visibility settings to restrict access.
 
 ## API Connections page (Reactions → API Connections)
 
