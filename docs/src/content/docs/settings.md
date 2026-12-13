@@ -128,7 +128,7 @@ Activate Daymark and Post Kinds together to use these settings. As an administra
 
 ### Choose what happens to a Mark
 
-- **Classification** (`classification`) defaults to `post-kinds`. Daymark assigns a kind to Marks it saves as WordPress posts. Like Marks use a separate, nonpublic post type and get no kind. Choose `none` to stop automatic assignment. Before you switch, check [what happens to existing kinds](#what-happens-to-existing-kinds).
+- **Classification** (`classification`) defaults to `post-kinds`. Daymark assigns a kind to Marks it saves as WordPress posts. Like Marks use a separate, nonpublic post type and get no kind. Choose `none` to stop Daymark and Post Kinds from assigning kinds automatically. Before you switch, check [what happens to existing kinds](#what-happens-to-existing-kinds).
 - **Archives** (`archives`) defaults to `include`. Choose `exclude` to omit Marks from the main kind archives, their feeds and the public Follow OPML file. WordPress still checks who can read each post.
 - **Microformats** (`semantics`) defaults to `post-kinds`. Post Kinds adds microformats and can supply a missing reply or repost target on a single Mark. Choose `daymark` to leave the markup to Daymark.
 
@@ -137,6 +137,8 @@ Activate Daymark and Post Kinds together to use these settings. As an administra
 Switching classification to `none` leaves existing posts unchanged until you save them. On save, Post Kinds clears a Mark's only kind if it matches the taxonomy default (usually **Note**). This happens even if you chose that kind yourself.
 
 You can still choose a different kind in the editor. For example, if **Note** is the default, a Mark with **Reply** keeps **Reply** when you edit it in Daymark.
+
+If you also use Post Formats for Block Themes, check the kind after the first save. Post Formats can assign a kind before Daymark flags the post as a Mark. For example, a new Mark that starts with a photo and also contains a video can get **Photo** even with classification set to `none`. Editing the Mark in Daymark keeps **Photo** when **Note** is the default.
 
 ### Change archive membership
 
