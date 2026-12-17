@@ -167,14 +167,8 @@ final class FollowAbilitiesTest extends WP_UnitTestCase {
 	}
 
 	private function rest_signature( string $name, int $post_id ): array {
-		$readonly = in_array( $name, [ 'post-kinds/get-surface', 'post-kinds/get-public-location-fields' ], true );
-		$request  = new WP_REST_Request( $readonly ? 'GET' : 'POST', '/wp-abilities/v1/abilities/' . $name . '/run' );
-		if ( $readonly ) {
-			$request->set_query_params( [ 'input' => [ 'post_id' => $post_id ] ] );
-		} else {
-			$request->set_header( 'Content-Type', 'application/json' );
-			$request->set_body( wp_json_encode( [ 'input' => [ 'post_id' => $post_id ] ] ) );
-		}
+		$request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . $name . '/run' );
+		$request->set_query_params( [ 'input' => [ 'post_id' => $post_id ] ] );
 		$response = rest_get_server()->dispatch( $request );
 		$data     = $response->get_data();
 		return [ $response->get_status(), is_array( $data ) ? (string) ( $data['code'] ?? '' ) : '' ];
