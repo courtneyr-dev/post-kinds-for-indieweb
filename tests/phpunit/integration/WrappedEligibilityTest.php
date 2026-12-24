@@ -25,8 +25,7 @@ final class WrappedEligibilityTest extends WrappedTestCase {
 	}
 
 	public function test_sentinel_variants_never_enter_metrics_top_cache_ability_or_bindings(): void {
-		$year        = (int) wp_date( 'Y' );
-		$future_date = $year . '-12-20 12:00:00';
+		$future_date = gmdate( 'Y-m-d H:i:s', time() + WEEK_IN_SECONDS );
 		$variants = [
 			'private' => [ 'post_status' => 'private' ],
 			'password' => [ 'post_status' => 'publish', 'post_password' => 'secret' ],
