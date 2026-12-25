@@ -17,8 +17,7 @@ final class WrappedHostGateTest extends WrappedTestCase {
 	}
 
 	public function test_quiet_draft_private_password_future_hosts_print_no_wrapped_data(): void {
-		$year        = (int) wp_date( 'Y' );
-		$future_date = $year . '-12-20 12:00:00';
+		$future_date = gmdate( 'Y-m-d H:i:s', time() + WEEK_IN_SECONDS );
 		$variants = [
 			'quiet_public' => [ 'post_status' => 'publish' ],
 			'draft' => [ 'post_status' => 'draft' ],
