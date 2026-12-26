@@ -829,21 +829,14 @@ jobs:
           fi
           wp --info
 
-      - name: Check for missing text domains
+      # Text domains and untranslated text are linted in the PHP Coding
+      # Standards and JavaScript Linting jobs.
+      - name: Check that the POT file is current
         run: |
-          # Find PHP files and check for translation functions without text domain
-          grep -r --include="*.php" -E "__\(|_e\(|_n\(|_x\(|esc_html__|esc_attr__" includes/ | \
-          grep -v "post-kinds-for-indieweb" | \
-          grep -v "^Binary" || echo "All translation strings have correct text domain"
-
-      - name: Validate POT file generation
-        run: |
-          # Same command developers run (composer.json), so CI cannot drift from it (issue 353).
-          composer run-script i18n:make-pot
           pot=languages/post-kinds-for-indieweb-in-block-themes.pot
-          if [ ! -f "$pot" ]; then
-            echo "Failed to generate $pot"
-            exit 1
-          fi
+          cp "$pot" "$RUNNER_TEMP/committed.pot"
+          # Same command developers run (composer.json), so CI cannot drift from it (issue 353).
+          rm "$pot"
+          composer run-script i18n:make-pot
           grep -q '"X-Domain: post-kinds-for-indieweb-in-block-themes' "$pot" || { echo "POT has the wrong X-Domain"; exit 1; }
-          head -50 "$pot"
+          php bin/check-pot.php "$RUNNER_TEMP/committed.pot" "$pot"
