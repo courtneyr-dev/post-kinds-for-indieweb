@@ -653,6 +653,60 @@ jobs:
         with:
           build-dir: dist-check/post-kinds-for-indieweb-in-block-themes
 
+  # ===== Upgrade From the Previous Release =====
+  upgrade:
+    name: Upgrade From the Previous Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_upgrade
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: wp-cli
+          extensions: mysqli
+          coverage: none
+
+      # setup-php's wp-cli step can fail without failing the job (see i18n).
+      - name: Ensure WP-CLI
+        run: |
+          if ! command -v wp >/dev/null 2>&1; then
+            curl -fsSL -o /tmp/wp-cli.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+            sudo install -m 0755 /tmp/wp-cli.phar /usr/local/bin/wp
+          fi
+
+      - name: Install WordPress
+        run: |
+          site="$RUNNER_TEMP/site"
+          wp core download --path="$site"
+          wp config create --path="$site" --dbname=wordpress_upgrade --dbuser=root --dbpass=root --dbhost=127.0.0.1 --extra-php <<<"define( 'DISABLE_WP_CRON', true );"
+          wp core install --path="$site" --url=http://example.org --title=Upgrade --admin_user=admin --admin_password=admin --admin_email=admin@example.org --skip-email
+
+      # build/ is committed, and .gitattributes keeps development files out of
+      # the archive, so no Node build is needed.
+      - name: Get the previous release and pack this version
+        run: |
+          slug=post-kinds-for-indieweb-in-block-themes
+          gh release download --pattern "$slug-*.zip" --output "$RUNNER_TEMP/previous.zip"
+          git archive --prefix="$slug/" -o "$RUNNER_TEMP/new.zip" HEAD
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Check that scheduled tasks survive the upgrade
+        run: bin/test-upgrade-tasks.sh "$RUNNER_TEMP/site" "$RUNNER_TEMP/previous.zip" "$RUNNER_TEMP/new.zip"
+
   # ===== E2E Tests =====
   e2e:
     name: E2E Tests
