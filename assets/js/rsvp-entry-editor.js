@@ -26,10 +26,10 @@
 	function controls( props ) {
 		const attributes = props.attributes;
 		const set = props.setAttributes;
-		const groupLabels = Object.assign( {}, groups, attributes.groupLabels );
 		if ( ! InspectorControls || ! PanelBody ) {
 			return null;
 		}
+		const groupLabels = Object.assign( {}, groups, attributes.groupLabels );
 
 		return el(
 			InspectorControls,
@@ -93,7 +93,7 @@
 		);
 	}
 
-	function edit( props ) {
+	function Edit( props ) {
 		const postId = props.context && props.context.postId;
 		return el(
 			'div',
@@ -128,7 +128,7 @@
 		},
 		supports: { html: false, reusable: false },
 		ancestor: [ 'core/post-template' ],
-		edit,
+		edit: Edit,
 		save() {
 			return null;
 		},

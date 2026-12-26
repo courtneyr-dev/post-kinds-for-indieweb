@@ -7,6 +7,8 @@
  */
 const wpScriptsConfig = require( '@wordpress/scripts/config/eslint.config.cjs' );
 
+const TEXT_DOMAIN = 'post-kinds-for-indieweb-in-block-themes';
+
 module.exports = [
 	...wpScriptsConfig,
 
@@ -77,6 +79,40 @@ module.exports = [
 				reactionsCheckinDashboard: 'readonly',
 				PKIWLookupRender: 'readonly',
 			},
+		},
+	},
+
+	// Every translation call names this plugin's text domain, and words in
+	// JSX go through one. Symbols and emoji alone are fine.
+	{
+		files: [ 'src/**/*.js', 'admin/js/**/*.js', 'assets/js/**/*.js' ],
+		rules: {
+			'@wordpress/i18n-text-domain': [
+				'error',
+				{ allowedTextDomain: TEXT_DOMAIN },
+			],
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: 'JSXText[value=/\\p{L}{2,}/u]',
+					message:
+						'Wrap visible text in a translation function, such as __().',
+				},
+			],
+		},
+	},
+
+	// save() output is stored in each post, so a translated string there
+	// would make a saved block invalid when the site language changes.
+	{
+		files: [
+			'src/blocks/*/save*.js',
+			'src/blocks/*/deprecated*.js',
+			// Holds its save() inline.
+			'src/blocks/play-card/index.js',
+		],
+		rules: {
+			'no-restricted-syntax': 'off',
 		},
 	},
 ];
