@@ -288,6 +288,13 @@ jobs:
       - name: Run the Daymark policy tests without Daymark
         run: vendor/bin/phpunit --filter DaymarkMarkPolicyTest --no-coverage --fail-on-skipped
 
+      # Every other PHPUnit run loads ATmosphere. These tests cover a site
+      # without it, so an empty path keeps it out.
+      - name: Run the ATmosphere tests for a site without it
+        run: vendor/bin/phpunit --filter AtmosphereBootstrapTest --no-coverage --fail-on-skipped
+        env:
+          PKIW_TESTS_ATMOSPHERE_FILE: ""
+
   # ===== Games Collector contract =====
   # CONTRACT §3 (D5): Games Collector 2.0.0's own importer and PKIW's
   # catalog writer must write the same six `_gc_` keys. The release zip is
