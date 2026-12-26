@@ -14,7 +14,7 @@ use PKIW\Taxonomy;
 
 /**
  * Runs ATmosphere's own publish gate and its Document and Bluesky Post
- * transformers. CI loads the plugin through PKIW_TESTS_ATMOSPHERE_FILE;
+ * transformers. Composer installs the plugin (see tests/phpunit/bootstrap.php);
  * without it these tests fail rather than skip, because a skipped
  * federation guarantee is an untested one.
  *
@@ -33,7 +33,7 @@ final class GameFederationAtmosphereTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		if ( ! defined( 'ATMOSPHERE_VERSION' ) ) {
-			$this->fail( 'Set PKIW_TESTS_ATMOSPHERE_FILE to an ATmosphere checkout: these guarantees run against its code.' );
+			$this->fail( 'Run composer install, or set PKIW_TESTS_ATMOSPHERE_FILE to an ATmosphere checkout: these guarantees run against its code.' );
 		}
 		( new Taxonomy() )->create_default_terms();
 		( new \PKIW\Meta_Fields() )->register_meta_fields();
