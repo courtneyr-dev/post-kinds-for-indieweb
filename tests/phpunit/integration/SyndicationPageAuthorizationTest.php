@@ -40,7 +40,7 @@ class SyndicationPageAuthorizationTest extends WP_Ajax_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		$this->page     = new Syndication_Page( new Admin( Plugin::get_instance() ) );
+		$this->page     = new Syndication_Page();
 		$this->meta_key = Meta_Fields::PREFIX . 'syndicate_lastfm';
 
 		update_option( 'pkiw_settings', [ 'listen_sync_to_lastfm' => true ] );

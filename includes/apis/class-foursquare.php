@@ -332,10 +332,8 @@ class Foursquare extends API_Base {
 
 			$photos = [];
 
-			if ( is_array( $response ) ) {
-				foreach ( $response as $photo ) {
-					$photos[] = $this->normalize_photo( $photo );
-				}
+			foreach ( $response as $photo ) {
+				$photos[] = $this->normalize_photo( $photo );
 			}
 
 			$this->set_cache( $cache_key, $photos );
@@ -376,15 +374,13 @@ class Foursquare extends API_Base {
 
 			$tips = [];
 
-			if ( is_array( $response ) ) {
-				foreach ( $response as $tip ) {
-					$tips[] = [
-						'id'          => $tip['id'] ?? '',
-						'text'        => $tip['text'] ?? '',
-						'created_at'  => $tip['created_at'] ?? '',
-						'agree_count' => $tip['agree_count'] ?? 0,
-					];
-				}
+			foreach ( $response as $tip ) {
+				$tips[] = [
+					'id'          => $tip['id'] ?? '',
+					'text'        => $tip['text'] ?? '',
+					'created_at'  => $tip['created_at'] ?? '',
+					'agree_count' => $tip['agree_count'] ?? 0,
+				];
 			}
 
 			$this->set_cache( $cache_key, $tips );

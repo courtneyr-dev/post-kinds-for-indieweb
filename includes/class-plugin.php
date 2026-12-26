@@ -42,13 +42,6 @@ final class Plugin {
 	private bool $indieblocks_active = false;
 
 	/**
-	 * Whether Post Kinds plugin is active (conflict).
-	 *
-	 * @var bool
-	 */
-	private bool $pkiw_conflict = false;
-
-	/**
 	 * Whether Bookmark Card plugin is active.
 	 *
 	 * @var bool
@@ -217,13 +210,6 @@ final class Plugin {
 	private ?Scheduled_Sync $scheduled_sync = null;
 
 	/**
-	 * WP Recipe Maker integration instance.
-	 *
-	 * @var Integrations\WP_Recipe_Maker|null
-	 */
-	private ?Integrations\WP_Recipe_Maker $wprm_integration = null;
-
-	/**
 	 * Yoast SEO integration instance.
 	 *
 	 * @var Integrations\Yoast_SEO|null
@@ -322,7 +308,6 @@ final class Plugin {
 		// Check for Post Kinds plugin file.
 		$active_plugins = (array) get_option( 'active_plugins', [] );
 		if ( in_array( 'indieweb-post-kinds/indieweb-post-kinds.php', $active_plugins, true ) ) {
-			$this->pkiw_conflict = true;
 			return true;
 		}
 
@@ -330,14 +315,12 @@ final class Plugin {
 		if ( is_multisite() ) {
 			$network_plugins = (array) get_site_option( 'active_sitewide_plugins', [] );
 			if ( isset( $network_plugins['indieweb-post-kinds/indieweb-post-kinds.php'] ) ) {
-				$this->pkiw_conflict = true;
 				return true;
 			}
 		}
 
 		// Check for Post Kinds main class.
 		if ( class_exists( 'Kind_Taxonomy' ) ) {
-			$this->pkiw_conflict = true;
 			return true;
 		}
 
@@ -837,7 +820,7 @@ final class Plugin {
 
 		// WP Recipe Maker integration.
 		if ( class_exists( __NAMESPACE__ . '\\Integrations\\WP_Recipe_Maker' ) ) {
-			$this->wprm_integration = new Integrations\WP_Recipe_Maker();
+			new Integrations\WP_Recipe_Maker();
 		}
 
 		// Yoast SEO integration (inert unless Yoast is active).
@@ -1409,7 +1392,7 @@ final class Plugin {
 	 *
 	 * Returns template slugs and their metadata for registration.
 	 *
-	 * @return array<string, array<string, string>> Template definitions.
+	 * @return array<string, array{title: string, description: string, post_types: array<string>}> Template definitions.
 	 */
 	private function get_plugin_template_definitions(): array {
 		return [

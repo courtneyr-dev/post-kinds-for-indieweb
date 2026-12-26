@@ -15,9 +15,7 @@ namespace PKIW\Tests\Integration;
 
 use DOMDocument;
 use DOMXPath;
-use PKIW\Admin\Admin;
 use PKIW\Admin\Webhooks_Page;
-use PKIW\Plugin;
 use PKIW\REST_API;
 use WP_REST_Request;
 use WP_REST_Server;
@@ -211,7 +209,7 @@ final class WebhookLogServiceAndJellyfinArtistTest extends WP_UnitTestCase {
 	 */
 	private function render_page(): DOMXPath {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
-		$page = new Webhooks_Page( new Admin( Plugin::get_instance() ) );
+		$page = new Webhooks_Page();
 
 		ob_start();
 		$page->render();

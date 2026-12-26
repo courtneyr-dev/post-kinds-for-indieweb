@@ -148,6 +148,37 @@ namespace {
 			return '';
 		}
 	}
+	if ( ! class_exists( 'WPRM_Recipe' ) ) {
+		class WPRM_Recipe {
+			public function name(): string {
+				return '';
+			}
+			/** @return mixed */
+			public function servings() {}
+			public function servings_unit(): string {
+				return '';
+			}
+			/** @return mixed */
+			public function prep_time() {}
+			/** @return mixed */
+			public function cook_time() {}
+			/** @return mixed */
+			public function total_time() {}
+			/** @return mixed */
+			public function image_id() {}
+		}
+	}
+	if ( ! class_exists( 'WPRM_Recipe_Manager' ) ) {
+		class WPRM_Recipe_Manager {
+			/**
+			 * @param mixed $post_or_recipe_id Recipe ID or post.
+			 * @return WPRM_Recipe|false
+			 */
+			public static function get_recipe( $post_or_recipe_id, int $public_post_id = 0 ) {
+				return false;
+			}
+		}
+	}
 	if ( ! function_exists( 'mc_get_event_core' ) ) {
 		function mc_get_event_core( $id ) {
 			return false;

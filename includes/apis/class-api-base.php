@@ -82,9 +82,9 @@ abstract class API_Base {
 	protected string $user_agent = '';
 
 	/**
-	 * Last request timestamp.
+	 * Last request timestamp for each API.
 	 *
-	 * @var float
+	 * @var array<string, float>
 	 */
 	private static array $last_request_times = [];
 
@@ -111,7 +111,7 @@ abstract class API_Base {
 	 * @param string               $endpoint API endpoint.
 	 * @param array<string, mixed> $params   Query parameters.
 	 * @param array<string, mixed> $headers  Additional headers.
-	 * @return array<string, mixed> Response data.
+	 * @return array<mixed> Decoded JSON: a map or a list, depending on the endpoint.
 	 * @throws \Exception On request failure.
 	 */
 	protected function get( string $endpoint, array $params = [], array $headers = [] ) {
@@ -124,7 +124,7 @@ abstract class API_Base {
 	 * @param string               $endpoint API endpoint.
 	 * @param array<string, mixed> $body     Request body.
 	 * @param array<string, mixed> $headers  Additional headers.
-	 * @return array<string, mixed> Response data.
+	 * @return array<mixed> Decoded JSON: a map or a list, depending on the endpoint.
 	 * @throws \Exception On request failure.
 	 */
 	protected function post( string $endpoint, array $body = [], array $headers = [] ): array {
@@ -139,7 +139,7 @@ abstract class API_Base {
 	 * @param array<string, mixed> $params   Query parameters.
 	 * @param array<string, mixed> $body     Request body.
 	 * @param array<string, mixed> $headers  Additional headers.
-	 * @return array<string, mixed> Response data.
+	 * @return array<mixed> Decoded JSON: a map or a list, depending on the endpoint.
 	 * @throws \Exception On request failure.
 	 */
 	protected function request(
@@ -193,7 +193,7 @@ abstract class API_Base {
 	 *
 	 * @param string               $url  Request URL.
 	 * @param array<string, mixed> $args Request arguments.
-	 * @return array|\WP_Error Response or error.
+	 * @return array<string, mixed> HTTP response.
 	 * @throws \Exception On failure after retries.
 	 */
 	private function make_request_with_retry( string $url, array $args ) {
@@ -301,7 +301,7 @@ abstract class API_Base {
 	 * Parse API response.
 	 *
 	 * @param array|\WP_Error $response HTTP response.
-	 * @return array<string, mixed> Parsed response data.
+	 * @return array<mixed> Decoded JSON: a map or a list, depending on the endpoint.
 	 * @throws \Exception On error response.
 	 */
 	protected function parse_response( $response ): array {
@@ -490,7 +490,7 @@ abstract class API_Base {
 	 * @param string               $endpoint API endpoint.
 	 * @param array<string, mixed> $params   Query parameters.
 	 * @param int|null             $duration Cache duration.
-	 * @return array<string, mixed> Response data.
+	 * @return array<mixed> Decoded JSON: a map or a list, depending on the endpoint.
 	 * @throws \Exception On request failure.
 	 */
 	protected function cached_get( string $endpoint, array $params = [], ?int $duration = null ): array {

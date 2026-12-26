@@ -1,6 +1,6 @@
 <?php
 /**
- * Cancelling an import from the Import screen and over REST.
+ * Following and cancelling an import from the Import screen and over REST.
  *
  * @package PKIW
  */
@@ -17,6 +17,7 @@ use WP_REST_Request;
  * A running import stops, and a missing one reports failure.
  *
  * @covers \PKIW\Admin\Import_Page::ajax_cancel_import
+ * @covers \PKIW\Admin\Admin::ajax_get_import_status
  * @covers \PKIW\REST_API::cancel_import
  * @covers \PKIW\REST_API::get_import_status
  */
@@ -72,6 +73,16 @@ class ImportCancelTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
+	 * The Import screen's progress check says so when the import is gone.
+	 */
+	public function test_the_import_screen_reports_progress_only_for_an_import_that_exists(): void {
+		$admin = new Admin( Plugin::get_instance() );
+
+		$this->assertSame( 'running', $this->ask_the_import_screen( 'pkiw_get_import_status', [ $admin, 'ajax_get_import_status' ], self::JOB_ID )['data']['status'] );
+		$this->assertFalse( $this->ask_the_import_screen( 'pkiw_get_import_status', [ $admin, 'ajax_get_import_status' ], 'gone' )['success'] );
+	}
+
+	/**
 	 * The REST status route finds a job by the ID the importer gave it.
 	 */
 	public function test_the_rest_route_reports_a_running_import(): void {
@@ -105,22 +116,34 @@ class ImportCancelTest extends WP_Ajax_UnitTestCase {
 	 * Send the Import screen's cancel request.
 	 *
 	 * @param string $job_id Import job ID.
-	 * @return array{success: bool, data: array<string, string>} Decoded answer.
+	 * @return array{success: bool, data: array<string, mixed>} Decoded answer.
 	 */
 	private function cancel_from_the_import_screen( string $job_id ): array {
+		return $this->ask_the_import_screen( 'pkiw_cancel_import', [ new Import_Page(), 'ajax_cancel_import' ], $job_id );
+	}
+
+	/**
+	 * Send one of the Import screen's requests.
+	 *
+	 * @param string   $action  AJAX action.
+	 * @param callable $handler Handler that answers it.
+	 * @param string   $job_id  Import job ID.
+	 * @return array{success: bool, data: array<string, mixed>} Decoded answer.
+	 */
+	private function ask_the_import_screen( string $action, callable $handler, string $job_id ): array {
 		$_POST = [
 			'nonce'     => wp_create_nonce( 'pkiw_admin' ),
 			'import_id' => $job_id,
 		];
 
-		$_REQUEST = $_POST;
+		$_REQUEST             = $_POST;
+		$this->_last_response = '';
 
-		$page = new Import_Page( new Admin( Plugin::get_instance() ) );
-		remove_all_actions( 'wp_ajax_pkiw_cancel_import' );
-		add_action( 'wp_ajax_pkiw_cancel_import', [ $page, 'ajax_cancel_import' ] );
+		remove_all_actions( 'wp_ajax_' . $action );
+		add_action( 'wp_ajax_' . $action, $handler );
 
 		try {
-			$this->_handleAjax( 'pkiw_cancel_import' );
+			$this->_handleAjax( $action );
 		} catch ( \WPAjaxDieContinueException $e ) {
 			unset( $e );
 		}

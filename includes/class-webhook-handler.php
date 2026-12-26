@@ -820,9 +820,7 @@ class Webhook_Handler {
 		}
 
 		// Set kind.
-		if ( $kind ) {
-			wp_set_object_terms( $post_id, $kind, 'kind' );
-		}
+		wp_set_object_terms( $post_id, $kind, 'kind' );
 
 		// Save meta.
 		foreach ( $meta as $key => $value ) {

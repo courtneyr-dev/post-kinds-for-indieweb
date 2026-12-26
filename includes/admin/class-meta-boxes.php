@@ -20,13 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Meta_Boxes {
 
 	/**
-	 * Admin instance.
-	 *
-	 * @var Admin
-	 */
-	private Admin $admin;
-
-	/**
 	 * Meta field configurations by post kind.
 	 *
 	 * @var array<string, array<string, array<string, mixed>>>
@@ -35,11 +28,8 @@ class Meta_Boxes {
 
 	/**
 	 * Constructor.
-	 *
-	 * @param Admin $admin Admin instance.
 	 */
-	public function __construct( Admin $admin ) {
-		$this->admin        = $admin;
+	public function __construct() {
 		$this->meta_configs = $this->get_meta_configs();
 	}
 
@@ -600,7 +590,7 @@ class Meta_Boxes {
 					);
 					for ( $i = 1; $i <= $max; $i++ ) {
 						$filled = ( (int) $value >= $i ) ? 'filled' : '';
-						echo '<span class="star ' . esc_attr( $filled ) . '" data-value="' . esc_attr( $i ) . '">&#9733;</span>';
+						echo '<span class="star ' . esc_attr( $filled ) . '" data-value="' . esc_attr( (string) $i ) . '">&#9733;</span>';
 					}
 					echo '<button type="button" class="button button-small clear-rating">' . esc_html__( 'Clear', 'post-kinds-for-indieweb-in-block-themes' ) . '</button>';
 					echo '</div>';
