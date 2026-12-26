@@ -990,15 +990,15 @@
 								$import
 									.find( '.progress-text' )
 									.text(
-										data.processed +
-											' of ' +
-											data.total +
-											' items'
+										pkiwAdmin.strings.itemsProcessed.replace(
+											'%d',
+											data.processed
+										)
 									);
 
 								if (
-									data.status === 'completed' ||
-									data.status === 'failed'
+									data.status !== 'pending' &&
+									data.status !== 'running'
 								) {
 									location.reload();
 								}

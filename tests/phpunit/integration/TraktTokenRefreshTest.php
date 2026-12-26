@@ -146,7 +146,7 @@ final class TraktTokenRefreshTest extends WP_UnitTestCase {
 
 		$this->refresher->refresh();
 
-		$settings = new API_Settings( new Admin( Plugin::get_instance() ) );
+		$settings = new API_Settings();
 		$this->assertSame(
 			[
 				'client_id'     => self::CLIENT_ID,
@@ -273,7 +273,7 @@ final class TraktTokenRefreshTest extends WP_UnitTestCase {
 		update_option( Trakt_Token_Refresher::REAUTH_OPTION, 'session not found', false );
 		$this->store_credentials( null, [ 'access_token' => '', 'refresh_token' => '' ] );
 
-		$settings = new API_Settings( new Admin( Plugin::get_instance() ) );
+		$settings = new API_Settings();
 		$settings->init();
 		$url = (string) $settings->get_oauth_url( 'trakt' );
 		parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $params );
@@ -395,7 +395,7 @@ final class TraktTokenRefreshTest extends WP_UnitTestCase {
 	}
 
 	private function render_trakt_oauth_section(): string {
-		$settings = new API_Settings( new Admin( Plugin::get_instance() ) );
+		$settings = new API_Settings();
 		$configs  = ( new ReflectionMethod( API_Settings::class, 'get_api_configs' ) )->invoke( $settings );
 		$render   = new ReflectionMethod( API_Settings::class, 'render_oauth_section' );
 

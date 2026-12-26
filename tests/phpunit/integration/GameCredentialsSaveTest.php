@@ -77,7 +77,7 @@ final class GameCredentialsSaveTest extends WP_UnitTestCase {
 	}
 
 	public function test_every_rendered_provider_field_survives_the_save(): void {
-		$settings = new API_Settings( $this->admin() );
+		$settings = new API_Settings();
 		$configs  = ( new ReflectionMethod( API_Settings::class, 'get_api_configs' ) )->invoke( $settings );
 
 		$input = [];

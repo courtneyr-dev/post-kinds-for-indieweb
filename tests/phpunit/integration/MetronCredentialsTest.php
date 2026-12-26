@@ -85,7 +85,7 @@ final class MetronCredentialsTest extends WP_UnitTestCase {
 	}
 
 	private function settings(): API_Settings {
-		return new API_Settings( new Admin( Plugin::get_instance() ) );
+		return new API_Settings();
 	}
 
 	public function test_settings_page_masks_saved_token_and_registers_metron(): void {

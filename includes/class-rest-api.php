@@ -583,7 +583,7 @@ class REST_API {
 		// Get import status/progress.
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/import/status/(?P<job_id>[a-zA-Z0-9]+)',
+			'/import/status/(?P<job_id>[a-zA-Z0-9-]+)',
 			[
 				'methods'             => 'GET',
 				'callback'            => [ $this, 'get_import_status' ],
@@ -600,7 +600,7 @@ class REST_API {
 		// Cancel import.
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/import/cancel/(?P<job_id>[a-zA-Z0-9]+)',
+			'/import/cancel/(?P<job_id>[a-zA-Z0-9-]+)',
 			[
 				'methods'             => 'POST',
 				'callback'            => [ $this, 'cancel_import' ],
@@ -955,7 +955,7 @@ class REST_API {
 			return $defaults;
 		}
 
-		$sources = array_values( array_unique( array_filter( array_map( 'strval', $sources ), 'strlen' ) ) );
+		$sources = array_values( array_unique( array_diff( array_map( 'strval', $sources ), [ '' ] ) ) );
 
 		return [] === $sources ? $defaults : $sources;
 	}
@@ -1276,7 +1276,7 @@ class REST_API {
 			if ( $lastfm->test_connection() ) {
 				$result = $lastfm->search( $track );
 
-				if ( ! empty( $result ) && is_array( $result ) ) {
+				if ( ! empty( $result ) ) {
 					$first = $result[0] ?? null;
 					if ( $first ) {
 						return [
@@ -1298,7 +1298,7 @@ class REST_API {
 			$musicbrainz = new MusicBrainz();
 			$result      = $musicbrainz->search( $track );
 
-			if ( ! empty( $result ) && is_array( $result ) ) {
+			if ( ! empty( $result ) ) {
 				$first = $result[0] ?? null;
 				if ( $first ) {
 					return [
@@ -1807,16 +1807,6 @@ class REST_API {
 	}
 
 	/**
-	 * Get TMDB access token from stored credentials.
-	 *
-	 * @return string Access token or empty string.
-	 */
-	private function get_tmdb_access_token(): string {
-		$credentials = get_option( 'pkiw_api_credentials', [] );
-		return $credentials['tmdb']['access_token'] ?? $credentials['tmdb']['api_key'] ?? '';
-	}
-
-	/**
 	 * Normalize TMDB find result.
 	 *
 	 * @param array  $item    Raw TMDB item.
@@ -1957,7 +1947,8 @@ class REST_API {
 			$api = new PodcastIndex();
 
 			if ( $feed ) {
-				$results = $api->get_by_feed( $feed );
+				$podcast = $api->get_by_feed_url( $feed );
+				$results = null === $podcast ? [] : [ $podcast ];
 			} else {
 				$results = $api->search( $query );
 			}
@@ -1995,7 +1986,8 @@ class REST_API {
 					break;
 			}
 
-			$results = $api->search( $query, $lat, $lng );
+			// Foursquare takes a place name before the point. Nominatim reads the phrase only.
+			$results = $api->search( $query, null, $lat, $lng );
 
 			return rest_ensure_response( $results );
 		} catch ( \Exception $e ) {
@@ -2219,7 +2211,7 @@ class REST_API {
 			if ( $address ) {
 				$result = $api->geocode( $address );
 			} elseif ( $lat && $lng ) {
-				$result = $api->reverse_geocode( $lat, $lng );
+				$result = $api->reverse( (float) $lat, (float) $lng );
 			} else {
 				return new \WP_Error(
 					'missing_params',
@@ -2471,7 +2463,7 @@ class REST_API {
 		try {
 			$import_manager = new Import_Manager();
 
-			$job_id = $import_manager->start_import(
+			$result = $import_manager->start_import(
 				$service,
 				[
 					'date_from'   => $date_from,
@@ -2482,9 +2474,17 @@ class REST_API {
 				]
 			);
 
+			if ( empty( $result['success'] ) ) {
+				return new \WP_Error(
+					'import_failed',
+					$result['error'] ?? __( 'Import failed to start.', 'post-kinds-for-indieweb-in-block-themes' ),
+					[ 'status' => 400 ]
+				);
+			}
+
 			return rest_ensure_response(
 				[
-					'job_id'  => $job_id,
+					'job_id'  => $result['job_id'],
 					'message' => __( 'Import started.', 'post-kinds-for-indieweb-in-block-themes' ),
 					'status'  => 'processing',
 				]
@@ -2505,7 +2505,8 @@ class REST_API {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function get_import_status( \WP_REST_Request $request ) {
-		$job_id = $request->get_param( 'job_id' );
+		// get_param() would let the body or query string name another job.
+		$job_id = $request->get_url_params()['job_id'];
 
 		$import_manager = new Import_Manager();
 		$status         = $import_manager->get_status( $job_id );
@@ -2528,16 +2529,17 @@ class REST_API {
 	 * @return \WP_REST_Response|\WP_Error
 	 */
 	public function cancel_import( \WP_REST_Request $request ) {
-		$job_id = $request->get_param( 'job_id' );
+		// get_param() would let the body or query string name another job.
+		$job_id = $request->get_url_params()['job_id'];
 
 		$import_manager = new Import_Manager();
-		$result         = $import_manager->cancel( $job_id );
+		$result         = $import_manager->cancel_import( $job_id );
 
 		if ( ! $result ) {
 			return new \WP_Error(
 				'cancel_failed',
 				__( 'Could not cancel import.', 'post-kinds-for-indieweb-in-block-themes' ),
-				[ 'status' => 500 ]
+				[ 'status' => 409 ]
 			);
 		}
 
@@ -3187,7 +3189,7 @@ class REST_API {
 				'unique_venues'  => count( $venues ),
 				'countries'      => count( $countries ),
 				'cities'         => count( $cities ),
-				'most_visited'   => array_slice( array_values( $most_visited ), 0, 10 ),
+				'most_visited'   => array_slice( $most_visited, 0, 10 ),
 				'countries_list' => array_keys( $countries ),
 				'cities_list'    => array_keys( $cities ),
 			]
