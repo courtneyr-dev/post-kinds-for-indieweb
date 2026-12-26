@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Uninstalling removes stored import jobs.
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
 - Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405. POST to these twelve now returns 405 instead, so a client that used POST has to switch.
+- Uninstalling removes every option and scheduled task the plugin stored. It left settings, webhook tokens and queued imports behind, and on a multisite network it cleaned only one site.
 - Venue lookup searches Foursquare around the coordinates you give it. It sent the latitude as a place name and dropped the longitude.
 
 ## [1.11.0] - 2026-12-10
