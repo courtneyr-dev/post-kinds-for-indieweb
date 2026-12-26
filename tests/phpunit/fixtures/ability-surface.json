@@ -995,7 +995,7 @@
         }
     },
     "post-kinds/get-kind": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1145,7 +1145,7 @@
         }
     },
     "post-kinds/get-post-meta": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1270,7 +1270,7 @@
         }
     },
     "post-kinds/get-quote-index": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1856,7 +1856,7 @@
         }
     },
     "post-kinds/list-kind-fields": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1895,12 +1895,13 @@
         }
     },
     "post-kinds/list-kinds": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
             "type": "object",
-            "properties": {}
+            "properties": {},
+            "default": []
         },
         "output_schema": {
             "type": "object",
@@ -2040,7 +2041,7 @@
         }
     },
     "post-kinds/lookup-book": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2065,7 +2066,7 @@
         }
     },
     "post-kinds/lookup-comic": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2099,7 +2100,7 @@
         }
     },
     "post-kinds/lookup-game": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2124,7 +2125,7 @@
         }
     },
     "post-kinds/lookup-music": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2159,7 +2160,7 @@
         }
     },
     "post-kinds/lookup-podcast": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2184,7 +2185,7 @@
         }
     },
     "post-kinds/lookup-venue": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2213,7 +2214,7 @@
         }
     },
     "post-kinds/lookup-video": {
-        "readonly": null,
+        "readonly": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {

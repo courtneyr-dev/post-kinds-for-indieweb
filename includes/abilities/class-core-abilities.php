@@ -148,6 +148,7 @@ final class Core_Abilities {
 				'input_schema'        => [
 					'type'       => 'object',
 					'properties' => new \stdClass(),
+					'default'    => [],
 				],
 				'output_schema'       => [
 					'type'       => 'object',
@@ -170,7 +171,14 @@ final class Core_Abilities {
 				'permission_callback' => function () {
 					return current_user_can( 'read' );
 				},
-				'meta'                => [ 'show_in_rest' => true ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					],
+				],
 			]
 		);
 	}
@@ -215,7 +223,14 @@ final class Core_Abilities {
 				'permission_callback' => function () {
 					return current_user_can( 'read' );
 				},
-				'meta'                => [ 'show_in_rest' => true ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					],
+				],
 			]
 		);
 	}
@@ -352,7 +367,14 @@ final class Core_Abilities {
 					$post_id = (int) ( $input['post_id'] ?? 0 );
 					return $post_id > 0 && ! \PKIW\Public_Eligibility::hides( $post_id ) && current_user_can( 'read_post', $post_id );
 				},
-				'meta'                => [ 'show_in_rest' => true ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					],
+				],
 			]
 		);
 	}
@@ -439,7 +461,14 @@ final class Core_Abilities {
 					$post_id = (int) ( $input['post_id'] ?? 0 );
 					return $post_id > 0 && ! \PKIW\Public_Eligibility::hides( $post_id ) && current_user_can( 'read_post', $post_id );
 				},
-				'meta'                => [ 'show_in_rest' => true ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+					],
+				],
 			]
 		);
 	}

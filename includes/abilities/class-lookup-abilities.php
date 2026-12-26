@@ -107,7 +107,14 @@ final class Lookup_Abilities {
 					'permission_callback' => function () {
 						return current_user_can( 'edit_posts' );
 					},
-					'meta'                => [ 'show_in_rest' => true ],
+					'meta'                => [
+						'show_in_rest' => true,
+						'annotations'  => [
+							'readonly'    => true,
+							'destructive' => false,
+							'idempotent'  => true,
+						],
+					],
 				]
 			);
 		}

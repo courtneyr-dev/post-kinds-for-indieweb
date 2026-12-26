@@ -1995,7 +1995,8 @@ class REST_API {
 					break;
 			}
 
-			$results = $api->search( $query, $lat, $lng );
+			// Foursquare takes a place name before the point. Nominatim reads the phrase only.
+			$results = $api->search( $query, null, $lat, $lng );
 
 			return rest_ensure_response( $results );
 		} catch ( \Exception $e ) {
