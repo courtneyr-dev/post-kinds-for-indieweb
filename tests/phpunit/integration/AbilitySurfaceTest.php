@@ -434,6 +434,16 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 		$this->assertSame( wp_get_ability( 'post-kinds/list-kinds' )->execute( [] ), $response->get_data() );
 	}
 
+	/**
+	 * A read takes GET only, so a client that used POST gets told to switch.
+	 */
+	public function test_list_kinds_refuses_post(): void {
+		wp_set_current_user( $this->users['editor'] );
+		$response = $this->dispatch( new WP_REST_Request( 'POST', '/wp-abilities/v1/abilities/post-kinds/list-kinds/run' ) );
+
+		$this->assertSame( 405, $response->get_status() );
+	}
+
 	public function test_rest_channel_matches_matrix(): void {
 		$failures = [];
 		foreach ( self::MATRIX as $name => $by_status ) {

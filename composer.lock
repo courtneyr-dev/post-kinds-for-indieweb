@@ -4,9 +4,19 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "60e48d0f405fcdad107a965b3b56f8cf",
+    "content-hash": "397fe47ef2c3612391adea67c99d5d3d",
     "packages": [],
     "packages-dev": [
+        {
+            "name": "automattic/wordpress-atmosphere",
+            "version": "2.1.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://github.com/Automattic/wordpress-atmosphere/archive/994fa8ad00c4eceef4254c4885ad8f4e936e7a64.zip",
+                "reference": "994fa8ad00c4eceef4254c4885ad8f4e936e7a64"
+            },
+            "type": "wordpress-plugin"
+        },
         {
             "name": "dealerdirect/phpcodesniffer-composer-installer",
             "version": "v1.2.1",
@@ -2750,5 +2760,5 @@
     "platform-overrides": {
         "php": "8.2"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
