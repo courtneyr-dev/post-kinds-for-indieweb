@@ -394,6 +394,46 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 		$this->assertSame( [], $failures );
 	}
 
+	/**
+	 * Core's run endpoint takes GET only for an ability that declares readonly,
+	 * and answers 405 otherwise. The method is fixed here, not read from the
+	 * annotation, so a read that forgets to declare itself fails.
+	 *
+	 * @see https://github.com/courtneyr-dev/post-kinds-for-indieweb/issues/630
+	 */
+	public function test_every_read_answers_get(): void {
+		wp_set_current_user( $this->users['administrator'] );
+		$failures = [];
+		foreach ( array_diff( array_keys( self::MATRIX ), self::WRITES ) as $name ) {
+			$ability = wp_get_ability( $name );
+			if ( ! $ability->get_meta_item( 'show_in_rest' ) ) {
+				continue; // Hidden from REST; test_rest_channel_matches_matrix() expects its 404.
+			}
+			$this->reset_rate_limiter();
+			$request = new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/' . $name . '/run' );
+			$input   = $this->raw_input( $ability, 'publish' );
+			if ( null !== $input ) {
+				$request->set_query_params( [ 'input' => $input ] );
+			}
+			$response = $this->dispatch( $request );
+			if ( 405 === $response->get_status() ) {
+				$failures[ $name ] = $response->get_data()['code'] ?? '';
+			}
+		}
+		$this->assertSame( [], $failures );
+	}
+
+	/**
+	 * list-kinds takes no input, so a client may call it with no query string.
+	 */
+	public function test_list_kinds_answers_a_bare_get(): void {
+		wp_set_current_user( $this->users['editor'] );
+		$response = $this->dispatch( new WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/post-kinds/list-kinds/run' ) );
+
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->assertSame( wp_get_ability( 'post-kinds/list-kinds' )->execute( [] ), $response->get_data() );
+	}
+
 	public function test_rest_channel_matches_matrix(): void {
 		$failures = [];
 		foreach ( self::MATRIX as $name => $by_status ) {
