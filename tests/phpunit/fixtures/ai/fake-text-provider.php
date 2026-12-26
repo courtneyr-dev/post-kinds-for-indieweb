@@ -3,8 +3,9 @@
  * Offline text provider for the WP AI Client.
  *
  * Returns whatever PKIW_Fake_Text_Provider::$response holds, or throws
- * $throw, and records the output schema each generation asked for. It never
- * touches the network.
+ * $throw, and records the output schema each generation asked for. With
+ * $strict it refuses list limits, as Anthropic does. It never touches the
+ * network.
  *
  * @package PKIW
  */
@@ -50,6 +51,17 @@ final class PKIW_Fake_Text_Provider extends AbstractProvider {
 	public static string $throw = '';
 
 	/**
+	 * Whether the model refuses schemas with list limits.
+	 *
+	 * Anthropic answers 400 to maxItems, and to minItems above 1.
+	 *
+	 * @link https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#unsupported-features
+	 *
+	 * @var bool
+	 */
+	public static bool $strict = false;
+
+	/**
 	 * Output schemas the model was asked for, one per generation.
 	 *
 	 * @var array<int, mixed>
@@ -62,7 +74,27 @@ final class PKIW_Fake_Text_Provider extends AbstractProvider {
 	public static function reset(): void {
 		self::$response = '';
 		self::$throw    = '';
+		self::$strict   = false;
 		self::$calls    = [];
+	}
+
+	/**
+	 * Whether a schema limits how many items a list may hold.
+	 *
+	 * @param array<mixed> $schema JSON Schema, or part of one.
+	 */
+	public static function limits_a_list( array $schema ): bool {
+		if ( isset( $schema['maxItems'] ) || ( $schema['minItems'] ?? 0 ) > 1 ) {
+			return true;
+		}
+
+		foreach ( $schema as $part ) {
+			if ( is_array( $part ) && self::limits_a_list( $part ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	protected static function createProviderMetadata(): ProviderMetadata {
@@ -138,6 +170,9 @@ final class PKIW_Fake_Text_Provider extends AbstractProvider {
 				PKIW_Fake_Text_Provider::$calls[] = $this->getConfig()->getOutputSchema();
 				if ( '' !== PKIW_Fake_Text_Provider::$throw ) {
 					throw new RuntimeException( PKIW_Fake_Text_Provider::$throw ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
+				}
+				if ( PKIW_Fake_Text_Provider::$strict && PKIW_Fake_Text_Provider::limits_a_list( (array) $this->getConfig()->getOutputSchema() ) ) {
+					throw new RuntimeException( 'Bad request (400): the schema limits a list.' );
 				}
 
 				return new GenerativeAiResult(

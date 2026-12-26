@@ -377,6 +377,46 @@ final class AiReadinessTest extends WP_UnitTestCase {
 		$this->assertSame( 0, $this->http );
 	}
 
+	/**
+	 * Suggestion lists, and the most items each one returns.
+	 *
+	 * @return array<string, array{string, string, string, int}>
+	 */
+	public function lists(): array {
+		return [
+			'tags'           => [ self::TAGS, 'tags', 'bookmark', 10 ],
+			'review prompts' => [ '/post-kinds/v1/ai/content-summary', 'prompts', 'read', 5 ],
+		];
+	}
+
+	/**
+	 * A provider that refuses list limits, such as Anthropic, still answers,
+	 * and the plugin cuts a long list itself.
+	 *
+	 * @dataProvider lists
+	 *
+	 * @param string $route Route to ask.
+	 * @param string $key   Name of the list.
+	 * @param string $kind  Kind of post.
+	 * @param int    $max   Most items returned.
+	 */
+	public function test_lists_work_with_a_provider_that_refuses_list_limits( string $route, string $key, string $kind, int $max ): void {
+		update_option( 'pkiw_enable_ai', true );
+		wp_set_object_terms( $this->post_id, $kind, 'kind' );
+		$this->registry->registerProvider( PKIW_Fake_Text_Provider::class );
+		PKIW_Fake_Text_Provider::$strict   = true;
+		PKIW_Fake_Text_Provider::$response = (string) wp_json_encode( [ $key => array_map( 'strval', range( 1, 12 ) ) ] );
+
+		$request = new WP_REST_Request( 'POST', $route );
+		$request->set_param( 'post_id', $this->post_id );
+		$response = rest_do_request( $request );
+
+		$this->assertCount( 1, PKIW_Fake_Text_Provider::$calls );
+		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
+		$this->assertSame( array_map( 'strval', range( 1, $max ) ), $response->get_data()[ $key ] );
+		$this->assertSame( 0, $this->http );
+	}
+
 	public function test_status_needs_edit_posts_and_suggestions_need_the_post(): void {
 		update_option( 'pkiw_enable_ai', true );
 		$this->registry->registerProvider( PKIW_Fake_Text_Provider::class );
