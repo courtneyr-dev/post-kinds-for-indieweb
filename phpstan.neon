@@ -15,18 +15,12 @@ parameters:
 		- node_modules/ (?)
 		- build/ (?)
 		- tests/
-		# Temporarily excluded - needs refactoring, causes memory exhaustion.
-		- includes/admin/class-api-settings.php
-		- includes/class-rest-api.php
-		- includes/admin/class-settings-page.php
-		- includes/class-import-manager.php
 	bootstrapFiles:
 		- vendor/autoload.php
 	# scanFiles indexes plugin-defined constants/classes that the analyzer
 	# would otherwise miss. The main plugin file's `define()` calls populate
 	# the POST_KINDS_INDIEWEB_* constants; stubs/companion-classes.php
-	# declares signatures for excluded classes that the rest of the codebase
-	# references at runtime.
+	# declares WP-CLI and the optional companion plugins.
 	scanFiles:
 		- post-kinds-for-indieweb-in-block-themes.php
 		- stubs/companion-classes.php

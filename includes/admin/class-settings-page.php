@@ -1424,8 +1424,8 @@ CSS;
 					<th scope="row"><?php esc_html_e( 'Active Imports', 'post-kinds-for-indieweb-in-block-themes' ); ?></th>
 					<td>
 						<?php
-						$active_imports = get_option( 'pkiw_active_imports', [] );
-						echo esc_html( count( $active_imports ) );
+						$active_imports = ( new \PKIW\Import_Manager() )->get_active_jobs();
+						echo esc_html( number_format_i18n( count( $active_imports ) ) );
 						?>
 					</td>
 				</tr>
@@ -1480,7 +1480,7 @@ CSS;
 		wp_dropdown_categories(
 			[
 				'show_option_none'  => __( '— None —', 'post-kinds-for-indieweb-in-block-themes' ),
-				'option_none_value' => 0,
+				'option_none_value' => '0',
 				'hide_empty'        => false,
 				'name'              => 'pkiw_settings[' . $id . ']',
 				'id'                => $id,

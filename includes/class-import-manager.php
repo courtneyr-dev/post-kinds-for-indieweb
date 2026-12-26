@@ -32,6 +32,14 @@ class Import_Manager {
 	private const JOB_PREFIX = 'pkiw_import_job_';
 
 	/**
+	 * Option prefix for how a job ended: "status:timestamp".
+	 *
+	 * Kept apart from the job because a batch saves its own copy of the job,
+	 * which would undo a cancel that arrived while it ran.
+	 */
+	private const END_PREFIX = 'pkiw_import_end_';
+
+	/**
 	 * Post meta holding "{source}:{source item ID}" for imports whose kind
 	 * has no title to match on (bookmark, checkin, note).
 	 *
@@ -292,20 +300,14 @@ class Import_Manager {
 	public function process_import_batch( string $job_id, string $source ): void {
 		$job = $this->get_job( $job_id );
 
-		if ( ! $job || 'cancelled' === $job['status'] ) {
+		if ( ! $job || ! $this->is_active( $job ) ) {
 			return;
 		}
 
 		$source_config = $this->sources[ $source ] ?? null;
 
 		if ( ! $source_config ) {
-			$this->update_job(
-				$job_id,
-				[
-					'status' => 'failed',
-					'errors' => [ 'Unknown source: ' . $source ],
-				]
-			);
+			$this->finish_job( $job_id, 'failed', [ 'errors' => [ 'Unknown source: ' . $source ] ] );
 			return;
 		}
 
@@ -321,12 +323,10 @@ class Import_Manager {
 			[ $job['author_id'], $job['author_source'] ] = $this->resolve_import_author();
 
 			if ( 0 === $job['author_id'] ) {
-				$this->update_job(
+				$this->finish_job(
 					$job_id,
-					[
-						'status' => 'failed',
-						'errors' => [ 'No user can author imported posts. Set pkiw_default_author to a user who can create posts.' ],
-					]
+					'failed',
+					[ 'errors' => [ 'No user can author imported posts. Set pkiw_default_author to a user who can create posts.' ] ]
 				);
 				return;
 			}
@@ -342,14 +342,7 @@ class Import_Manager {
 
 			if ( empty( $batch['items'] ) ) {
 				// No more items.
-				$this->update_job(
-					$job_id,
-					[
-						'status'       => 'completed',
-						'completed_at' => time(),
-						'progress'     => 100,
-					]
-				);
+				$this->finish_job( $job_id, 'completed', [ 'progress' => 100 ] );
 				return;
 			}
 
@@ -377,38 +370,23 @@ class Import_Manager {
 
 			// Check if we've reached the requested limit.
 			$limit           = $job['options']['limit'] ?? 0;
-			$total_processed = $job['imported'] + $job['updated'] + $job['skipped'] + $job['failed'];
+			$total_processed = self::count_processed( $job );
 
 			if ( $limit > 0 && $total_processed >= $limit ) {
 				// Reached the limit, mark as completed.
-				$this->update_job(
-					$job_id,
-					[
-						'status'       => 'completed',
-						'completed_at' => time(),
-						'progress'     => 100,
-					]
-				);
+				$this->finish_job( $job_id, 'completed', [ 'progress' => 100 ] );
 				return;
 			}
 
 			// Schedule next batch if more items.
-			if ( $batch['has_more'] ?? false ) {
+			if ( ! ( $batch['has_more'] ?? false ) ) {
+				$this->finish_job( $job_id, 'completed', [ 'progress' => 100 ] );
+			} elseif ( null === $this->get_end( $job_id ) ) {
 				wp_schedule_single_event( time() + 2, 'pkiw_process_import', [ $job_id, $source ] );
-			} else {
-				$this->update_job(
-					$job_id,
-					[
-						'status'       => 'completed',
-						'completed_at' => time(),
-						'progress'     => 100,
-					]
-				);
 			}
 		} catch ( \Exception $e ) {
 			$job['errors'][] = $e->getMessage();
-			$job['status']   = 'failed';
-			$this->save_job( $job_id, $job );
+			$this->finish_job( $job_id, 'failed', [ 'errors' => $job['errors'] ] );
 		}
 	}
 
@@ -449,7 +427,7 @@ class Import_Manager {
 		$base_batch_size = $global_batch_size > 0 ? min( $global_batch_size, $source_batch_size ) : $source_batch_size;
 
 		$limit           = $options['limit'] ?? 0;
-		$total_processed = ( $job['imported'] ?? 0 ) + ( $job['updated'] ?? 0 ) + ( $job['skipped'] ?? 0 ) + ( $job['failed'] ?? 0 );
+		$total_processed = self::count_processed( $job );
 
 		if ( $limit > 0 ) {
 			$remaining  = $limit - $total_processed;
@@ -595,6 +573,11 @@ class Import_Manager {
 		$update_existing = $options['update_existing'] ?? false; // Update metadata on existing posts.
 
 		foreach ( $items as $item ) {
+			// Someone may have cancelled since the last item.
+			if ( null !== $this->get_end( $job['id'] ) ) {
+				break;
+			}
+
 			try {
 				// Check for existing post.
 				$existing_post_id = $this->find_existing_post( $item, $source_config, $source );
@@ -1125,8 +1108,8 @@ class Import_Manager {
 		// Save metadata - track how many fields actually changed.
 		$updated_count = 0;
 		foreach ( $meta as $key => $value ) {
-			// Skip truly empty values (null, empty string), but keep 0 and false.
-			if ( '' === $value || null === $value ) {
+			// Skip empty strings, but keep 0 and false.
+			if ( '' === $value ) {
 				continue;
 			}
 			$old_value = get_post_meta( $post_id, $key, true );
@@ -1874,7 +1857,92 @@ class Import_Manager {
 	 */
 	public function get_job( string $job_id ): ?array {
 		$job = get_option( self::JOB_PREFIX . $job_id );
-		return $job ?: null;
+		return is_array( $job ) ? $this->with_end( $job ) : null;
+	}
+
+	/**
+	 * Whether a job is waiting or running.
+	 *
+	 * @param array<string, mixed> $job Job data.
+	 * @return bool
+	 */
+	private function is_active( array $job ): bool {
+		return in_array( $job['status'] ?? '', [ 'pending', 'running' ], true );
+	}
+
+	/**
+	 * Give a job the status it ended with, whatever a batch saved since.
+	 *
+	 * @param array<string, mixed> $job Stored job data.
+	 * @return array<string, mixed> Job data.
+	 */
+	private function with_end( array $job ): array {
+		$end = $this->is_active( $job ) ? $this->get_end( $job['id'] ) : null;
+
+		return null === $end ? $job : array_merge( $job, $end );
+	}
+
+	/**
+	 * Read how a job ended.
+	 *
+	 * Reads the database because another process may have written the row
+	 * after this one filled its object cache.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array{status: string, completed_at: int}|null Null while the job is active.
+	 */
+	private function get_end( string $job_id ): ?array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- See above.
+		$end = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::END_PREFIX . $job_id ) );
+
+		if ( null === $end ) {
+			return null;
+		}
+
+		[ $status, $time ] = explode( ':', $end );
+
+		return [
+			'status'       => $status,
+			'completed_at' => (int) $time,
+		];
+	}
+
+	/**
+	 * Record how a job ended. The first caller decides; later ones change nothing.
+	 *
+	 * This leaves the job itself alone, because only a batch may save that.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param string $status 'completed', 'failed' or 'cancelled'.
+	 * @return bool Whether this call ended the job.
+	 */
+	private function end_job( string $job_id, string $status ): bool {
+		global $wpdb;
+
+		// INSERT IGNORE as in WP_Upgrader::create_lock(): add_option() would overwrite another process's row.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$ended = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} ( option_name, option_value, autoload ) VALUES ( %s, %s, 'off' )", self::END_PREFIX . $job_id, $status . ':' . time() ) );
+
+		return 1 === $ended;
+	}
+
+	/**
+	 * End a job from the batch that ran it, unless it was cancelled first.
+	 *
+	 * @param string               $job_id  Job ID.
+	 * @param string               $status  'completed' or 'failed'.
+	 * @param array<string, mixed> $updates Other changes to save, kept either way.
+	 * @return void
+	 */
+	private function finish_job( string $job_id, string $status, array $updates = [] ): void {
+		if ( $this->end_job( $job_id, $status ) ) {
+			$updates['status']       = $status;
+			$updates['completed_at'] = time();
+		}
+
+		$this->update_job( $job_id, $updates );
 	}
 
 	/**
@@ -1906,26 +1974,19 @@ class Import_Manager {
 	}
 
 	/**
-	 * Cancel an import job.
+	 * Cancel an import job that's waiting or running.
 	 *
 	 * @param string $job_id Job ID.
-	 * @return bool Success.
+	 * @return bool Whether this call cancelled it.
 	 */
 	public function cancel_import( string $job_id ): bool {
 		$job = $this->get_job( $job_id );
 
-		if ( ! $job ) {
+		if ( ! $job || ! $this->is_active( $job ) || ! $this->end_job( $job_id, 'cancelled' ) ) {
 			return false;
 		}
 
-		$this->update_job(
-			$job_id,
-			[
-				'status'       => 'cancelled',
-				'completed_at' => time(),
-			]
-		);
-
+		wp_clear_scheduled_hook( 'pkiw_process_import', [ $job_id, $job['source'] ] );
 		return true;
 	}
 
@@ -1947,6 +2008,7 @@ class Import_Manager {
 			'source'       => $job['source'],
 			'status'       => $job['status'],
 			'progress'     => $job['progress'],
+			'processed'    => self::count_processed( $job ),
 			'imported'     => $job['imported'],
 			'updated'      => $job['updated'] ?? 0,
 			'skipped'      => $job['skipped'],
@@ -1959,9 +2021,19 @@ class Import_Manager {
 	}
 
 	/**
+	 * Count the items a job has dealt with, whatever happened to each.
+	 *
+	 * @param array<string, mixed> $job Job data.
+	 * @return int
+	 */
+	public static function count_processed( array $job ): int {
+		return ( $job['imported'] ?? 0 ) + ( $job['updated'] ?? 0 ) + ( $job['skipped'] ?? 0 ) + ( $job['failed'] ?? 0 );
+	}
+
+	/**
 	 * Get all active jobs.
 	 *
-	 * @return array<int, array<string, mixed>> Active jobs.
+	 * @return array<string, array<string, mixed>> Active jobs by job ID.
 	 */
 	public function get_active_jobs(): array {
 		global $wpdb;
@@ -1980,8 +2052,8 @@ class Import_Manager {
 		foreach ( $results as $row ) {
 			$job = maybe_unserialize( $row->option_value );
 
-			if ( in_array( $job['status'] ?? '', [ 'pending', 'running' ], true ) ) {
-				$jobs[] = $job;
+			if ( is_array( $job ) && $this->is_active( $this->with_end( $job ) ) ) {
+				$jobs[ $job['id'] ] = $job;
 			}
 		}
 
@@ -2009,9 +2081,11 @@ class Import_Manager {
 
 		foreach ( $results as $row ) {
 			$job = maybe_unserialize( $row->option_value );
+			$job = is_array( $job ) ? $this->with_end( $job ) : [];
 
 			if ( isset( $job['completed_at'] ) && $job['completed_at'] < $cutoff ) {
 				delete_option( $row->option_name );
+				delete_option( self::END_PREFIX . $job['id'] );
 			}
 		}
 	}
@@ -2161,7 +2235,7 @@ class Import_Manager {
 					? $api->get_movie( (string) $trakt_id )
 					: $api->get_show( (string) $trakt_id );
 
-				if ( ! is_wp_error( $details ) && ! empty( $details ) ) {
+				if ( ! empty( $details ) ) {
 					// Update metadata.
 					update_post_meta( $post->ID, '_pkiw_watch_title', $details['title'] ?? $title );
 					update_post_meta( $post->ID, '_pkiw_watch_year', $details['year'] ?? '' );
