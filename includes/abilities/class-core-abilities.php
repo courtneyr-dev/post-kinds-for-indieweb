@@ -338,6 +338,8 @@ final class Core_Abilities {
 				},
 				'meta'                => [
 					'show_in_rest' => true,
+					// Changing a kind can clear this site's own page cache on Pantheon.
+					// That cache serves the same pages, so it isn't the outside world.
 					'annotations'  => [ 'open_world' => false ],
 				],
 			]
