@@ -236,9 +236,11 @@ publications.
 
 ## Testing
 
-- Unit + integration suites run without ATmosphere (`composer test`);
-  everything ATmosphere-dependent skips cleanly.
-- The both-plugins suite runs when the bootstrap can load ATmosphere:
+- `composer install` adds ATmosphere 2.1.0, the oldest supported release, as
+  a dev dependency, and the test bootstrap loads it. `composer test` runs
+  the both-plugins suite with no setup.
+- Point `PKIW_TESTS_ATMOSPHERE_FILE` at another checkout to test that one,
+  or set it to an empty string to run without ATmosphere:
 
 ```bash
 WP_TESTS_DIR=~/.wp-tests/wordpress-tests-lib \
@@ -246,8 +248,8 @@ PKIW_TESTS_ATMOSPHERE_FILE=~/projects/wordpress-atmosphere/atmosphere.php \
 vendor/bin/phpunit --group atmosphere
 ```
 
-- CI checks out `Automattic/wordpress-atmosphere@2.1.0` and sets the env
-  var, so the live suite runs on every PR.
+- CI runs the live suite on every PR, and the WordPress beta check runs it
+  against each Beta and RC.
 - Network writes are short-circuited through ATmosphere's own
   `atmosphere_pre_apply_writes` seam; no test needs credentials or a PDS.
 - Real-PDS contract tests (OAuth, verification round-trip, indexer
