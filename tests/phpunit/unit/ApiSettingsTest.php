@@ -7,9 +7,7 @@
 
 namespace PKIW\Tests\Unit;
 
-use PKIW\Admin\Admin;
 use PKIW\Admin\API_Settings;
-use PKIW\Plugin;
 use WP_UnitTestCase;
 
 /**
@@ -32,9 +30,7 @@ class ApiSettingsTest extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		$plugin         = Plugin::get_instance();
-		$admin          = new Admin( $plugin );
-		$this->settings = new API_Settings( $admin );
+		$this->settings = new API_Settings();
 	}
 
 	// ─── get_oauth_redirect_uri ───

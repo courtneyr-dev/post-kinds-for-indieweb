@@ -13,9 +13,7 @@
 
 declare(strict_types=1);
 
-use PKIW\Admin\Admin;
 use PKIW\Admin\API_Settings;
-use PKIW\Plugin;
 
 /**
  * @group integration
@@ -47,7 +45,7 @@ final class TraktQueryFreeRedirectTest extends WP_UnitTestCase {
 			]
 		);
 
-		$this->settings = new API_Settings( new Admin( Plugin::get_instance() ) );
+		$this->settings = new API_Settings();
 		$this->settings->init();
 
 		add_filter(
