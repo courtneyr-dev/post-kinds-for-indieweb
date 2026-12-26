@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
+- Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405.
 
 ## [1.11.0] - 2026-12-10
 
