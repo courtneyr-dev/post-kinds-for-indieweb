@@ -26,10 +26,14 @@
     "@expressive-code/core": {
       "postcss-nested": "7.0.2"
     },
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2",
+    "glob@>=13.0.5 <14.0.6": "14.0.9",
     "micromark-extension-math": {
       "katex": "0.18.9"
     },
-    "minimatch@>=7.0.0 <11.0.1": "11.0.5",
+    "minimatch@>=7.0.0 <11.0.8": "11.0.21",
     "re2js": "2.8.7",
     "smol-toml": "1.9.0"
   }
