@@ -92,8 +92,30 @@ $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordP
 delete_option( 'pkiw_prefix_migrated' );
 delete_option( 'pkiw_activated' );
 
+// Everything else stored under the plugin's prefix, so a new option can't be
+// left behind. delete_option() also clears the options cache.
+$pkiw_for_indieweb_options = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+	$wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'pkiw_' ) . '%' )
+);
+foreach ( $pkiw_for_indieweb_options as $pkiw_for_indieweb_option ) {
+	delete_option( $pkiw_for_indieweb_option );
+}
+
+// WordPress stores this for the plugin's `kind` taxonomy.
+delete_option( 'default_term_kind' );
+
 // Unschedule cron events.
 wp_clear_scheduled_hook( 'pkiw_process_import' );
 wp_clear_scheduled_hook( 'pkiw_scheduled_sync' );
 wp_clear_scheduled_hook( 'pkiw_public_eligibility_recount' );
 wp_clear_scheduled_hook( 'pkiw_prune_write_once' );
+
+// And the rest, including events queued with arguments, such as an import's
+// job ID. wp_clear_scheduled_hook() leaves those.
+foreach ( _get_cron_array() as $pkiw_for_indieweb_tasks ) {
+	foreach ( array_keys( $pkiw_for_indieweb_tasks ) as $pkiw_for_indieweb_hook ) {
+		if ( str_starts_with( (string) $pkiw_for_indieweb_hook, 'pkiw_' ) ) {
+			wp_unschedule_hook( $pkiw_for_indieweb_hook );
+		}
+	}
+}
