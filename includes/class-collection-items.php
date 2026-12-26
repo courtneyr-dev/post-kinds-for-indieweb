@@ -664,6 +664,7 @@ final class Collection_Items {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]

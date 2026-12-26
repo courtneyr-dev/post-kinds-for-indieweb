@@ -60,6 +60,7 @@ final class Zine_Abilities {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]

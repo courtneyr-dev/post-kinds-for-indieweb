@@ -7,6 +7,16 @@
  */
 const wpScriptsConfig = require( '@wordpress/scripts/config/eslint.config.cjs' );
 
+const TEXT_DOMAIN = 'post-kinds-for-indieweb-in-block-themes';
+
+// Words a visitor reads that never went through a translation function:
+// <p>Save changes</p>, <p>{ 'Save changes' }</p> and label="Save changes".
+const UNTRANSLATED_TEXT = [
+	'JSXText[value=/\\p{L}{2,}/u]',
+	':matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/\\p{L}{2,}/u]',
+	'JSXAttribute[name.name=/^(label|help|title|placeholder|description|instructions|alt|aria-label)$/] > Literal[value=/^(?!https?:).*\\p{L}{2,}/u]',
+];
+
 module.exports = [
 	...wpScriptsConfig,
 
@@ -77,6 +87,40 @@ module.exports = [
 				reactionsCheckinDashboard: 'readonly',
 				PKIWLookupRender: 'readonly',
 			},
+		},
+	},
+
+	// Every translation call names this plugin's text domain, and words in
+	// JSX go through one. Symbols and emoji alone are fine.
+	{
+		files: [ 'src/**/*.js', 'admin/js/**/*.js', 'assets/js/**/*.js' ],
+		rules: {
+			'@wordpress/i18n-text-domain': [
+				'error',
+				{ allowedTextDomain: TEXT_DOMAIN },
+			],
+			'no-restricted-syntax': [
+				'error',
+				...UNTRANSLATED_TEXT.map( ( selector ) => ( {
+					selector,
+					message:
+						'Wrap visible text in a translation function, such as __().',
+				} ) ),
+			],
+		},
+	},
+
+	// save() output is stored in each post, so a translated string there
+	// would make a saved block invalid when the site language changes.
+	{
+		files: [
+			'src/blocks/*/save*.js',
+			'src/blocks/*/deprecated*.js',
+			// Holds its save() inline.
+			'src/blocks/play-card/index.js',
+		],
+		rules: {
+			'no-restricted-syntax': 'off',
 		},
 	},
 ];
