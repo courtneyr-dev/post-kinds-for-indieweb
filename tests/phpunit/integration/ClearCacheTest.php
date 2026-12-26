@@ -19,6 +19,7 @@ use WP_Ajax_UnitTestCase;
  *
  * @group ajax
  * @covers \PKIW\Admin\Admin::ajax_clear_cache
+ * @covers \PKIW\APIs\API_Base::clear_all_caches
  */
 final class ClearCacheTest extends WP_Ajax_UnitTestCase {
 

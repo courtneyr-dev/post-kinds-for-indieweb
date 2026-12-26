@@ -23,11 +23,13 @@ WordPress removes the plugin files and runs the uninstall script.
 
 The uninstall script deletes the plugin's stored configuration and service connections:
 
-- All settings options (`post_kinds_indieweb_*`), including webhook settings, import history, and sync bookkeeping.
+- All of its options (`pkiw_*`), including settings, webhook settings and tokens, import history, and sync bookkeeping. Options from builds before 1.0.0 (`post_kinds_*`) go too.
 - OAuth tokens for Trakt, Simkl, Foursquare, and Untappd.
 - Stored API keys for lookup services (TMDB, Last.fm, ListenBrainz, and the rest).
-- Cached lookup transients.
-- Scheduled import and sync cron events.
+- Cached lookups. With a persistent object cache, they expire on their own instead.
+- Every scheduled task, including imports that are still waiting to run.
+
+On a multisite network, the uninstaller does this on every site.
 
 ## What stays on your site
 
