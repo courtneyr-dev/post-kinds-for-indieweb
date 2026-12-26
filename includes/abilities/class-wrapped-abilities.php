@@ -58,6 +58,7 @@ final class Wrapped_Abilities {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]
@@ -78,6 +79,7 @@ final class Wrapped_Abilities {
 						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => false,
+						'open_world'  => false,
 					],
 				],
 			]

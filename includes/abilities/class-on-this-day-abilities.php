@@ -81,6 +81,7 @@ final class On_This_Day_Abilities {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]

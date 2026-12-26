@@ -68,7 +68,15 @@ final class Quote_Abilities {
 				'output_schema'       => self::output_schema(),
 				'execute_callback'    => [ $this, 'execute_get_quote_index' ],
 				'permission_callback' => static fn(): bool => current_user_can( 'read' ),
-				'meta'                => [ 'show_in_rest' => true ],
+				'meta'                => [
+					'show_in_rest' => true,
+					'annotations'  => [
+						'readonly'    => true,
+						'destructive' => false,
+						'idempotent'  => true,
+						'open_world'  => false,
+					],
+				],
 			]
 		);
 	}

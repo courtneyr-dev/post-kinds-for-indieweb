@@ -73,6 +73,7 @@ final class Rsvp_Abilities {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]
@@ -102,6 +103,7 @@ final class Rsvp_Abilities {
 						'readonly'    => false,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]

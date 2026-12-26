@@ -12,10 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Show ingredient-by-step tables from WP Recipe Maker with `[pkiw-recipe-matrix]`. Unpublished recipes require WordPress read access. Ambiguous ingredient associations fall back to the classic card. The classic card stays available without JavaScript when you enclose it in the shortcode.
+- Every ability now declares `open_world`: true for the 12 that can reach another server, such as the lookups, and false for the rest.
 
 ### Fixed
 
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
+- Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405.
 
 ## [1.11.0] - 2026-12-10
 
