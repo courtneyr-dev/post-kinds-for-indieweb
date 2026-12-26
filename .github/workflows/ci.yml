@@ -291,7 +291,7 @@ jobs:
       # Every other PHPUnit run loads ATmosphere. These tests cover a site
       # without it, so an empty path keeps it out.
       - name: Run the ATmosphere tests for a site without it
-        run: vendor/bin/phpunit --filter AtmosphereBootstrapTest --no-coverage --fail-on-skipped
+        run: vendor/bin/phpunit --filter 'AtmosphereBootstrapTest|AtmosphereEligibilityTest' --no-coverage --fail-on-skipped
         env:
           PKIW_TESTS_ATMOSPHERE_FILE: ""
 
