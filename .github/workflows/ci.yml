@@ -201,7 +201,7 @@ jobs:
         run: |
           curl -fsSL -o "$RUNNER_TEMP/micropub.zip" https://downloads.wordpress.org/plugin/micropub.2.5.3.zip
           unzip -q "$RUNNER_TEMP/micropub.zip" -d "$RUNNER_TEMP/micropub-plugin"
-          vendor/bin/phpunit --filter 'MicropubUpdateKindTest|GameFederationMicropubTest' --no-coverage --fail-on-skipped
+          vendor/bin/phpunit --filter 'MicropubUpdateKindTest|GameFederationMicropubTest' --no-coverage --fail-on-skipped --fail-on-empty-test-suite
         env:
           PKIW_TESTS_MICROPUB_FILE: ${{ runner.temp }}/micropub-plugin/micropub/micropub.php
 
@@ -289,12 +289,12 @@ jobs:
           PKIW_TESTS_DAYMARK_FILE: ${{ github.workspace }}/daymark/daymark.php
 
       - name: Run the Daymark policy tests without Daymark
-        run: vendor/bin/phpunit --filter DaymarkMarkPolicyTest --no-coverage --fail-on-skipped
+        run: vendor/bin/phpunit --filter DaymarkMarkPolicyTest --no-coverage --fail-on-skipped --fail-on-empty-test-suite
 
       # Every other PHPUnit run loads ATmosphere. These tests cover a site
       # without it, so an empty path keeps it out.
       - name: Run the ATmosphere tests for a site without it
-        run: vendor/bin/phpunit --filter 'AtmosphereBootstrapTest|AtmosphereEligibilityTest' --no-coverage --fail-on-skipped
+        run: vendor/bin/phpunit --filter 'AtmosphereBootstrapTest|AtmosphereEligibilityTest' --no-coverage --fail-on-skipped --fail-on-empty-test-suite
         env:
           PKIW_TESTS_ATMOSPHERE_FILE: ""
 
@@ -423,7 +423,7 @@ jobs:
           path: wordpress-atmosphere
 
       - name: Run atmosphere group against trunk
-        run: vendor/bin/phpunit --group atmosphere
+        run: vendor/bin/phpunit --group atmosphere --fail-on-empty-test-suite
         env:
           PKIW_TESTS_ATMOSPHERE_FILE: ${{ github.workspace }}/wordpress-atmosphere/atmosphere.php
 
@@ -870,6 +870,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -883,21 +885,25 @@ jobs:
           bin/install-wp-cli.sh
           wp --info
 
-      - name: Check for missing text domains
+      # Text domains and untranslated text are linted in the PHP Coding
+      # Standards and JavaScript Linting jobs.
+      - name: Check that the POT file generates
         run: |
-          # Find PHP files and check for translation functions without text domain
-          grep -r --include="*.php" -E "__\(|_e\(|_n\(|_x\(|esc_html__|esc_attr__" includes/ | \
-          grep -v "post-kinds-for-indieweb" | \
-          grep -v "^Binary" || echo "All translation strings have correct text domain"
-
-      - name: Validate POT file generation
-        run: |
-          # Same command developers run (composer.json), so CI cannot drift from it (issue 353).
-          composer run-script i18n:make-pot
           pot=languages/post-kinds-for-indieweb-in-block-themes.pot
-          if [ ! -f "$pot" ]; then
-            echo "Failed to generate $pot"
-            exit 1
-          fi
+          cp "$pot" "$RUNNER_TEMP/committed.pot"
+          # Same command developers run (composer.json), so CI cannot drift from it (issue 353).
+          rm "$pot"
+          composer run-script i18n:make-pot
           grep -q '"X-Domain: post-kinds-for-indieweb-in-block-themes' "$pot" || { echo "POT has the wrong X-Domain"; exit 1; }
-          head -50 "$pot"
+
+      # Only a version change has to ship a current POT file. Asking every
+      # pull request for one would put a conflict in this file in most of them.
+      - name: Check that a new version has a current POT file
+        run: |
+          changed=0
+          bin/version-changed.sh HEAD^1 || changed=$?
+          case "$changed" in
+            0) php bin/check-pot.php "$RUNNER_TEMP/committed.pot" languages/post-kinds-for-indieweb-in-block-themes.pot ;;
+            1) echo "Same version, so the POT file isn't compared." ;;
+            *) exit "$changed" ;;
+          esac

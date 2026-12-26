@@ -48,7 +48,12 @@ final class SanitizedMarkupTest extends WP_UnitTestCase {
 	 */
 	public function test_running_import_notice_links_to_the_import_page( bool $legacy ): void {
 		add_filter( 'wp_kses_force_legacy_parser', $legacy ? '__return_true' : '__return_false', 99 );
-		update_option( 'pkiw_active_imports', [ 'job-1', 'job-2' ] );
+		update_option( 'pkiw_api_credentials', [ 'lastfm' => [ 'api_key' => 'test-key' ] ] );
+		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
+		foreach ( [ 'first-listener', 'second-listener' ] as $username ) {
+			$started = ( new Import_Manager() )->start_import( 'lastfm', [ 'username' => $username ] );
+			$this->assertTrue( $started['success'], $started['error'] ?? '' );
+		}
 		set_current_screen( 'dashboard' );
 
 		$html = get_echo( [ new Admin( Plugin::get_instance() ), 'admin_notices' ] );
