@@ -1113,7 +1113,7 @@ class Quick_Post {
 		<div class="star-rating-input" id="<?php echo esc_attr( $id ); ?>-wrapper">
 			<input type="hidden" name="rating" id="<?php echo esc_attr( $id ); ?>" value="">
 			<?php for ( $i = 1; $i <= 5; $i++ ) : ?>
-				<span class="star" data-value="<?php echo esc_attr( $i ); ?>">&#9733;</span>
+				<span class="star" data-value="<?php echo esc_attr( (string) $i ); ?>">&#9733;</span>
 			<?php endfor; ?>
 			<button type="button" class="button button-small clear-rating"><?php esc_html_e( 'Clear', 'post-kinds-for-indieweb-in-block-themes' ); ?></button>
 		</div>
@@ -1515,6 +1515,6 @@ class Quick_Post {
 		}
 
 		// Use the admin lookup method.
-		$results = $this->admin->ajax_lookup_media();
+		$this->admin->ajax_lookup_media();
 	}
 }

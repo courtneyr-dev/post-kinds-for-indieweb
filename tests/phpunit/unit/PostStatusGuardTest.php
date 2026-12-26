@@ -88,7 +88,7 @@ class PostStatusGuardTest extends WP_UnitTestCase {
 	public function test_create_post_from_scrobble_routes_through_guard() {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'contributor' ] ) );
 		update_option( 'pkiw_settings', [ 'default_post_status' => 'publish' ] );
-		$webhooks_page = new Webhooks_Page( new Admin( Plugin::get_instance() ) );
+		$webhooks_page = new Webhooks_Page();
 
 		$post_id = $this->invoke_private(
 			$webhooks_page,
@@ -129,7 +129,7 @@ class PostStatusGuardTest extends WP_UnitTestCase {
 	public function test_create_post_from_scrobble_sets_post_author_to_caller() {
 		$user_id = self::factory()->user->create( [ 'role' => 'editor' ] );
 		wp_set_current_user( $user_id );
-		$webhooks_page = new Webhooks_Page( new Admin( Plugin::get_instance() ) );
+		$webhooks_page = new Webhooks_Page();
 
 		$post_id = $this->invoke_private(
 			$webhooks_page,

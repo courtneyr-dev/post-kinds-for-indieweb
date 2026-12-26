@@ -184,20 +184,22 @@ class Foursquare_Checkin_Sync extends Checkin_Sync_Base {
 	/**
 	 * Handle OAuth callback REST request.
 	 *
+	 * Every path redirects back to the settings screen and ends the request.
+	 *
 	 * @param \WP_REST_Request $request Request object.
-	 * @return \WP_REST_Response|\WP_Error
+	 * @return never
 	 */
-	public function handle_oauth_callback_request( \WP_REST_Request $request ) {
+	public function handle_oauth_callback_request( \WP_REST_Request $request ): never {
 		$code  = $request->get_param( 'code' );
 		$error = $request->get_param( 'error' );
 		$state = $request->get_param( 'state' );
 
 		if ( $error ) {
-			return $this->oauth_redirect_with_error( $error );
+			$this->oauth_redirect_with_error( $error );
 		}
 
 		if ( empty( $code ) ) {
-			return $this->oauth_redirect_with_error( 'missing_code' );
+			$this->oauth_redirect_with_error( 'missing_code' );
 		}
 
 		// Verify the CSRF state issued in get_auth_url(). The transient is
@@ -205,16 +207,16 @@ class Foursquare_Checkin_Sync extends Checkin_Sync_Base {
 		$expected_state = get_transient( 'pkiw_foursquare_oauth_state' );
 		delete_transient( 'pkiw_foursquare_oauth_state' );
 		if ( ! is_string( $state ) || '' === $state || ! is_string( $expected_state ) || '' === $expected_state || ! hash_equals( $expected_state, $state ) ) {
-			return $this->oauth_redirect_with_error( 'invalid_state' );
+			$this->oauth_redirect_with_error( 'invalid_state' );
 		}
 
 		$success = $this->handle_oauth_callback( $code );
 
 		if ( $success ) {
-			return $this->oauth_redirect_with_success();
+			$this->oauth_redirect_with_success();
 		}
 
-		return $this->oauth_redirect_with_error( 'token_exchange_failed' );
+		$this->oauth_redirect_with_error( 'token_exchange_failed' );
 	}
 
 	/**
@@ -680,9 +682,9 @@ class Foursquare_Checkin_Sync extends Checkin_Sync_Base {
 	 * Redirect to settings with error.
 	 *
 	 * @param string $error Error code.
-	 * @return void
+	 * @return never
 	 */
-	private function oauth_redirect_with_error( string $error ) {
+	private function oauth_redirect_with_error( string $error ): never {
 		$redirect_url = add_query_arg(
 			[
 				'page'            => 'post-kinds-indieweb-apis',
@@ -699,9 +701,9 @@ class Foursquare_Checkin_Sync extends Checkin_Sync_Base {
 	/**
 	 * Redirect to settings with success.
 	 *
-	 * @return void
+	 * @return never
 	 */
-	private function oauth_redirect_with_success() {
+	private function oauth_redirect_with_success(): never {
 		$redirect_url = add_query_arg(
 			[
 				'page'            => 'post-kinds-indieweb-apis',

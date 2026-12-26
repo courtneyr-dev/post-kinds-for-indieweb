@@ -80,7 +80,7 @@ class Query_Filter {
 		// Only filter home (blog), main archive, date archives, category, tag queries.
 		$should_filter = $query->is_home()
 			|| $query->is_front_page()
-			|| ( $query->is_archive() && ! $query->is_tax( 'kind' ) )
+			|| $query->is_archive()
 			|| $query->is_search()
 			|| $query->is_feed();
 

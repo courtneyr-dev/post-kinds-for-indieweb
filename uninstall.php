@@ -66,14 +66,16 @@ foreach ( $pkiw_for_indieweb_legacy_keys as $pkiw_for_indieweb_key ) {
 	delete_option( 'pkiw_' . $pkiw_for_indieweb_key );
 }
 
-// Clean up transients and write-once idempotency rows.
+// Clean up transients, write-once idempotency rows and import jobs.
 global $wpdb;
 $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
 		$wpdb->esc_like( '_transient_pkiw_' ) . '%',
 		$wpdb->esc_like( '_transient_timeout_pkiw_' ) . '%',
-		$wpdb->esc_like( 'pkiw_once_' ) . '%'
+		$wpdb->esc_like( 'pkiw_once_' ) . '%',
+		$wpdb->esc_like( 'pkiw_import_job_' ) . '%',
+		$wpdb->esc_like( 'pkiw_import_end_' ) . '%'
 	)
 );
 

@@ -30,27 +30,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Syndication_Page {
 
 	/**
-	 * Parent admin instance.
-	 *
-	 * @var Admin
-	 */
-	private Admin $admin;
-
-	/**
 	 * Available syndication services.
 	 *
 	 * @var array<string, array<string, mixed>>
 	 */
 	private array $services = [];
-
-	/**
-	 * Constructor.
-	 *
-	 * @param Admin $admin Parent admin instance.
-	 */
-	public function __construct( Admin $admin ) {
-		$this->admin = $admin;
-	}
 
 	/**
 	 * Initialize the page.

@@ -38,13 +38,6 @@ class API_Settings {
 	private const TRAKT_AUTHORIZE_URL = 'https://auth.trakt.tv/oauth/authorize';
 
 	/**
-	 * Admin instance.
-	 *
-	 * @var Admin
-	 */
-	private Admin $admin;
-
-	/**
 	 * API configurations.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -53,11 +46,8 @@ class API_Settings {
 
 	/**
 	 * Constructor.
-	 *
-	 * @param Admin $admin Admin instance.
 	 */
-	public function __construct( Admin $admin ) {
-		$this->admin       = $admin;
+	public function __construct() {
 		$this->api_configs = $this->get_api_configs();
 	}
 
@@ -793,7 +783,7 @@ class API_Settings {
 
 					<?php if ( $has_api_key ) : ?>
 						<?php
-						$api          = new \PKIW\APIs\Lastfm();
+						$api          = new \PKIW\APIs\LastFM();
 						$lastfm_state = wp_generate_password( 32, false );
 						set_transient( 'pkiw_admin_oauth_state_lastfm', $lastfm_state, HOUR_IN_SECONDS );
 						$auth_url = $api->get_auth_url( add_query_arg( 'pkiw_state', $lastfm_state, $callback_url ) );
@@ -1414,7 +1404,7 @@ class API_Settings {
 		}
 
 		// Exchange token for session key.
-		$api     = new \PKIW\APIs\Lastfm();
+		$api     = new \PKIW\APIs\LastFM();
 		$session = $api->get_session( $token );
 
 		if ( ! $session || empty( $session['session_key'] ) ) {
@@ -1513,20 +1503,16 @@ class API_Settings {
 
 		$status = ( new \PKIW\Trakt_Token_Refresher() )->refresh( true );
 
-		switch ( $status ) {
-			case 'refreshed':
-				wp_send_json_success( [ 'message' => __( 'Trakt token refreshed.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
-				break;
-			case 'locked':
-				wp_send_json_error( [ 'message' => __( 'A refresh is already running. Reload the page in a minute.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
-				break;
-			case 'reauth_required':
-			case 'not_connected':
-				wp_send_json_error( [ 'message' => __( 'Trakt needs you to sign in again. Reload the page and click Connect to Trakt.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
-				break;
-			default:
-				wp_send_json_error( [ 'message' => __( 'Trakt did not answer. Your connection is unchanged; try again later.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
+		if ( 'refreshed' === $status ) {
+			wp_send_json_success( [ 'message' => __( 'Trakt token refreshed.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 		}
+
+		$message = match ( $status ) {
+			'locked' => __( 'A refresh is already running. Reload the page in a minute.', 'post-kinds-for-indieweb-in-block-themes' ),
+			'reauth_required', 'not_connected' => __( 'Trakt needs you to sign in again. Reload the page and click Connect to Trakt.', 'post-kinds-for-indieweb-in-block-themes' ),
+			default => __( 'Trakt did not answer. Your connection is unchanged; try again later.', 'post-kinds-for-indieweb-in-block-themes' ),
+		};
+		wp_send_json_error( [ 'message' => $message ] );
 	}
 
 	/**
