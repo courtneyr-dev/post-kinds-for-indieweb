@@ -36,12 +36,16 @@ function _manually_load_plugin() {
 	require dirname( __DIR__, 2 ) . '/post-kinds-for-indieweb-in-block-themes.php';
 }
 
-// Optionally load the ATmosphere plugin so the integration suite can run
-// with both plugins active. Point PKIW_TESTS_ATMOSPHERE_FILE at a checkout's
-// atmosphere.php; tests in @group atmosphere skip their live halves when it
-// is absent. Registered before the plugin loader so ATmosphere's constants
-// and helpers exist by the time this plugin's init runs, as in production.
+// Load the ATmosphere plugin so the integration suite runs with both plugins
+// active. Composer installs the oldest supported release, 2.1.0. Point
+// PKIW_TESTS_ATMOSPHERE_FILE at another checkout's atmosphere.php to test
+// that one, or set it to an empty string to run without ATmosphere.
+// Registered before the plugin loader so ATmosphere's constants and helpers
+// exist by the time this plugin's init runs, as in production.
 $_pkiw_atmosphere_file = getenv( 'PKIW_TESTS_ATMOSPHERE_FILE' );
+if ( false === $_pkiw_atmosphere_file ) {
+	$_pkiw_atmosphere_file = dirname( __DIR__, 2 ) . '/vendor/automattic/wordpress-atmosphere/atmosphere.php';
+}
 if ( $_pkiw_atmosphere_file && file_exists( $_pkiw_atmosphere_file ) ) {
 	tests_add_filter(
 		'muplugins_loaded',
