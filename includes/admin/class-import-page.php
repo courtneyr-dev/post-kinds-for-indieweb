@@ -359,7 +359,7 @@ class Import_Page {
 		}
 
 		$credentials    = get_option( 'pkiw_api_credentials', [] );
-		$active_imports = get_option( 'pkiw_active_imports', [] );
+		$active_imports = ( new Import_Manager() )->get_active_jobs();
 
 		?>
 		<div class="wrap post-kinds-indieweb-import">
@@ -649,10 +649,9 @@ class Import_Page {
 						<span class="progress-text">
 							<?php
 							printf(
-								/* translators: 1: Processed count, 2: Total count */
-								esc_html__( '%1$d of %2$d items', 'post-kinds-for-indieweb-in-block-themes' ),
-								(int) ( $import['processed'] ?? 0 ),
-								(int) ( $import['total'] ?? 0 )
+								/* translators: %d: Number of items processed so far. */
+								esc_html__( 'Items processed: %d', 'post-kinds-for-indieweb-in-block-themes' ),
+								(int) Import_Manager::count_processed( $import )
 							);
 							?>
 						</span>
@@ -811,6 +810,10 @@ class Import_Page {
 				// Get updated job status.
 				$job_status = $import_manager->get_status( $job_id );
 
+				if ( 'cancelled' === ( $job_status['status'] ?? '' ) ) {
+					wp_send_json_error( [ 'message' => __( 'Import cancelled.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
+				}
+
 				// Check if job failed.
 				if ( 'failed' === ( $job_status['status'] ?? '' ) ) {
 					$error_msg = ! empty( $job_status['errors'] )
@@ -884,6 +887,10 @@ class Import_Page {
 
 				// Get updated job status.
 				$job_status = $import_manager->get_status( $job_id );
+
+				if ( 'cancelled' === ( $job_status['status'] ?? '' ) ) {
+					wp_send_json_error( [ 'message' => __( 'Import cancelled.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
+				}
 
 				// Build result message.
 				$message_parts = [];

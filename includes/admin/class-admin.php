@@ -108,7 +108,7 @@ class Admin {
 	public function init(): void {
 		// Initialize sub-components.
 		$this->settings_page     = new Settings_Page( $this );
-		$this->api_settings      = new API_Settings( $this );
+		$this->api_settings      = new API_Settings();
 		$this->import_page       = new Import_Page();
 		$this->webhooks_page     = new Webhooks_Page();
 		$this->meta_boxes        = new Meta_Boxes();
@@ -331,6 +331,8 @@ class Admin {
 					'testSuccess'    => __( 'Connection successful!', 'post-kinds-for-indieweb-in-block-themes' ),
 					'testFailed'     => __( 'Connection failed: ', 'post-kinds-for-indieweb-in-block-themes' ),
 					'importing'      => __( 'Importing...', 'post-kinds-for-indieweb-in-block-themes' ),
+					/* translators: %d: Number of items processed so far. */
+					'itemsProcessed' => __( 'Items processed: %d', 'post-kinds-for-indieweb-in-block-themes' ),
 					'importComplete' => __( 'Import complete!', 'post-kinds-for-indieweb-in-block-themes' ),
 					'lookingUp'      => __( 'Looking up...', 'post-kinds-for-indieweb-in-block-themes' ),
 					'noResults'      => __( 'No results found.', 'post-kinds-for-indieweb-in-block-themes' ),
@@ -386,7 +388,7 @@ class Admin {
 		}
 
 		// Show active import notice.
-		$active_imports = get_option( 'pkiw_active_imports', [] );
+		$active_imports = current_user_can( 'manage_options' ) ? ( new \PKIW\Import_Manager() )->get_active_jobs() : [];
 		if ( ! empty( $active_imports ) ) {
 			$count = count( $active_imports );
 			echo '<div class="notice notice-info"><p>';

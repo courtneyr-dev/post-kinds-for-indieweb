@@ -9,6 +9,7 @@ namespace PKIW\Tests\Integration;
 
 use PKIW\Admin\Admin;
 use PKIW\Admin\Import_Page;
+use PKIW\Import_Manager;
 use PKIW\Plugin;
 use WP_Ajax_UnitTestCase;
 use WP_REST_Request;
@@ -152,9 +153,9 @@ class ImportCancelTest extends WP_Ajax_UnitTestCase {
 	}
 
 	/**
-	 * Read the stored job's status.
+	 * Read the job's status.
 	 */
 	private function job_status(): string {
-		return get_option( self::OPTION )['status'];
+		return ( new Import_Manager() )->get_status( self::JOB_ID )['status'];
 	}
 }
