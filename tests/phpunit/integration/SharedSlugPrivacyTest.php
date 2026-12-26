@@ -25,22 +25,45 @@ final class SharedSlugPrivacyTest extends WP_UnitTestCase {
 	}
 
 	/** A tag post, which stays hidden until it's published with no password. */
-	private function tag_post( string $status, string $password = '' ): int {
-		$id = self::factory()->post->create( [ 'post_status' => $status, 'post_name' => 'shared', 'post_title' => 'Shared', 'post_password' => $password ] );
+	private function tag_post( string $status, string $password = '', string $date = '' ): int {
+		$id = self::factory()->post->create( [ 'post_status' => $status, 'post_name' => 'shared', 'post_title' => 'Shared', 'post_password' => $password, 'post_date' => $date ] );
 		wp_set_object_terms( $id, 'tag', Taxonomy::TAXONOMY );
 		return $id;
 	}
 
-	public function test_public_post_opens_when_a_hidden_draft_has_its_slug(): void {
-		$public = self::factory()->post->create( [ 'post_name' => 'shared', 'post_title' => 'Shared' ] );
-		$draft  = $this->tag_post( 'draft' );
+	/**
+	 * WordPress looks up a slug by date, newest first, drafts included. A newer
+	 * draft makes the public post a 404 before this plugin does anything, and
+	 * the plugin doesn't change either result.
+	 *
+	 * The dates are fixed because two posts made in a row usually share a
+	 * second, but not always.
+	 *
+	 * @dataProvider draft_date_provider
+	 *
+	 * @param string $draft_date   Date of the hidden draft.
+	 * @param bool   $public_opens Whether WordPress opens the public post.
+	 */
+	public function test_hidden_draft_does_not_change_which_post_opens( string $draft_date, bool $public_opens ): void {
+		$public = self::factory()->post->create( [ 'post_name' => 'shared', 'post_title' => 'Shared', 'post_date' => '2026-01-02 12:00:00' ] );
+		$draft  = $this->tag_post( 'draft', '', $draft_date );
 		$this->assertSame( get_post( $public )->post_name, get_post( $draft )->post_name );
 
 		$this->go_to( home_url( '/shared/' ) );
+		$this->assertSame( ! $public_opens, is_404() );
+
 		Public_Eligibility::refuse_hidden_request();
 
-		$this->assertFalse( is_404() );
-		$this->assertSame( $public, get_queried_object_id() );
+		$this->assertSame( ! $public_opens, is_404() );
+		$this->assertSame( $public_opens ? $public : 0, get_queried_object_id() );
+	}
+
+	/** @return array<string, array{0: string, 1: bool}> */
+	public function draft_date_provider(): array {
+		return [
+			'older draft' => [ '2026-01-02 11:59:59', true ],
+			'newer draft' => [ '2026-01-02 12:00:01', false ],
+		];
 	}
 
 	public function test_hidden_post_stays_refused_when_a_draft_has_its_slug(): void {
