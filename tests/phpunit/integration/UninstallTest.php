@@ -32,9 +32,11 @@ final class UninstallTest extends WP_UnitTestCase {
 	];
 
 	/**
-	 * Options the plugin stores that uninstall.php doesn't name.
+	 * Options the plugin stores: two that uninstall.php names, then others.
 	 */
 	private const OPTIONS = [
+		'pkiw_api_credentials',
+		'pkiw_webhook_token_plex',
 		'default_term_kind',
 		'pkiw_artwork_retry_lock_7',
 		'pkiw_card_meta_backfill',
@@ -53,6 +55,51 @@ final class UninstallTest extends WP_UnitTestCase {
 	 * plugins stored, stay.
 	 */
 	public function test_uninstall_leaves_no_options_or_tasks(): void {
+		$post_id = $this->use_every_feature();
+
+		$this->uninstall();
+
+		$this->assert_clean( $post_id );
+	}
+
+	/**
+	 * On a network, every site is cleaned, not only the one that ran the
+	 * uninstall.
+	 *
+	 * @group ms-required
+	 */
+	public function test_uninstall_cleans_every_site_on_a_network(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Set WP_MULTISITE=1 to run this test.' );
+		}
+
+		$here  = get_current_blog_id();
+		$sites = [ $here, ...self::factory()->blog->create_many( 2 ) ];
+		$posts = [];
+		foreach ( $sites as $site ) {
+			switch_to_blog( $site );
+			$posts[ $site ] = $this->use_every_feature();
+			restore_current_blog();
+		}
+
+		$this->uninstall();
+
+		$this->assertSame( $here, get_current_blog_id() );
+		$this->assertFalse( ms_is_switched() );
+		foreach ( $sites as $site ) {
+			switch_to_blog( $site );
+			$this->assert_clean( $posts[ $site ], "Site $site: " );
+			restore_current_blog();
+		}
+	}
+
+	/**
+	 * Store every option and queue every task on the current site, along with
+	 * a post and another plugin's data.
+	 *
+	 * @return int Post ID.
+	 */
+	private function use_every_feature(): int {
 		foreach ( self::OPTIONS as $option ) {
 			update_option( $option, 'x' );
 		}
@@ -66,16 +113,32 @@ final class UninstallTest extends WP_UnitTestCase {
 		update_option( 'pkiwi_fruit', 'x' );
 		wp_schedule_single_event( time() + HOUR_IN_SECONDS, 'pkiwi_ripen' );
 
+		return $post_id;
+	}
+
+	/**
+	 * Run the plugin's uninstaller.
+	 */
+	private function uninstall(): void {
 		if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 			define( 'WP_UNINSTALL_PLUGIN', 'post-kinds-for-indieweb-in-block-themes' );
 		}
-		require dirname( __DIR__, 3 ) . '/uninstall.php';
 
-		$this->assertSame( [], $this->stored_options(), 'Options left behind.' );
-		$this->assertSame( [], $this->queued_tasks(), 'Tasks left behind.' );
+		require dirname( __DIR__, 3 ) . '/uninstall.php';
+	}
+
+	/**
+	 * Check that the current site has only the post and the other plugin's data.
+	 *
+	 * @param int    $post_id Post that stays.
+	 * @param string $where   Start of each failure message.
+	 */
+	private function assert_clean( int $post_id, string $where = '' ): void {
+		$this->assertSame( [], $this->stored_options(), $where . 'Options left behind.' );
+		$this->assertSame( [], $this->queued_tasks(), $where . 'Tasks left behind.' );
 
 		foreach ( self::OPTIONS as $option ) {
-			$this->assertFalse( get_option( $option ), "$option is still in the options cache." );
+			$this->assertFalse( get_option( $option ), "$where$option is still in the options cache." );
 		}
 
 		$this->assertSame( 'A title', get_post_meta( $post_id, '_pkiw_cite_name', true ) );

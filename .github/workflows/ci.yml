@@ -205,6 +205,13 @@ jobs:
         env:
           PKIW_TESTS_MICROPUB_FILE: ${{ runner.temp }}/micropub-plugin/micropub/micropub.php
 
+      # Every other run is a single site, where the network test skips itself.
+      - name: Run the uninstall tests on a multisite network
+        if: matrix.shard == 1
+        run: vendor/bin/phpunit --filter UninstallTest --no-coverage --fail-on-skipped --fail-on-empty-test-suite
+        env:
+          WP_MULTISITE: "1"
+
       - name: Upload coverage to Codecov
         if: matrix.coverage
         uses: codecov/codecov-action@v7
