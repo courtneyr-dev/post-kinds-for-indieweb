@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405. POST to these twelve now returns 405 instead, so a client that used POST has to switch.
 - Uninstalling removes every option and scheduled task the plugin stored. It left settings, webhook tokens and queued imports behind, and on a multisite network it cleaned only one site.
 - Venue lookup searches Foursquare around the coordinates you give it. It sent the latitude as a place name and dropped the longitude.
+- AI tag suggestions and review prompts work with Anthropic. The request set a limit on the list, which Anthropic refuses with an error. The plugin now cuts a long list itself: 10 tags or 5 prompts.
 
 ## [1.11.0] - 2026-12-10
 

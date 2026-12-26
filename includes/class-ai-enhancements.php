@@ -437,18 +437,19 @@ final class AI_Enhancements {
 	/**
 	 * Output schema for a list of short strings under one key.
 	 *
-	 * @param string $key       Property name.
-	 * @param int    $max_items Most items allowed.
+	 * It sets no maxItems, because Anthropic answers 400 to one. Callers cut
+	 * the list with clean_list().
+	 *
+	 * @param string $key Property name.
 	 * @return array<string, mixed>
 	 */
-	private static function list_schema( string $key, int $max_items ): array {
+	private static function list_schema( string $key ): array {
 		return [
 			'type'                 => 'object',
 			'properties'           => [
 				$key => [
-					'type'     => 'array',
-					'maxItems' => $max_items,
-					'items'    => [
+					'type'  => 'array',
+					'items' => [
 						'type'      => 'string',
 						'maxLength' => 200,
 					],
@@ -500,7 +501,7 @@ final class AI_Enhancements {
 			wp_json_encode( $context )
 		);
 
-		$parsed = $this->generate_json( $prompt, self::list_schema( 'tags', 10 ) );
+		$parsed = $this->generate_json( $prompt, self::list_schema( 'tags' ) );
 		if ( is_wp_error( $parsed ) ) {
 			return $parsed;
 		}
@@ -562,7 +563,7 @@ final class AI_Enhancements {
 			wp_json_encode( $context )
 		);
 
-		$parsed = $this->generate_json( $prompt, self::list_schema( 'prompts', 5 ) );
+		$parsed = $this->generate_json( $prompt, self::list_schema( 'prompts' ) );
 		if ( is_wp_error( $parsed ) ) {
 			return $parsed;
 		}
