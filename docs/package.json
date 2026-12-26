@@ -12,15 +12,15 @@
     "check:a11y": "node scripts/a11y-check.mjs"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.43.2",
-    "astro": "^7.5.0",
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "linkinator": "^8.1.0",
-    "markdownlint-cli2": "^0.24.2",
-    "playwright": "^1.66.0"
+    "markdownlint-cli2": "^0.25.0",
+    "playwright": "^1.66.1"
   },
   "overrides": {
     "@expressive-code/core": {
