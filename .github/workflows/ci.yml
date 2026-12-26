@@ -151,7 +151,10 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: composer:v2
-          coverage: ${{ matrix.coverage && 'xdebug' || 'none' }}
+          # PCOV records line coverage, all the Clover report needs, with less overhead than
+          # Xdebug. Left alone it would pick src/, which holds JavaScript, and report 0%.
+          coverage: ${{ matrix.coverage && 'pcov' || 'none' }}
+          ini-values: ${{ matrix.coverage && format('pcov.directory={0}/includes', github.workspace) || '' }}
           extensions: mysqli
 
       - name: Get Composer cache directory
