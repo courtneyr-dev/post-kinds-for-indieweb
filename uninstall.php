@@ -16,6 +16,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // Core options.
 delete_option( 'pkiw_settings' );
 delete_option( 'pkiw_api_credentials' );
+delete_option( 'pkiw_api_cache_version' );
 delete_option( 'pkiw_webhook_settings' );
 delete_option( 'pkiw_flush_rewrite' );
 delete_option( 'pkiw_rewrite_version' );
