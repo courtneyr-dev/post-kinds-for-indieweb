@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Show ingredient-by-step tables from WP Recipe Maker with `[pkiw-recipe-matrix]`. Unpublished recipes require WordPress read access. Ambiguous ingredient associations fall back to the classic card. The classic card stays available without JavaScript when you enclose it in the shortcode.
+- Every ability now declares `open_world`: true for the 12 that can reach another server, such as the lookups, and false for the rest.
 
 ### Fixed
 
