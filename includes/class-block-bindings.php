@@ -110,16 +110,9 @@ class Block_Bindings {
 	];
 
 	/**
-	 * Meta fields instance.
-	 *
-	 * @var Meta_Fields|null
-	 */
-	private ?Meta_Fields $meta_fields = null;
-
-	/**
 	 * Binding key to meta key mapping.
 	 *
-	 * @var array<string, array<string, string>>
+	 * @var array<string, array<string, string|null>>
 	 */
 	private array $bindings = [];
 
@@ -513,7 +506,7 @@ class Block_Bindings {
 		 *
 		 * @since 1.0.0
 		 *
-		 * @param array<string, array<string, string>> $bindings Binding definitions.
+		 * @param array<string, array<string, string|null>> $bindings Binding definitions. `meta_key` is null on a computed field.
 		 */
 		$this->bindings = apply_filters( 'pkiw_block_bindings', $this->bindings );
 	}

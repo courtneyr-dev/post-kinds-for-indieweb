@@ -22,13 +22,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Import_Page {
 
 	/**
-	 * Admin instance.
-	 *
-	 * @var Admin
-	 */
-	private Admin $admin;
-
-	/**
 	 * Import sources configuration.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -37,11 +30,8 @@ class Import_Page {
 
 	/**
 	 * Constructor.
-	 *
-	 * @param Admin $admin Admin instance.
 	 */
-	public function __construct( Admin $admin ) {
-		$this->admin          = $admin;
+	public function __construct() {
 		$this->import_sources = $this->get_import_sources();
 	}
 
@@ -804,134 +794,67 @@ class Import_Page {
 			$import_manager = new Import_Manager();
 			$result         = $import_manager->start_import( $source, $options );
 
-			if ( is_wp_error( $result ) ) {
-				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+			if ( empty( $result['success'] ) ) {
+				wp_send_json_error( [ 'message' => $result['error'] ?? __( 'Import failed to start.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 			}
 
-			// Handle array result from Import_Manager.
-			if ( is_array( $result ) ) {
-				if ( empty( $result['success'] ) ) {
-					wp_send_json_error( [ 'message' => $result['error'] ?? __( 'Import failed to start.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
+			$job_id = $result['job_id'] ?? '';
+
+			// For Readwise imports (slow due to per-item API calls), don't process synchronously.
+			// Let WP-Cron handle them in the background to avoid timeout/stall issues.
+			$slow_sources = [ 'readwise_books', 'readwise_podcasts', 'readwise_articles' ];
+
+			if ( $job_id && ! in_array( $source, $slow_sources, true ) ) {
+				// Process non-Readwise imports immediately for dev sites where cron may not run.
+				$import_manager->process_import_batch( $job_id, $source );
+
+				// Get updated job status.
+				$job_status = $import_manager->get_status( $job_id );
+
+				// Check if job failed.
+				if ( 'failed' === ( $job_status['status'] ?? '' ) ) {
+					$error_msg = ! empty( $job_status['errors'] )
+						? implode( '; ', $job_status['errors'] )
+						: __( 'Import failed.', 'post-kinds-for-indieweb-in-block-themes' );
+					wp_send_json_error( [ 'message' => $error_msg ] );
 				}
 
-				$job_id = $result['job_id'] ?? '';
+				$updated_count = $job_status['updated'] ?? 0;
+				$message_parts = [];
+				if ( ( $job_status['imported'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items imported */
+					$message_parts[] = sprintf( __( '%d imported', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['imported'] );
+				}
+				if ( $updated_count > 0 ) {
+					/* translators: %d: Number of items updated */
+					$message_parts[] = sprintf( __( '%d updated', 'post-kinds-for-indieweb-in-block-themes' ), $updated_count );
+				}
+				if ( ( $job_status['skipped'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items skipped */
+					$message_parts[] = sprintf( __( '%d skipped', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['skipped'] );
+				}
+				if ( ( $job_status['failed'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items that failed */
+					$message_parts[] = sprintf( __( '%d failed', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['failed'] );
+				}
 
-				// For Readwise imports (slow due to per-item API calls), don't process synchronously.
-				// Let WP-Cron handle them in the background to avoid timeout/stall issues.
-				$slow_sources = [ 'readwise_books', 'readwise_podcasts', 'readwise_articles' ];
+				// If nothing was processed and there are errors, show the first error.
+				$errors = $job_status['errors'] ?? [];
+				if ( empty( $message_parts ) && ! empty( $errors ) ) {
+					wp_send_json_error( [ 'message' => $errors[0] ] );
+				}
 
-				if ( $job_id && ! in_array( $source, $slow_sources, true ) ) {
-					// Process non-Readwise imports immediately for dev sites where cron may not run.
-					$import_manager->process_import_batch( $job_id, $source );
-
-					// Get updated job status.
-					$job_status = $import_manager->get_status( $job_id );
-
-					// Check if job failed.
-					if ( 'failed' === ( $job_status['status'] ?? '' ) ) {
-						$error_msg = ! empty( $job_status['errors'] )
-							? implode( '; ', $job_status['errors'] )
-							: __( 'Import failed.', 'post-kinds-for-indieweb-in-block-themes' );
-						wp_send_json_error( [ 'message' => $error_msg ] );
-					}
-
-					$updated_count = $job_status['updated'] ?? 0;
-					$message_parts = [];
-					if ( ( $job_status['imported'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items imported */
-						$message_parts[] = sprintf( __( '%d imported', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['imported'] );
-					}
-					if ( $updated_count > 0 ) {
-						/* translators: %d: Number of items updated */
-						$message_parts[] = sprintf( __( '%d updated', 'post-kinds-for-indieweb-in-block-themes' ), $updated_count );
-					}
-					if ( ( $job_status['skipped'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items skipped */
-						$message_parts[] = sprintf( __( '%d skipped', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['skipped'] );
-					}
-					if ( ( $job_status['failed'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items that failed */
-						$message_parts[] = sprintf( __( '%d failed', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['failed'] );
-					}
-
-					// If nothing was processed and there are errors, show the first error.
-					$errors = $job_status['errors'] ?? [];
-					if ( empty( $message_parts ) && ! empty( $errors ) ) {
-						wp_send_json_error( [ 'message' => $errors[0] ] );
-					}
-
-					// If nothing was processed and no errors, show a helpful message.
-					if ( empty( $message_parts ) ) {
-						wp_send_json_success(
-							[
-								'import_id' => $job_id,
-								'message'   => __( 'Import completed but no new items were found.', 'post-kinds-for-indieweb-in-block-themes' ),
-								'imported'  => 0,
-								'updated'   => 0,
-								'skipped'   => 0,
-								'failed'    => 0,
-								'errors'    => $errors,
-							]
-						);
-					}
-
+				// If nothing was processed and no errors, show a helpful message.
+				if ( empty( $message_parts ) ) {
 					wp_send_json_success(
 						[
 							'import_id' => $job_id,
-							'message'   => sprintf(
-								/* translators: %s: Comma-separated list of import results */
-								__( 'Import completed: %s.', 'post-kinds-for-indieweb-in-block-themes' ),
-								implode( ', ', $message_parts )
-							),
-							'imported'  => $job_status['imported'] ?? 0,
-							'updated'   => $updated_count,
-							'skipped'   => $job_status['skipped'] ?? 0,
-							'failed'    => $job_status['failed'] ?? 0,
+							'message'   => __( 'Import completed but no new items were found.', 'post-kinds-for-indieweb-in-block-themes' ),
+							'imported'  => 0,
+							'updated'   => 0,
+							'skipped'   => 0,
+							'failed'    => 0,
 							'errors'    => $errors,
-						]
-					);
-				}
-
-				// For slow imports (Readwise), process one batch synchronously then queue the rest.
-				// This ensures users see immediate results even if WP-Cron isn't working.
-				if ( in_array( $source, $slow_sources, true ) ) {
-					// Process first batch immediately to ensure at least some items import.
-					$import_manager->process_import_batch( $job_id, $source );
-
-					// Get updated job status.
-					$job_status = $import_manager->get_status( $job_id );
-
-					// Build result message.
-					$message_parts = [];
-					if ( ( $job_status['imported'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items imported */
-						$message_parts[] = sprintf( __( '%d imported', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['imported'] );
-					}
-					if ( ( $job_status['updated'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items updated */
-						$message_parts[] = sprintf( __( '%d updated', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['updated'] );
-					}
-					if ( ( $job_status['skipped'] ?? 0 ) > 0 ) {
-						/* translators: %d: Number of items skipped */
-						$message_parts[] = sprintf( __( '%d skipped', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['skipped'] );
-					}
-
-					// Spawn cron for any remaining items.
-					spawn_cron();
-
-					$message = ! empty( $message_parts )
-						/* translators: %s: Comma-separated list of import progress */
-						? sprintf( __( 'Import progress: %s. More items processing in background.', 'post-kinds-for-indieweb-in-block-themes' ), implode( ', ', $message_parts ) )
-						: __( 'Import started. Processing in background...', 'post-kinds-for-indieweb-in-block-themes' );
-
-					wp_send_json_success(
-						[
-							'import_id'  => $job_id,
-							'message'    => $message,
-							'imported'   => $job_status['imported'] ?? 0,
-							'updated'    => $job_status['updated'] ?? 0,
-							'skipped'    => $job_status['skipped'] ?? 0,
-							'background' => true,
 						]
 					);
 				}
@@ -939,15 +862,68 @@ class Import_Page {
 				wp_send_json_success(
 					[
 						'import_id' => $job_id,
-						'message'   => $result['message'] ?? __( 'Import started successfully.', 'post-kinds-for-indieweb-in-block-themes' ),
+						'message'   => sprintf(
+							/* translators: %s: Comma-separated list of import results */
+							__( 'Import completed: %s.', 'post-kinds-for-indieweb-in-block-themes' ),
+							implode( ', ', $message_parts )
+						),
+						'imported'  => $job_status['imported'] ?? 0,
+						'updated'   => $updated_count,
+						'skipped'   => $job_status['skipped'] ?? 0,
+						'failed'    => $job_status['failed'] ?? 0,
+						'errors'    => $errors,
+					]
+				);
+			}
+
+			// For slow imports (Readwise), process one batch synchronously then queue the rest.
+			// This ensures users see immediate results even if WP-Cron isn't working.
+			if ( in_array( $source, $slow_sources, true ) ) {
+				// Process first batch immediately to ensure at least some items import.
+				$import_manager->process_import_batch( $job_id, $source );
+
+				// Get updated job status.
+				$job_status = $import_manager->get_status( $job_id );
+
+				// Build result message.
+				$message_parts = [];
+				if ( ( $job_status['imported'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items imported */
+					$message_parts[] = sprintf( __( '%d imported', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['imported'] );
+				}
+				if ( ( $job_status['updated'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items updated */
+					$message_parts[] = sprintf( __( '%d updated', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['updated'] );
+				}
+				if ( ( $job_status['skipped'] ?? 0 ) > 0 ) {
+					/* translators: %d: Number of items skipped */
+					$message_parts[] = sprintf( __( '%d skipped', 'post-kinds-for-indieweb-in-block-themes' ), $job_status['skipped'] );
+				}
+
+				// Spawn cron for any remaining items.
+				spawn_cron();
+
+				$message = ! empty( $message_parts )
+					/* translators: %s: Comma-separated list of import progress */
+					? sprintf( __( 'Import progress: %s. More items processing in background.', 'post-kinds-for-indieweb-in-block-themes' ), implode( ', ', $message_parts ) )
+					: __( 'Import started. Processing in background...', 'post-kinds-for-indieweb-in-block-themes' );
+
+				wp_send_json_success(
+					[
+						'import_id'  => $job_id,
+						'message'    => $message,
+						'imported'   => $job_status['imported'] ?? 0,
+						'updated'    => $job_status['updated'] ?? 0,
+						'skipped'    => $job_status['skipped'] ?? 0,
+						'background' => true,
 					]
 				);
 			}
 
 			wp_send_json_success(
 				[
-					'import_id' => $result,
-					'message'   => __( 'Import started successfully.', 'post-kinds-for-indieweb-in-block-themes' ),
+					'import_id' => $job_id,
+					'message'   => $result['message'] ?? __( 'Import started successfully.', 'post-kinds-for-indieweb-in-block-themes' ),
 				]
 			);
 		} catch ( \Exception $e ) {
@@ -976,10 +952,9 @@ class Import_Page {
 		}
 
 		$import_manager = new Import_Manager();
-		$result         = $import_manager->cancel_import( $import_id );
 
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+		if ( ! $import_manager->cancel_import( $import_id ) ) {
+			wp_send_json_error( [ 'message' => __( 'Could not cancel import.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 		}
 
 		wp_send_json_success(
@@ -1046,9 +1021,6 @@ class Import_Page {
 
 				$api     = new \PKIW\APIs\ListenBrainz();
 				$listens = $api->get_listens( $username, $preview_limit );
-				if ( is_wp_error( $listens ) ) {
-					return $listens;
-				}
 
 				$total_count = $listens['count'] ?? count( $listens['listens'] ?? [] );
 				$items       = array_slice( $listens['listens'] ?? [], 0, $preview_limit );
@@ -1068,9 +1040,6 @@ class Import_Page {
 				}
 
 				$tracks = $api->get_recent_tracks( $username, $preview_limit );
-				if ( is_wp_error( $tracks ) ) {
-					return $tracks;
-				}
 
 				$total_count = $tracks['total'] ?? count( $tracks['tracks'] ?? [] );
 				$items       = array_slice( $tracks['tracks'] ?? [], 0, $preview_limit );
@@ -1089,9 +1058,6 @@ class Import_Page {
 
 				$type    = 'trakt_movies' === $source ? 'movies' : 'shows';
 				$history = $api->get_history( $type, 1, $preview_limit );
-				if ( is_wp_error( $history ) ) {
-					return $history;
-				}
 
 				$items       = $history['items'] ?? [];
 				$total_count = ( $history['total'] ?? count( $items ) ) * 10; // Rough estimate.
@@ -1105,9 +1071,6 @@ class Import_Page {
 
 				$type    = $options['type'] ?? 'movies';
 				$history = $api->get_history( $type );
-				if ( is_wp_error( $history ) ) {
-					return $history;
-				}
 
 				$total_count = count( $history );
 				$items       = array_slice( $history, 0, $preview_limit );
@@ -1121,9 +1084,6 @@ class Import_Page {
 
 				$status = $options['status'] ?? 'finished';
 				$books  = $api->get_reading_list( $status, $preview_limit );
-				if ( is_wp_error( $books ) ) {
-					return $books;
-				}
 
 				$items       = $books;
 				$total_count = count( $books ) * 5; // Estimate.
@@ -1136,9 +1096,6 @@ class Import_Page {
 				}
 
 				$checkins = $foursquare_sync->fetch_recent_checkins( $preview_limit );
-				if ( is_wp_error( $checkins ) ) {
-					return $checkins;
-				}
 
 				$items       = $checkins;
 				$total_count = count( $checkins ) * 10; // Estimate.
@@ -1151,9 +1108,6 @@ class Import_Page {
 				}
 
 				$checkins = $untappd_sync->fetch_recent_checkins( $preview_limit );
-				if ( is_wp_error( $checkins ) ) {
-					return $checkins;
-				}
 
 				$items       = $checkins;
 				$total_count = count( $checkins ) * 10; // Estimate.

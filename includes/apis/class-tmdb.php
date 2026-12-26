@@ -126,13 +126,7 @@ class TMDB extends API_Base {
 			$params['language'] = $this->language;
 		}
 
-		$url = $this->base_url . ltrim( $endpoint, '/' );
-
-		if ( ! empty( $params ) ) {
-			$url .= '?' . http_build_query( $params );
-		}
-
-		return $url;
+		return $this->base_url . ltrim( $endpoint, '/' ) . '?' . http_build_query( $params );
 	}
 
 	/**

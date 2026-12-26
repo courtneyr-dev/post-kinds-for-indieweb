@@ -132,8 +132,8 @@ class RestApiTest extends WP_UnitTestCase {
 		$namespace = '/' . REST_API::REST_NAMESPACE;
 
 		$this->assertArrayHasKey( $namespace . '/import/(?P<service>[a-z]+)', $routes );
-		$this->assertArrayHasKey( $namespace . '/import/status/(?P<job_id>[a-zA-Z0-9]+)', $routes );
-		$this->assertArrayHasKey( $namespace . '/import/cancel/(?P<job_id>[a-zA-Z0-9]+)', $routes );
+		$this->assertArrayHasKey( $namespace . '/import/status/(?P<job_id>[a-zA-Z0-9-]+)', $routes );
+		$this->assertArrayHasKey( $namespace . '/import/cancel/(?P<job_id>[a-zA-Z0-9-]+)', $routes );
 	}
 
 	/**

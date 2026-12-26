@@ -583,7 +583,7 @@ class REST_API {
 		// Get import status/progress.
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/import/status/(?P<job_id>[a-zA-Z0-9]+)',
+			'/import/status/(?P<job_id>[a-zA-Z0-9-]+)',
 			[
 				'methods'             => 'GET',
 				'callback'            => [ $this, 'get_import_status' ],
@@ -600,7 +600,7 @@ class REST_API {
 		// Cancel import.
 		register_rest_route(
 			self::REST_NAMESPACE,
-			'/import/cancel/(?P<job_id>[a-zA-Z0-9]+)',
+			'/import/cancel/(?P<job_id>[a-zA-Z0-9-]+)',
 			[
 				'methods'             => 'POST',
 				'callback'            => [ $this, 'cancel_import' ],
@@ -2531,7 +2531,7 @@ class REST_API {
 		$job_id = $request->get_param( 'job_id' );
 
 		$import_manager = new Import_Manager();
-		$result         = $import_manager->cancel( $job_id );
+		$result         = $import_manager->cancel_import( $job_id );
 
 		if ( ! $result ) {
 			return new \WP_Error(

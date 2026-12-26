@@ -34,17 +34,28 @@ namespace PKIW {
 
 	class Import_Manager {
 		public function __construct() {}
-		public function start_import( string $source, array $options = [] ): mixed {
+		/**
+		 * @param array<string, mixed> $options Import options.
+		 * @return array<string, mixed>
+		 */
+		public function start_import( string $source, array $options = [] ): array {
+			return [];
+		}
+		/**
+		 * @return array<string, mixed>|null
+		 */
+		public function get_status( string $job_id ): ?array {
 			return null;
 		}
-		public function get_status( string $job_id ): mixed {
-			return null;
+		public function process_import_batch( string $job_id, string $source ): void {}
+		/**
+		 * @return array<string, mixed>
+		 */
+		public function resync_metadata( string $source ): array {
+			return [];
 		}
-		public function process_import_batch( string $job_id, string $source ): mixed {
-			return null;
-		}
-		public function cancel( string $job_id ): mixed {
-			return null;
+		public function cancel_import( string $job_id ): bool {
+			return true;
 		}
 		/**
 		 * @return array{0: int, 1: string}
@@ -61,7 +72,7 @@ namespace PKIW {
 
 namespace PKIW\Admin {
 	class Settings_Page {
-		public function __construct() {}
+		public function __construct( Admin $admin ) {}
 		public function init(): void {}
 	}
 
@@ -135,6 +146,37 @@ namespace {
 	if ( ! function_exists( 'tribe_get_venue' ) ) {
 		function tribe_get_venue( $post_id = null ): string {
 			return '';
+		}
+	}
+	if ( ! class_exists( 'WPRM_Recipe' ) ) {
+		class WPRM_Recipe {
+			public function name(): string {
+				return '';
+			}
+			/** @return mixed */
+			public function servings() {}
+			public function servings_unit(): string {
+				return '';
+			}
+			/** @return mixed */
+			public function prep_time() {}
+			/** @return mixed */
+			public function cook_time() {}
+			/** @return mixed */
+			public function total_time() {}
+			/** @return mixed */
+			public function image_id() {}
+		}
+	}
+	if ( ! class_exists( 'WPRM_Recipe_Manager' ) ) {
+		class WPRM_Recipe_Manager {
+			/**
+			 * @param mixed $post_or_recipe_id Recipe ID or post.
+			 * @return WPRM_Recipe|false
+			 */
+			public static function get_recipe( $post_or_recipe_id, int $public_post_id = 0 ) {
+				return false;
+			}
 		}
 	}
 	if ( ! function_exists( 'mc_get_event_core' ) ) {

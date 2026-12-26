@@ -27,13 +27,6 @@ class Webhooks_Page {
 	private const TOKEN_SERVICES = [ 'plex', 'jellyfin' ];
 
 	/**
-	 * Admin instance.
-	 *
-	 * @var Admin
-	 */
-	private Admin $admin;
-
-	/**
 	 * Webhook configurations.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -42,11 +35,8 @@ class Webhooks_Page {
 
 	/**
 	 * Constructor.
-	 *
-	 * @param Admin $admin Admin instance.
 	 */
-	public function __construct( Admin $admin ) {
-		$this->admin           = $admin;
+	public function __construct() {
 		$this->webhook_configs = $this->get_webhook_configs();
 	}
 
@@ -611,9 +601,9 @@ class Webhooks_Page {
 				</thead>
 				<tbody>
 					<?php foreach ( $pending as $index => $scrobble ) : ?>
-						<tr data-scrobble-index="<?php echo esc_attr( $index ); ?>">
+						<tr data-scrobble-index="<?php echo esc_attr( (string) $index ); ?>">
 							<td class="column-cb">
-								<input type="checkbox" class="select-scrobble" value="<?php echo esc_attr( $index ); ?>">
+								<input type="checkbox" class="select-scrobble" value="<?php echo esc_attr( (string) $index ); ?>">
 							</td>
 							<td><?php echo esc_html( $this->service_label( $scrobble ) ); ?></td>
 							<td><?php echo esc_html( ucfirst( $scrobble['type'] ?? 'unknown' ) ); ?></td>
@@ -631,13 +621,13 @@ class Webhooks_Page {
 								?>
 							</td>
 							<td>
-								<button type="button" class="button button-small approve-scrobble" data-index="<?php echo esc_attr( $index ); ?>">
+								<button type="button" class="button button-small approve-scrobble" data-index="<?php echo esc_attr( (string) $index ); ?>">
 									<span class="dashicons dashicons-yes"></span>
 								</button>
-								<button type="button" class="button button-small reject-scrobble" data-index="<?php echo esc_attr( $index ); ?>">
+								<button type="button" class="button button-small reject-scrobble" data-index="<?php echo esc_attr( (string) $index ); ?>">
 									<span class="dashicons dashicons-no"></span>
 								</button>
-								<button type="button" class="button button-small preview-scrobble" data-index="<?php echo esc_attr( $index ); ?>">
+								<button type="button" class="button button-small preview-scrobble" data-index="<?php echo esc_attr( (string) $index ); ?>">
 									<span class="dashicons dashicons-visibility"></span>
 								</button>
 							</td>

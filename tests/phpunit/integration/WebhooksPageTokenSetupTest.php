@@ -38,7 +38,7 @@ final class WebhooksPageTokenSetupTest extends WP_UnitTestCase {
 		wp_set_current_user( self::factory()->user->create( [ 'role' => 'administrator' ] ) );
 		update_option( 'pkiw_webhook_token_plex', self::PLEX_TOKEN );
 		update_option( 'pkiw_webhook_token_jellyfin', self::JELLYFIN_TOKEN );
-		$this->page = new Webhooks_Page( new Admin( Plugin::get_instance() ) );
+		$this->page = new Webhooks_Page();
 	}
 
 	public function tear_down(): void {
