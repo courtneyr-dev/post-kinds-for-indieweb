@@ -108,12 +108,12 @@ class Admin {
 	public function init(): void {
 		// Initialize sub-components.
 		$this->settings_page     = new Settings_Page( $this );
-		$this->api_settings      = new API_Settings( $this );
-		$this->import_page       = new Import_Page( $this );
-		$this->webhooks_page     = new Webhooks_Page( $this );
-		$this->meta_boxes        = new Meta_Boxes( $this );
+		$this->api_settings      = new API_Settings();
+		$this->import_page       = new Import_Page();
+		$this->webhooks_page     = new Webhooks_Page();
+		$this->meta_boxes        = new Meta_Boxes();
 		$this->quick_post        = new Quick_Post( $this );
-		$this->syndication_page  = new Syndication_Page( $this );
+		$this->syndication_page  = new Syndication_Page();
 		$this->checkin_dashboard = new Checkin_Dashboard( $this );
 
 		// Register hooks.
@@ -331,6 +331,8 @@ class Admin {
 					'testSuccess'    => __( 'Connection successful!', 'post-kinds-for-indieweb-in-block-themes' ),
 					'testFailed'     => __( 'Connection failed: ', 'post-kinds-for-indieweb-in-block-themes' ),
 					'importing'      => __( 'Importing...', 'post-kinds-for-indieweb-in-block-themes' ),
+					/* translators: %d: Number of items processed so far. */
+					'itemsProcessed' => __( 'Items processed: %d', 'post-kinds-for-indieweb-in-block-themes' ),
 					'importComplete' => __( 'Import complete!', 'post-kinds-for-indieweb-in-block-themes' ),
 					'lookingUp'      => __( 'Looking up...', 'post-kinds-for-indieweb-in-block-themes' ),
 					'noResults'      => __( 'No results found.', 'post-kinds-for-indieweb-in-block-themes' ),
@@ -386,7 +388,7 @@ class Admin {
 		}
 
 		// Show active import notice.
-		$active_imports = get_option( 'pkiw_active_imports', [] );
+		$active_imports = current_user_can( 'manage_options' ) ? ( new \PKIW\Import_Manager() )->get_active_jobs() : [];
 		if ( ! empty( $active_imports ) ) {
 			$count = count( $active_imports );
 			echo '<div class="notice notice-info"><p>';
@@ -1255,7 +1257,7 @@ class Admin {
 		switch ( $type ) {
 			case 'music':
 				if ( ! empty( $credentials['musicbrainz']['enabled'] ) ) {
-					$api = new \PKIW\APIs\MusicBrainz( $credentials['musicbrainz'] );
+					$api = new \PKIW\APIs\MusicBrainz();
 					return $api->search( $query );
 				}
 				break;
@@ -1263,7 +1265,7 @@ class Admin {
 			case 'movie':
 			case 'tv':
 				if ( ! empty( $credentials['tmdb']['enabled'] ) ) {
-					$api = new \PKIW\APIs\TMDB( $credentials['tmdb'] );
+					$api = new \PKIW\APIs\TMDB();
 					if ( 'movie' === $type ) {
 						return $api->search_movies( $query );
 					} else {
@@ -1274,19 +1276,18 @@ class Admin {
 
 			case 'book':
 				// Try Open Library first (no auth needed).
-				$api = new \PKIW\APIs\OpenLibrary( [] );
+				$api = new \PKIW\APIs\OpenLibrary();
 				return $api->search( $query, 10 );
 
 			case 'podcast':
 				if ( ! empty( $credentials['podcastindex']['enabled'] ) ) {
-					$api = new \PKIW\APIs\PodcastIndex( $credentials['podcastindex'] );
+					$api = new \PKIW\APIs\PodcastIndex();
 					return $api->search( $query );
 				}
 				break;
 
 			case 'venue':
 				if ( ! empty( $credentials['foursquare']['enabled'] ) ) {
-					$api = new \PKIW\APIs\Foursquare( $credentials['foursquare'] );
 					// Would need lat/lng for this.
 					return new \WP_Error( 'needs_location', __( 'Location required for venue search.', 'post-kinds-for-indieweb-in-block-themes' ) );
 				}
@@ -1317,8 +1318,8 @@ class Admin {
 		$import_manager = new \PKIW\Import_Manager();
 		$status         = $import_manager->get_status( $import_id );
 
-		if ( is_wp_error( $status ) ) {
-			wp_send_json_error( [ 'message' => $status->get_error_message() ] );
+		if ( null === $status ) {
+			wp_send_json_error( [ 'message' => __( 'Import job not found.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 		}
 
 		wp_send_json_success( $status );
@@ -1393,10 +1394,6 @@ class Admin {
 
 		try {
 			$result = $foursquare_sync->import_checkins();
-
-			if ( is_wp_error( $result ) ) {
-				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
-			}
 
 			wp_send_json_success(
 				[

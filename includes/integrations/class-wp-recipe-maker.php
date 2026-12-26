@@ -239,13 +239,9 @@ class WP_Recipe_Maker {
 		}
 
 		// Method 3: Check WPRM's own tracking (if available).
-		// `function_exists()` doesn't detect class methods — always returns
-		// false for `Class::method` strings. Use class_exists + method_exists.
-		if (
-			class_exists( 'WPRM_Recipe_Manager' )
-			&& method_exists( 'WPRM_Recipe_Manager', 'get_recipe_ids_from_post' )
-		) {
-			$wprm_ids = \WPRM_Recipe_Manager::get_recipe_ids_from_post( $post_id );
+		$tracked_ids = [ 'WPRM_Recipe_Manager', 'get_recipe_ids_from_post' ];
+		if ( is_callable( $tracked_ids ) ) {
+			$wprm_ids = call_user_func( $tracked_ids, $post_id );
 			if ( is_array( $wprm_ids ) ) {
 				$recipe_ids = array_merge( $recipe_ids, $wprm_ids );
 			}
@@ -309,7 +305,7 @@ class WP_Recipe_Maker {
 		}
 
 		// Use WPRM's recipe object if available.
-		if ( class_exists( 'WPRM_Recipe_Manager' ) && method_exists( 'WPRM_Recipe_Manager', 'get_recipe' ) ) {
+		if ( class_exists( 'WPRM_Recipe_Manager' ) ) {
 			$recipe = \WPRM_Recipe_Manager::get_recipe( $recipe_id );
 			if ( ! $recipe ) {
 				// The WPRM manager can deny access to the stored recipe.

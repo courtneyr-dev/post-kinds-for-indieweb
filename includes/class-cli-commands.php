@@ -588,7 +588,7 @@ class CLI_Commands {
 		}
 
 		if ( $porcelain ) {
-			WP_CLI::log( $result );
+			WP_CLI::log( (string) $result );
 		} else {
 			WP_CLI::success( sprintf( 'Created venue "%s" with ID %d.', $name, $result ) );
 		}

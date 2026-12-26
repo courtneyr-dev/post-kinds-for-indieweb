@@ -125,8 +125,6 @@ class Venue_Taxonomy {
 			'search_items'               => __( 'Search Venues', 'post-kinds-for-indieweb-in-block-themes' ),
 			'popular_items'              => __( 'Popular Venues', 'post-kinds-for-indieweb-in-block-themes' ),
 			'all_items'                  => __( 'All Venues', 'post-kinds-for-indieweb-in-block-themes' ),
-			'parent_item'                => null,
-			'parent_item_colon'          => null,
 			'edit_item'                  => __( 'Edit Venue', 'post-kinds-for-indieweb-in-block-themes' ),
 			'update_item'                => __( 'Update Venue', 'post-kinds-for-indieweb-in-block-themes' ),
 			'add_new_item'               => __( 'Add New Venue', 'post-kinds-for-indieweb-in-block-themes' ),
