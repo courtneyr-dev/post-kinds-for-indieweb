@@ -92,6 +92,7 @@ final class Operations_Abilities {
 				'additionalProperties' => false,
 			],
 			[ $this, 'execute_backfill_surfaces' ],
+			false,
 			false
 		);
 	}
@@ -124,6 +125,7 @@ final class Operations_Abilities {
 				'additionalProperties' => false,
 			],
 			[ $this, 'execute_backfill_card_meta' ],
+			true,
 			true
 		);
 	}
@@ -189,6 +191,7 @@ final class Operations_Abilities {
 				'additionalProperties' => false,
 			],
 			[ $this, 'execute_backfill_listen_media_type' ],
+			false,
 			false
 		);
 	}
@@ -215,7 +218,8 @@ final class Operations_Abilities {
 				'additionalProperties' => false,
 			],
 			[ $this, 'execute_backfill_featured_artwork' ],
-			false
+			false,
+			true
 		);
 	}
 
@@ -274,7 +278,8 @@ final class Operations_Abilities {
 				'additionalProperties' => false,
 			],
 			[ $this, 'execute_retry_featured_artwork' ],
-			false
+			false,
+			true
 		);
 	}
 
@@ -436,8 +441,9 @@ final class Operations_Abilities {
 	 * @param array    $output_schema Output schema.
 	 * @param callable $callback      Execute callback.
 	 * @param bool     $destructive   Whether the operation can remove stored data.
+	 * @param bool     $open_world    Whether the operation may reach systems outside this site.
 	 */
-	private function register_write( string $name, string $label, string $description, array $input_schema, array $output_schema, callable $callback, bool $destructive ): void {
+	private function register_write( string $name, string $label, string $description, array $input_schema, array $output_schema, callable $callback, bool $destructive, bool $open_world ): void {
 		wp_register_ability(
 			$name,
 			[
@@ -454,6 +460,7 @@ final class Operations_Abilities {
 						'readonly'    => false,
 						'destructive' => $destructive,
 						'idempotent'  => true,
+						'open_world'  => $open_world,
 					],
 				],
 			]
@@ -522,6 +529,7 @@ final class Operations_Abilities {
 				'readonly'    => true,
 				'destructive' => false,
 				'idempotent'  => true,
+				'open_world'  => false,
 			],
 		];
 	}

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T14:17:15+00:00\n"
+"POT-Creation-Date: 2026-12-26T03:29:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-kinds-for-indieweb-in-block-themes\n"
@@ -18,8 +18,8 @@ msgstr ""
 #: post-kinds-for-indieweb-in-block-themes.php
 #: includes/admin/class-admin.php:376
 #: includes/class-block-bindings.php:815
-#: includes/class-plugin.php:1099
-#: includes/class-plugin.php:1381
+#: includes/class-plugin.php:1101
+#: includes/class-plugin.php:1383
 msgid "Post Kinds for IndieWeb in Block Themes"
 msgstr ""
 
@@ -629,7 +629,7 @@ msgstr ""
 #: includes/class-presentation.php:228
 #: build/blocks.js:2
 #: build/blocks.js:8
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Type"
 msgstr ""
@@ -1750,7 +1750,7 @@ msgstr ""
 #: includes/admin/class-settings-page.php:1907
 #: includes/class-wish-archive.php:186
 #: build/blocks.js:2
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Music"
 msgstr ""
@@ -2596,7 +2596,7 @@ msgstr ""
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/blocks.js:8
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Rating"
 msgstr ""
@@ -2955,7 +2955,7 @@ msgid "Reaction Details"
 msgstr ""
 
 #: includes/admin/class-meta-boxes.php:406
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Media Lookup"
 msgstr ""
 
@@ -3006,7 +3006,7 @@ msgstr ""
 #: includes/admin/class-quick-post.php:924
 #: includes/class-wish-archive.php:183
 #: build/blocks.js:8
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Book"
 msgstr ""
@@ -3348,7 +3348,7 @@ msgstr ""
 
 #: includes/admin/class-quick-post.php:917
 #: includes/admin/class-quick-post.php:1033
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Item Name"
 msgstr ""
@@ -5411,7 +5411,7 @@ msgid "Title (Year)"
 msgstr ""
 
 #: includes/class-block-bindings.php:282
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Media Type"
 msgstr ""
@@ -6972,7 +6972,7 @@ msgid "Mood Year Grid"
 msgstr ""
 
 #: includes/class-mood-year-grid.php:106
-#: assets/js/mood-year-grid-editor.js:107
+#: assets/js/mood-year-grid-editor.js:110
 msgid "A year of moods on a grid, one calendar year per page of the mood archive."
 msgstr ""
 
@@ -7097,7 +7097,7 @@ msgstr ""
 #: includes/class-on-this-day.php:217
 #: includes/class-on-this-day.php:590
 #: includes/class-on-this-day.php:614
-#: includes/class-plugin.php:1415
+#: includes/class-plugin.php:1417
 #: assets/js/on-this-day-editor.js:65
 #: assets/js/on-this-day-editor.js:133
 msgid "On This Day"
@@ -7132,318 +7132,318 @@ msgstr ""
 msgid "Who played and their scores. Private: only people who can edit the post see it."
 msgstr ""
 
-#: includes/class-plugin.php:1382
+#: includes/class-plugin.php:1384
 msgid "Patterns for IndieWeb post kinds and reactions."
 msgstr ""
 
-#: includes/class-plugin.php:1416
+#: includes/class-plugin.php:1418
 msgid "Posts from earlier years on today’s month and day."
 msgstr ""
 
-#: includes/class-plugin.php:1421
+#: includes/class-plugin.php:1423
 msgid "Venue Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1422
+#: includes/class-plugin.php:1424
 msgid "Template for displaying venue taxonomy archives."
 msgstr ""
 
-#: includes/class-plugin.php:1428
+#: includes/class-plugin.php:1430
 msgid "Kind Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1429
+#: includes/class-plugin.php:1431
 msgid "Shelf layout for any post kind archive."
 msgstr ""
 
-#: includes/class-plugin.php:1433
+#: includes/class-plugin.php:1435
 msgid "Eat Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1434
+#: includes/class-plugin.php:1436
 msgid "Menu layout for the eat archive, grouped by cuisine."
 msgstr ""
 
-#: includes/class-plugin.php:1438
+#: includes/class-plugin.php:1440
 msgid "Check-in Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1439
+#: includes/class-plugin.php:1441
 msgid "Map and list of the check-ins on each archive page."
 msgstr ""
 
-#: includes/class-plugin.php:1443
+#: includes/class-plugin.php:1445
 msgid "Drink Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1444
+#: includes/class-plugin.php:1446
 msgid "Menu layout for the drink archive, grouped by drink type."
 msgstr ""
 
-#: includes/class-plugin.php:1448
+#: includes/class-plugin.php:1450
 msgid "Play Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1449
+#: includes/class-plugin.php:1451
 msgid "Play archive in sections: video games, board games, then other plays."
 msgstr ""
 
-#: includes/class-plugin.php:1453
+#: includes/class-plugin.php:1455
 msgid "Read Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1454
+#: includes/class-plugin.php:1456
 msgid "Read archive on shelves by reading status."
 msgstr ""
 
-#: includes/class-plugin.php:1458
+#: includes/class-plugin.php:1460
 msgid "Review Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1459
+#: includes/class-plugin.php:1461
 msgid "Review archive in sections by category."
 msgstr ""
 
-#: includes/class-plugin.php:1463
+#: includes/class-plugin.php:1465
 msgid "Chicken Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1464
+#: includes/class-plugin.php:1466
 msgid "Chicken archive in month sections, one line for each post."
 msgstr ""
 
-#: includes/class-plugin.php:1468
+#: includes/class-plugin.php:1470
 msgid "Photo Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1469
+#: includes/class-plugin.php:1471
 msgid "Photo archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1473
+#: includes/class-plugin.php:1475
 msgid "Favorite Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1474
+#: includes/class-plugin.php:1476
 msgid "Favorite archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1478
+#: includes/class-plugin.php:1480
 msgid "Acquisition Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1479
+#: includes/class-plugin.php:1481
 msgid "Acquisition archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1483
+#: includes/class-plugin.php:1485
 msgid "Repost Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1484
+#: includes/class-plugin.php:1486
 msgid "Repost archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1488
+#: includes/class-plugin.php:1490
 msgid "Article Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1489
+#: includes/class-plugin.php:1491
 msgid "Article archive as a contents page: month sections and reading time."
 msgstr ""
 
-#: includes/class-plugin.php:1494
+#: includes/class-plugin.php:1496
 msgid "Mood Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1495
+#: includes/class-plugin.php:1497
 msgid "A year of moods on a grid, one calendar year per page."
 msgstr ""
 
-#: includes/class-plugin.php:1499
+#: includes/class-plugin.php:1501
 msgid "Weather Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1500
+#: includes/class-plugin.php:1502
 msgid "One calendar month of weather per page."
 msgstr ""
 
-#: includes/class-plugin.php:1504
+#: includes/class-plugin.php:1506
 msgid "Exercise Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1505
+#: includes/class-plugin.php:1507
 msgid "Exercise archive as a training log: whole weeks of workouts on each page."
 msgstr ""
 
-#: includes/class-plugin.php:1509
+#: includes/class-plugin.php:1511
 msgid "Sleep Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1510
+#: includes/class-plugin.php:1512
 msgid "Sleep archive as one chart sheet per month."
 msgstr ""
 
-#: includes/class-plugin.php:1514
+#: includes/class-plugin.php:1516
 msgid "Craft Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1515
+#: includes/class-plugin.php:1517
 msgid "Craft archive on a pegboard, in sections by craft type."
 msgstr ""
 
-#: includes/class-plugin.php:1519
+#: includes/class-plugin.php:1521
 msgid "Note Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1520
+#: includes/class-plugin.php:1522
 msgid "Note archive as a board of notes, in sections by week."
 msgstr ""
 
-#: includes/class-plugin.php:1525
+#: includes/class-plugin.php:1527
 msgid "Video Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1526
+#: includes/class-plugin.php:1528
 msgid "Video archive in sections by year."
 msgstr ""
 
-#: includes/class-plugin.php:1530
+#: includes/class-plugin.php:1532
 msgid "Audio Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1531
+#: includes/class-plugin.php:1533
 msgid "Audio archive in month sections."
 msgstr ""
 
-#: includes/class-plugin.php:1535
+#: includes/class-plugin.php:1537
 msgid "Jam Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1536
+#: includes/class-plugin.php:1538
 msgid "Jam archive in month sections, with the newest jam featured on the first page."
 msgstr ""
 
-#: includes/class-plugin.php:1540
+#: includes/class-plugin.php:1542
 msgid "Podcast Listens Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1541
+#: includes/class-plugin.php:1543
 msgid "Podcast listens in sections by show, a view of the listen archive."
 msgstr ""
 
-#: includes/class-plugin.php:1545
+#: includes/class-plugin.php:1547
 msgid "Wish Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1546
+#: includes/class-plugin.php:1548
 msgid "Wish archive in sections by type, high priority first."
 msgstr ""
 
-#: includes/class-plugin.php:1550
+#: includes/class-plugin.php:1552
 msgid "Question Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1551
+#: includes/class-plugin.php:1553
 msgid "Question archive in sections: answered, then waiting for an answer."
 msgstr ""
 
-#: includes/class-plugin.php:1555
+#: includes/class-plugin.php:1557
 msgid "Comics Drawn Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1556
+#: includes/class-plugin.php:1558
 msgid "Drawn comics in sections by series, a view of the comics archive."
 msgstr ""
 
-#: includes/class-plugin.php:1560
+#: includes/class-plugin.php:1562
 msgid "Collection Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1561
+#: includes/class-plugin.php:1563
 msgid "Collection archive: one cabinet per collection with its item count."
 msgstr ""
 
-#: includes/class-plugin.php:1565
+#: includes/class-plugin.php:1567
 msgid "Issue Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1566
+#: includes/class-plugin.php:1568
 msgid "Issue archive in sections by repository, with waiting issues before picked-up ones."
 msgstr ""
 
-#: includes/class-plugin.php:1570
+#: includes/class-plugin.php:1572
 msgid "Quote Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1571
+#: includes/class-plugin.php:1573
 msgid "Quote archive as a commonplace book: quotes by author, with a source-work index."
 msgstr ""
 
-#: includes/class-plugin.php:1575
+#: includes/class-plugin.php:1577
 msgid "Event Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1576
+#: includes/class-plugin.php:1578
 msgid "Event archive showing the My Calendar calendar."
 msgstr ""
 
-#: includes/class-plugin.php:1580
+#: includes/class-plugin.php:1582
 msgid "Trip Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1581
+#: includes/class-plugin.php:1583
 msgid "Trip archive: a route map and trips by year."
 msgstr ""
 
-#: includes/class-plugin.php:1585
+#: includes/class-plugin.php:1587
 msgid "Itinerary Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1586
+#: includes/class-plugin.php:1588
 msgid "Itinerary archive: a route map and itineraries by year."
 msgstr ""
 
-#: includes/class-plugin.php:1590
+#: includes/class-plugin.php:1592
 msgid "Presentation Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1591
+#: includes/class-plugin.php:1593
 msgid "Presentation archive as a badge wall: talks grouped by year, with event and type."
 msgstr ""
 
-#: includes/class-plugin.php:1595
+#: includes/class-plugin.php:1597
 msgid "RSVP Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1596
+#: includes/class-plugin.php:1598
 msgid "RSVP archive in two groups: upcoming events soonest first, then past events latest first."
 msgstr ""
 
-#: includes/class-plugin.php:1600
+#: includes/class-plugin.php:1602
 msgid "Follow Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1601
+#: includes/class-plugin.php:1603
 msgid "Follows A to Z with a first-letter index and an OPML link."
 msgstr ""
 
-#: includes/class-plugin.php:1605
+#: includes/class-plugin.php:1607
 msgid "Tag Archive"
 msgstr ""
 
-#: includes/class-plugin.php:1606
+#: includes/class-plugin.php:1608
 msgid "Tag archive as label sheets: each post once, under its first label."
 msgstr ""
 
 #. translators: %s: Post Kinds plugin name
-#: includes/class-plugin.php:1768
+#: includes/class-plugin.php:1770
 #, php-format
 msgid "Post Kinds for IndieWeb in Block Themes cannot run while %s is active. These plugins provide the same functionality - Post Kinds for IndieWeb in Block Themes is the block editor successor to Post Kinds. Please deactivate one of them."
 msgstr ""
 
 #. translators: %s: IndieBlocks plugin link
-#: includes/class-plugin.php:1819
+#: includes/class-plugin.php:1821
 #, php-format
 msgid "Post Kinds for IndieWeb in Block Themes works best with %s installed. While not required, IndieBlocks provides essential blocks for bookmarks, likes, replies, and more."
 msgstr ""
@@ -7689,6 +7689,56 @@ msgstr ""
 #: includes/class-recipe-archive.php:293
 msgid "Recipes"
 msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:168
+msgid "Recipe matrix"
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:184
+msgid "Recipe layout"
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:185
+msgid "Matrix view shown."
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:185
+msgid "Matrix"
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:186
+msgid "Classic list shown."
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:186
+msgid "Classic list"
+msgstr ""
+
+#. translators: 1: recipe name, 2: instance number on the page.
+#: includes/class-recipe-matrix-renderer.php:195
+#, php-format
+msgid "%1$s matrix, instance %2$d"
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:203
+msgid "Steps are matched to ingredients by group name."
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:280
+msgid "Ingredients and recipe stages"
+msgstr ""
+
+#: includes/class-recipe-matrix-renderer.php:284
+msgid "Ingredients"
+msgstr ""
+
+#. translators: %s: recipe step numbers in this column.
+#: includes/class-recipe-matrix-renderer.php:291
+#, php-format
+msgid "Step %s"
+msgid_plural "Steps %s"
+msgstr[0] ""
+msgstr[1] ""
 
 #: includes/class-rest-api.php:96
 msgid "Music service URL (Spotify, Apple Music, YouTube, etc.)"
@@ -8036,7 +8086,7 @@ msgid "Labels:"
 msgstr ""
 
 #: includes/class-tag-archive.php:320
-#: assets/js/tag-entry-editor.js:27
+#: assets/js/tag-entry-editor.js:77
 msgid "Tag entry"
 msgstr ""
 
@@ -8978,11 +9028,11 @@ msgstr ""
 msgid "This catalog record is being created. Try again in a moment."
 msgstr ""
 
-#: includes/integrations/class-wp-recipe-maker.php:481
+#: includes/integrations/class-wp-recipe-maker.php:627
 msgid "This post contains a recipe. Consider setting the post kind to \\\"Recipe\\\"."
 msgstr ""
 
-#: includes/integrations/class-wp-recipe-maker.php:487
+#: includes/integrations/class-wp-recipe-maker.php:633
 msgid "Set Recipe Kind"
 msgstr ""
 
@@ -9277,7 +9327,7 @@ msgstr ""
 #: assets/js/rsvp-entry-editor.js:60
 #: assets/js/sleep-night-editor.js:40
 #: assets/js/staff-picks-editor.js:71
-#: assets/js/tag-entry-editor.js:20
+#: assets/js/tag-entry-editor.js:48
 #: assets/js/travel-entry-editor.js:41
 #: build/blocks.js:7
 #: build/blocks.js:8
@@ -9414,7 +9464,7 @@ msgstr ""
 #: assets/js/review-entry-editor.js:60
 #: assets/js/rsvp-entry-editor.js:47
 #: assets/js/sleep-night-editor.js:44
-#: assets/js/tag-entry-editor.js:19
+#: assets/js/tag-entry-editor.js:36
 #: assets/js/travel-entry-editor.js:57
 msgid "Lines per page"
 msgstr ""
@@ -9765,7 +9815,7 @@ msgstr ""
 msgid "Renders the current post as its Post Kinds stream card. Use inside a Query Loop."
 msgstr ""
 
-#: assets/js/tag-entry-editor.js:18
+#: assets/js/tag-entry-editor.js:30
 msgid "Tag archive"
 msgstr ""
 
@@ -9849,12 +9899,10 @@ msgid "Set date"
 msgstr ""
 
 #: build/blocks.js:1
-#: build/blocks.js:10
 msgid "star"
 msgstr ""
 
 #: build/blocks.js:1
-#: build/blocks.js:10
 msgid "stars"
 msgstr ""
 
@@ -9968,6 +10016,7 @@ msgstr ""
 #: build/blocks.js:2
 #: build/blocks.js:7
 #: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Compact"
 msgstr ""
 
@@ -10141,7 +10190,7 @@ msgid "Search Books"
 msgstr ""
 
 #: build/blocks.js:2
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Search by title, author, or ISBN…"
 msgstr ""
 
@@ -11662,6 +11711,7 @@ msgid "Columns"
 msgstr ""
 
 #: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Display Options"
 msgstr ""
 
@@ -11698,6 +11748,7 @@ msgid "(no title)"
 msgstr ""
 
 #: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Display Settings"
 msgstr ""
 
@@ -11797,129 +11848,153 @@ msgstr ""
 msgid "Numeric"
 msgstr ""
 
-#: build/blocks.js:10
+#. translators: %s: Rating in hearts, including half steps.
+#: build/blocks.js:11
+#, js-format
+msgid "%s heart"
+msgid_plural "%s hearts"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Rating in circles, including half steps.
+#: build/blocks.js:12
+#, js-format
+msgid "%s circle"
+msgid_plural "%s circles"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: Rating in stars, including half steps.
+#: build/blocks.js:13
+#, js-format
+msgid "%s star"
+msgid_plural "%s stars"
+msgstr[0] ""
+msgstr[1] ""
+
+#: build/blocks.js:13
 msgid "Rating Settings"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Current Rating"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Maximum Rating"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Allow Half Stars"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Style"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Size"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Show Label"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Label Text"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Show Value"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Rated Item"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "What are you rating?"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 #: build/index.js:1
 msgid "Item URL"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Movie/TV"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Card"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Inline"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Display Style"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Show Image"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Show Description"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Link to Source"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Media Info"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Data fetched from"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Title:"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "ID:"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Remove & Search Again"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "via"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Change"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Search for media to embed information about a book, movie, or music."
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Search by title, year, or actor…"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Search by song, artist, or album…"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "Search…"
 msgstr ""
 
-#: build/blocks.js:10
+#: build/blocks.js:13
 msgid "(opens in a new tab)"
 msgstr ""
 
