@@ -976,10 +976,9 @@ class Import_Page {
 		}
 
 		$import_manager = new Import_Manager();
-		$result         = $import_manager->cancel_import( $import_id );
 
-		if ( is_wp_error( $result ) ) {
-			wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+		if ( ! $import_manager->cancel_import( $import_id ) ) {
+			wp_send_json_error( [ 'message' => __( 'Could not cancel import.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 		}
 
 		wp_send_json_success(

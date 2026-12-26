@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
+- The REST routes for import status and cancel accept the job IDs the importer creates, and cancelling works instead of calling a method that doesn't exist. The Import screen now says when an import couldn't be cancelled instead of reporting success.
 
 ## [1.11.0] - 2026-12-10
 
