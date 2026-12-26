@@ -1,6 +1,7 @@
 {
     "post-kinds/backfill-card-meta": {
         "readonly": false,
+        "open_world": true,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -46,6 +47,7 @@
     },
     "post-kinds/backfill-featured-artwork": {
         "readonly": false,
+        "open_world": true,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -93,6 +95,7 @@
     },
     "post-kinds/backfill-listen-media-type": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -190,6 +193,7 @@
     },
     "post-kinds/backfill-rsvp-meta": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -284,6 +288,7 @@
     },
     "post-kinds/backfill-surfaces": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -323,6 +328,7 @@
     },
     "post-kinds/backfill-tag-labels": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -418,6 +424,7 @@
     },
     "post-kinds/create-post": {
         "readonly": null,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": false,
         "input_schema": {
@@ -475,6 +482,7 @@
     },
     "post-kinds/create-wrapped-draft": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": false,
         "input_schema": {
@@ -558,6 +566,7 @@
     },
     "post-kinds/get-checkin-stats": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -584,6 +593,7 @@
     },
     "post-kinds/get-collection-items": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -665,6 +675,7 @@
     },
     "post-kinds/get-follow-index": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -747,6 +758,7 @@
     },
     "post-kinds/get-itinerary-facts": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -996,6 +1008,7 @@
     },
     "post-kinds/get-kind": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1027,6 +1040,7 @@
     },
     "post-kinds/get-on-this-day": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1146,6 +1160,7 @@
     },
     "post-kinds/get-post-meta": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1181,6 +1196,7 @@
     },
     "post-kinds/get-public-location-fields": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1271,6 +1287,7 @@
     },
     "post-kinds/get-quote-index": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1337,6 +1354,7 @@
     },
     "post-kinds/get-rsvp-facts": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1447,6 +1465,7 @@
     },
     "post-kinds/get-surface": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1507,6 +1526,7 @@
     },
     "post-kinds/get-tag-facts": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1604,6 +1624,7 @@
     },
     "post-kinds/get-trip-facts": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1747,6 +1768,7 @@
     },
     "post-kinds/kind-year-stats": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1857,6 +1879,7 @@
     },
     "post-kinds/list-kind-fields": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1896,6 +1919,7 @@
     },
     "post-kinds/list-kinds": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1931,6 +1955,7 @@
     },
     "post-kinds/list-presentation-event-types": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -1970,6 +1995,7 @@
     },
     "post-kinds/list-venues": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2042,6 +2068,7 @@
     },
     "post-kinds/lookup-book": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2067,6 +2094,7 @@
     },
     "post-kinds/lookup-comic": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2101,6 +2129,7 @@
     },
     "post-kinds/lookup-game": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2126,6 +2155,7 @@
     },
     "post-kinds/lookup-music": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2161,6 +2191,7 @@
     },
     "post-kinds/lookup-podcast": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2186,6 +2217,7 @@
     },
     "post-kinds/lookup-venue": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2215,6 +2247,7 @@
     },
     "post-kinds/lookup-video": {
         "readonly": true,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {
@@ -2249,6 +2282,7 @@
     },
     "post-kinds/reclassify-presentations": {
         "readonly": false,
+        "open_world": false,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -2385,6 +2419,7 @@
     },
     "post-kinds/retry-featured-artwork": {
         "readonly": false,
+        "open_world": true,
         "show_in_rest": false,
         "mcp_public": false,
         "input_schema": {
@@ -2468,6 +2503,7 @@
     },
     "post-kinds/set-kind": {
         "readonly": null,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": false,
         "input_schema": {
@@ -2504,6 +2540,7 @@
     },
     "post-kinds/update-post-meta": {
         "readonly": null,
+        "open_world": true,
         "show_in_rest": true,
         "mcp_public": false,
         "input_schema": {
@@ -2550,6 +2587,7 @@
     },
     "post-kinds/zine-manifest": {
         "readonly": true,
+        "open_world": false,
         "show_in_rest": true,
         "mcp_public": true,
         "input_schema": {

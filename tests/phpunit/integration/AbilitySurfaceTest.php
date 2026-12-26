@@ -16,7 +16,7 @@ use PKIW\Taxonomy;
  *
  * - The schema snapshot in tests/phpunit/fixtures/ability-surface.json fails on
  *   any added or removed ability and on any byte change to a schema or to the
- *   readonly, show_in_rest or mcp.public flags. The file is generated, never
+ *   readonly, open_world, show_in_rest or mcp.public flags. The file is generated, never
  *   edited by hand. After an intended change, regenerate it and review the diff:
  *
  *       PKIW_UPDATE_ABILITY_SURFACE=1 vendor/bin/phpunit --filter test_surface_matches_committed_snapshot
@@ -472,6 +472,47 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 		$this->assertSame( [], $failures );
 	}
 
+	/**
+	 * open_world tells a client whether an ability may reach outside this site.
+	 * Each ability runs for real as an administrator. One that declares false
+	 * must send no request and queue no ATmosphere update, and every lookup
+	 * must send one. The other true cases need stored artwork or a shared post,
+	 * so FeaturedArtworkTest and the ATmosphere privacy tests cover them.
+	 */
+	public function test_open_world_matches_what_each_ability_reaches(): void {
+		$this->seed_canaries();
+		wp_set_current_user( $this->users['administrator'] );
+		$sent = 0;
+		add_filter(
+			'pre_http_request',
+			static function ( $response ) use ( &$sent ) {
+				++$sent;
+				return $response;
+			},
+			999
+		);
+
+		$failures = [];
+		foreach ( array_keys( self::MATRIX ) as $name ) {
+			$ability  = wp_get_ability( $name );
+			$declared = $ability->get_meta()['annotations']['open_world'] ?? null;
+			$this->assertIsBool( $declared, "{$name} declares no open_world." );
+
+			$input = $this->canary_input( $ability, 'publish', true );
+			$sent  = 0;
+			$ability->execute( $input );
+			$reached = $sent > 0 || [] !== array_filter( _get_cron_array(), static fn( array $hooks ): bool => isset( $hooks['atmosphere_update_post'] ) );
+
+			if ( ! $declared && $reached ) {
+				$failures[] = "{$name} declares open_world false but reached outside the site.";
+			}
+			if ( str_starts_with( $name, 'post-kinds/lookup-' ) && ( ! $declared || ! $reached ) ) {
+				$failures[] = "{$name} should declare open_world true and send a request.";
+			}
+		}
+		$this->assertSame( [], $failures );
+	}
+
 	// ---------------------------------------------------------------------
 	// 3. No secrets in any output.
 	// ---------------------------------------------------------------------
@@ -676,6 +717,7 @@ final class AbilitySurfaceTest extends WP_UnitTestCase {
 			$meta             = $ability->get_meta();
 			$surface[ $name ] = [
 				'readonly'      => $meta['annotations']['readonly'] ?? null,
+				'open_world'    => $meta['annotations']['open_world'] ?? null,
 				'show_in_rest'  => $meta['show_in_rest'] ?? null,
 				'mcp_public'    => $meta['mcp']['public'] ?? null,
 				'input_schema'  => $ability->get_input_schema(),

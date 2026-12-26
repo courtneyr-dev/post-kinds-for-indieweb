@@ -74,6 +74,7 @@ final class Quote_Abilities {
 						'readonly'    => true,
 						'destructive' => false,
 						'idempotent'  => true,
+						'open_world'  => false,
 					],
 				],
 			]

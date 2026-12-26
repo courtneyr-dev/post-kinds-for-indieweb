@@ -79,21 +79,18 @@ final class OperationsAbilitiesTest extends WP_UnitTestCase {
 
 	public function test_annotations_match_the_operations_contract(): void {
 		$expected = [
-			'post-kinds/backfill-surfaces'          => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/backfill-card-meta'         => [ 'readonly' => false, 'destructive' => true, 'idempotent' => true ],
-			'post-kinds/backfill-listen-media-type' => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/backfill-featured-artwork'  => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/get-checkin-stats'           => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/list-venues'                 => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/get-surface'                 => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
-			'post-kinds/get-public-location-fields'  => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true ],
+			'post-kinds/backfill-surfaces'          => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
+			'post-kinds/backfill-card-meta'         => [ 'readonly' => false, 'destructive' => true, 'idempotent' => true, 'open_world' => true ],
+			'post-kinds/backfill-listen-media-type' => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
+			'post-kinds/backfill-featured-artwork'  => [ 'readonly' => false, 'destructive' => false, 'idempotent' => true, 'open_world' => true ],
+			'post-kinds/get-checkin-stats'           => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
+			'post-kinds/list-venues'                 => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
+			'post-kinds/get-surface'                 => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
+			'post-kinds/get-public-location-fields'  => [ 'readonly' => true, 'destructive' => false, 'idempotent' => true, 'open_world' => false ],
 		];
 
 		foreach ( $expected as $name => $annotations ) {
 			$actual = $this->ability( $name )->get_meta()['annotations'];
-			if ( array_key_exists( 'open_world', $actual ) && null === $actual['open_world'] ) {
-				unset( $actual['open_world'] );
-			}
 			$this->assertSame( $annotations, $actual, $name );
 		}
 	}

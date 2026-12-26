@@ -113,6 +113,7 @@ final class Lookup_Abilities {
 							'readonly'    => true,
 							'destructive' => false,
 							'idempotent'  => true,
+							'open_world'  => true,
 						],
 					],
 				]
