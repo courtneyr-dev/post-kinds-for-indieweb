@@ -9,6 +9,14 @@ const wpScriptsConfig = require( '@wordpress/scripts/config/eslint.config.cjs' )
 
 const TEXT_DOMAIN = 'post-kinds-for-indieweb-in-block-themes';
 
+// Words a visitor reads that never went through a translation function:
+// <p>Save changes</p>, <p>{ 'Save changes' }</p> and label="Save changes".
+const UNTRANSLATED_TEXT = [
+	'JSXText[value=/\\p{L}{2,}/u]',
+	':matches(JSXElement, JSXFragment) > JSXExpressionContainer > Literal[value=/\\p{L}{2,}/u]',
+	'JSXAttribute[name.name=/^(label|help|title|placeholder|description|instructions|alt|aria-label)$/] > Literal[value=/^(?!https?:).*\\p{L}{2,}/u]',
+];
+
 module.exports = [
 	...wpScriptsConfig,
 
@@ -93,11 +101,11 @@ module.exports = [
 			],
 			'no-restricted-syntax': [
 				'error',
-				{
-					selector: 'JSXText[value=/\\p{L}{2,}/u]',
+				...UNTRANSLATED_TEXT.map( ( selector ) => ( {
+					selector,
 					message:
 						'Wrap visible text in a translation function, such as __().',
-				},
+				} ) ),
 			],
 		},
 	},

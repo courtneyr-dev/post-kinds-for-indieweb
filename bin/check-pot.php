@@ -2,7 +2,7 @@
 /**
  * Compare the committed POT file with a freshly generated one.
  *
- * Only strings, contexts and plurals count. Line references and dates move
+ * Only strings, contexts, plurals and the text domain count. Line references and dates move
  * with every edit, and WP-CLI 2.12 and 3.0 place some comments and format
  * flags differently.
  *
@@ -37,6 +37,23 @@ function pkiw_pot_entries( string $file ): array {
 	}
 
 	return $entries;
+}
+
+/**
+ * Read a POT file's text domain.
+ *
+ * @param string $file POT file.
+ * @return string Text domain, or an empty string.
+ */
+function pkiw_pot_domain( string $file ): string {
+	preg_match( '/^"X-Domain: (.*)\\\\n"$/m', (string) file_get_contents( $file ), $matches );
+
+	return $matches[1] ?? '';
+}
+
+if ( pkiw_pot_domain( $argv[1] ) !== pkiw_pot_domain( $argv[2] ) ) {
+	printf( "The POT file's X-Domain is \"%s\", not \"%s\".\n", pkiw_pot_domain( $argv[1] ), pkiw_pot_domain( $argv[2] ) );
+	exit( 1 );
 }
 
 $pkiw_committed = pkiw_pot_entries( $argv[1] );

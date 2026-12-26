@@ -818,6 +818,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -838,7 +840,7 @@ jobs:
 
       # Text domains and untranslated text are linted in the PHP Coding
       # Standards and JavaScript Linting jobs.
-      - name: Check that the POT file is current
+      - name: Check that the POT file generates
         run: |
           pot=languages/post-kinds-for-indieweb-in-block-themes.pot
           cp "$pot" "$RUNNER_TEMP/committed.pot"
@@ -846,4 +848,15 @@ jobs:
           rm "$pot"
           composer run-script i18n:make-pot
           grep -q '"X-Domain: post-kinds-for-indieweb-in-block-themes' "$pot" || { echo "POT has the wrong X-Domain"; exit 1; }
-          php bin/check-pot.php "$RUNNER_TEMP/committed.pot" "$pot"
+
+      # Only a version change has to ship a current POT file. Asking every
+      # pull request for one would put a conflict in this file in most of them.
+      - name: Check that a new version has a current POT file
+        run: |
+          changed=0
+          bin/version-changed.sh HEAD^1 || changed=$?
+          case "$changed" in
+            0) php bin/check-pot.php "$RUNNER_TEMP/committed.pot" languages/post-kinds-for-indieweb-in-block-themes.pot ;;
+            1) echo "Same version, so the POT file isn't compared." ;;
+            *) exit "$changed" ;;
+          esac
