@@ -24,6 +24,14 @@ foreach ( $pkiw_tasks as $pkiw_task ) {
 
 	if ( ! has_action( $pkiw_task['hook'] ) ) {
 		$pkiw_lost[] = $pkiw_task['hook'] . ' has nothing to run it';
+		continue;
+	}
+
+	// has_action() is happy with a method that doesn't exist.
+	foreach ( array_merge( ...$GLOBALS['wp_filter'][ $pkiw_task['hook'] ]->callbacks ) as $pkiw_callback ) {
+		if ( ! is_callable( $pkiw_callback['function'], false, $pkiw_name ) ) {
+			$pkiw_lost[] = $pkiw_task['hook'] . " runs {$pkiw_name}, which can't be called";
+		}
 	}
 }
 

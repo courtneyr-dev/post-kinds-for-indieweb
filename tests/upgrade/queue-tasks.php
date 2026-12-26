@@ -60,5 +60,32 @@ foreach ( _get_cron_array() as $pkiw_events ) {
 	}
 }
 
+// Every task the latest release queues. After a release that adds or drops one, update this list.
+$pkiw_expected = [
+	'pkiw_card_meta_backfill',
+	'pkiw_otd_midnight',
+	'pkiw_process_import',
+	'pkiw_prune_write_once',
+	'pkiw_public_eligibility_recount',
+	'pkiw_resolve_standard_site',
+	'pkiw_retry_featured_artwork',
+	'pkiw_scheduled_sync',
+	'pkiw_trakt_token_refresh',
+];
+$pkiw_hooks    = array_column( $pkiw_tasks, 'hook' );
+sort( $pkiw_hooks );
+
+if ( $pkiw_expected !== $pkiw_hooks ) {
+	WP_CLI::error(
+		sprintf(
+			"%s didn't queue the expected tasks.\n- missing: %s\n- unexpected: %s\n- queued: %s",
+			PKIW_VERSION,
+			implode( ', ', array_diff( $pkiw_expected, $pkiw_hooks ) ),
+			implode( ', ', array_diff( $pkiw_hooks, $pkiw_expected ) ),
+			implode( ', ', $pkiw_hooks )
+		)
+	);
+}
+
 update_option( 'upgrade_test_tasks', $pkiw_tasks, false );
 WP_CLI::log( PKIW_VERSION . ' queued: ' . implode( ', ', array_column( $pkiw_tasks, 'hook' ) ) );
