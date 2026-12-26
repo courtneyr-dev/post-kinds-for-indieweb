@@ -475,13 +475,33 @@ abstract class API_Base {
 	}
 
 	/**
+	 * Option that counts how often the saved answers were cleared.
+	 */
+	private const CACHE_VERSION_OPTION = 'pkiw_api_cache_version';
+
+	/**
+	 * Forget every saved answer from every service.
+	 *
+	 * The count is part of each cache key, so raising it leaves the old
+	 * answers unread until they expire. Deleting them isn't possible with a
+	 * persistent object cache, which can't list or match its keys.
+	 *
+	 * @return void
+	 */
+	public static function clear_all_caches(): void {
+		update_option( self::CACHE_VERSION_OPTION, (int) get_option( self::CACHE_VERSION_OPTION, 0 ) + 1 );
+	}
+
+	/**
 	 * Get full cache key.
 	 *
 	 * @param string $key Partial key.
 	 * @return string Full cache key.
 	 */
 	protected function get_cache_key( string $key ): string {
-		return 'pkiw_' . $this->api_name . '_' . md5( $key );
+		$version = (int) get_option( self::CACHE_VERSION_OPTION, 0 );
+
+		return 'pkiw_' . $this->api_name . '_' . md5( $version ? $version . ':' . $key : $key );
 	}
 
 	/**

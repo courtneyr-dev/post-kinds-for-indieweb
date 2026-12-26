@@ -10,6 +10,7 @@
 
 namespace PKIW\Admin;
 
+use PKIW\APIs\API_Base;
 use PKIW\Plugin;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -1175,45 +1176,11 @@ class Admin {
 			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 		}
 
-		$type = isset( $_POST['type'] ) ? sanitize_text_field( wp_unslash( $_POST['type'] ) ) : 'all';
+		// All three buttons do the same thing: media metadata is cached only
+		// as part of a saved lookup.
+		API_Base::clear_all_caches();
 
-		global $wpdb;
-
-		$deleted = 0;
-
-		if ( 'all' === $type || 'api' === $type ) {
-			// Clear API response transients.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk transient cleanup.
-			$deleted += $wpdb->query(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_pkiw_api_%'"
-			);
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk transient cleanup.
-			$wpdb->query(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_pkiw_api_%'"
-			);
-		}
-
-		if ( 'all' === $type || 'metadata' === $type ) {
-			// Clear metadata cache transients.
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk transient cleanup.
-			$deleted += $wpdb->query(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_pkiw_meta_%'"
-			);
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Bulk transient cleanup.
-			$wpdb->query(
-				"DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_pkiw_meta_%'"
-			);
-		}
-
-		wp_send_json_success(
-			[
-				'message' => sprintf(
-					/* translators: %d: Number of cache entries cleared */
-					__( 'Cleared %d cached entries.', 'post-kinds-for-indieweb-in-block-themes' ),
-					$deleted
-				),
-			]
-		);
+		wp_send_json_success( [ 'message' => __( 'Saved lookups cleared.', 'post-kinds-for-indieweb-in-block-themes' ) ] );
 	}
 
 	/**
