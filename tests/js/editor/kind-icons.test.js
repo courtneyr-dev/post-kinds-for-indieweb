@@ -7,6 +7,21 @@ import {
 	kindIcons,
 } from '../../../src/editor/kind-selector/icons';
 
+describe( 'kindIcons', () => {
+	// The Post Kind panel shows the icon in its title, where an SVG with no
+	// size of its own grows to fill the sidebar.
+	it.each( Object.entries( kindIcons ) )(
+		'gives the %s icon a size',
+		( slug, Icon ) => {
+			const { width, height } = Icon().props;
+			expect( { width, height } ).toEqual( {
+				width: '24',
+				height: '24',
+			} );
+		}
+	);
+} );
+
 describe( 'getKindIcon', () => {
 	afterEach( () => {
 		removeFilter( 'postKindsIndieweb.kindIcons', 'test/custom' );
