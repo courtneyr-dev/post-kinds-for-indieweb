@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
 ### Added
 
 - Show ingredient-by-step tables from WP Recipe Maker with `[pkiw-recipe-matrix]`. Unpublished recipes require WordPress read access. Ambiguous ingredient associations fall back to the classic card. The classic card stays available without JavaScript when you enclose it in the shortcode.
@@ -912,7 +914,8 @@ This project uses Semantic Versioning:
 - [Issues](https://github.com/courtneyr-dev/post-kinds-for-indieweb/issues)
 - [IndieWeb Wiki](https://indieweb.org/)
 
-[Unreleased]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.11.0...v1.12.0
 [1.10.1]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.1...v1.9.2
