@@ -73,6 +73,37 @@ final class StreamCardCaptionsTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Second caption', $html );
 	}
 
+	/**
+	 * Four thumbnails fit, and a link to the post counts the rest.
+	 *
+	 * @dataProvider thumbnail_counts
+	 *
+	 * @param int    $extra Images besides the featured one.
+	 * @param string $link  Text of the link after the thumbnails.
+	 */
+	public function test_images_past_the_fourth_thumbnail_are_counted( int $extra, string $link ): void {
+		$post_id = self::factory()->post->create( [ 'post_title' => 'Big gallery' ] );
+		set_post_thumbnail( $post_id, $this->make_image( $post_id, 'Hero alt', '' ) );
+		for ( $n = 1; $n <= $extra; $n++ ) {
+			$this->make_image( $post_id, "Alt $n", '' );
+		}
+
+		$html = PKIW\render_generic_stream_card( get_post( $post_id ) );
+
+		$this->assertSame( 4, substr_count( $html, '<button type="button" class="pk-media__thumb-button"' ) );
+		preg_match( '#<a class="pk-media__thumb-more-link" href="([^"]*)">(.*?)</a>#', $html, $more );
+		$this->assertSame( $link, wp_strip_all_tags( $more[2] ?? '' ) );
+		$this->assertSame( '' === $link ? '' : get_permalink( $post_id ), html_entity_decode( $more[1] ?? '' ) );
+	}
+
+	public function thumbnail_counts(): array {
+		return [
+			'all fit'   => [ 4, '' ],
+			'one more'  => [ 5, '+1 more images on this post' ],
+			'more left' => [ 7, '+3 more images on this post' ],
+		];
+	}
+
 	public function test_single_image_post_renders_no_thumbnail_row(): void {
 		$post_id = self::factory()->post->create( [ 'post_title' => 'Just one' ] );
 		$hero    = $this->make_image( $post_id, 'Only alt', 'Only caption' );

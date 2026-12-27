@@ -25,8 +25,11 @@ try {
 		: single_term_title( '', false );
 	$pkiw_zine_document_title = current_theme_supports( 'title-tag' )
 		? ''
-		/* translators: %s: zine source title. */
-		: sprintf( __( '%s: zine', 'post-kinds-for-indieweb-in-block-themes' ), $pkiw_zine_title );
+		: sprintf(
+			/* translators: %s: zine source title. */
+			__( '%s: zine', 'post-kinds-for-indieweb-in-block-themes' ),
+			$pkiw_zine_title
+		);
 	?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>

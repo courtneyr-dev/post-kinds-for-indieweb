@@ -983,7 +983,7 @@ class Block_Bindings {
 				$track  = get_post_meta( $post_id, $prefix . 'listen_track', true );
 				$artist = get_post_meta( $post_id, $prefix . 'listen_artist', true );
 				if ( $track && $artist ) {
-					/* translators: 1: Track name, 2: Artist name */
+					/* translators: 1: item name, such as a track, 2: artist or author */
 					return sprintf( __( '%1$s by %2$s', 'post-kinds-for-indieweb-in-block-themes' ), $track, $artist );
 				}
 				return $track ?: null;

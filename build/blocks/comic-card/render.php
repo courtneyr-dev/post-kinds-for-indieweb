@@ -52,7 +52,7 @@ if ( $pkiw_is_metron ) {
 		: 'https://metron.cloud/issue/' . absint( $pkiw_metron_id ) . '/';
 	$pkiw_facts_credit_html = '<p class="pk-sub pk-credit pk-credit--facts">' . sprintf(
 		/* translators: 1: link to the CC BY-SA 4.0 license, 2: link to the Metron issue page. */
-		__( '%1$s, %2$s', 'post-kinds-for-indieweb-in-block-themes' ),
+		_x( '%1$s, %2$s', 'comic data credit', 'post-kinds-for-indieweb-in-block-themes' ),
 		'<a href="' . esc_url( 'https://creativecommons.org/licenses/by-sa/4.0/' ) . '">' . esc_html__( 'CC BY-SA 4.0', 'post-kinds-for-indieweb-in-block-themes' ) . '</a>',
 		'<a href="' . esc_url( $pkiw_metron_url ) . '">' . esc_html__( 'Metron', 'post-kinds-for-indieweb-in-block-themes' ) . '</a>'
 	) . '</p>';
@@ -143,7 +143,7 @@ ob_start();
 
 		<?php if ( $pkiw_cover_image ) : ?>
 			<div class="pk-media">
-				<img class="pk-thumb--poster u-photo" src="<?php echo esc_url( $pkiw_cover_image ); ?>" alt="<?php echo esc_attr( $pkiw_cover_alt ? $pkiw_cover_alt : sprintf( /* translators: %s: comic title */ __( 'Cover of %s', 'post-kinds-for-indieweb-in-block-themes' ), $pkiw_title ? $pkiw_title : ( get_post() instanceof WP_Post ? \PKIW\visitor_post_title( get_post() ) : '' ) ) ); ?>" loading="lazy" />
+				<img class="pk-thumb--poster u-photo" src="<?php echo esc_url( $pkiw_cover_image ); ?>" alt="<?php echo esc_attr( $pkiw_cover_alt ? $pkiw_cover_alt : sprintf( /* translators: %s: book or comic title */ __( 'Cover of %s', 'post-kinds-for-indieweb-in-block-themes' ), $pkiw_title ? $pkiw_title : ( get_post() instanceof WP_Post ? \PKIW\visitor_post_title( get_post() ) : '' ) ) ); ?>" loading="lazy" />
 			<?php echo $pkiw_cover_credit_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed translated text with no dynamic markup. ?></div>
 		<?php endif; ?>
 

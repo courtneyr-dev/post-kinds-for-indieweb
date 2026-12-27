@@ -1027,7 +1027,7 @@ function render_photo_stream_card( \WP_Post $post, array $attributes = [] ): str
 		$time_html = '<time class="dt-published" datetime="' . $date_time . '">' . esc_html( $date_display ) . '</time>';
 		$out      .= '<h' . $heading_level . ' class="pk-title"><a class="u-url" href="' . $permalink . '">'
 			. sprintf(
-				/* translators: 1: kind name, 2: post date. */
+				/* translators: 1: kind name, 2: post date */
 				esc_html__( '%1$s, %2$s', 'post-kinds-for-indieweb-in-block-themes' ),
 				esc_html( $fallback['kind'] ),
 				$time_html
@@ -1811,7 +1811,7 @@ function stream_card_media_extras( \WP_Post $post ): string {
 		// without alt text still needs a name (axe button-name), so the button
 		// then says which image it shows.
 		$name = '' !== $alt ? $alt : sprintf(
-			/* translators: 1: image position, 2: number of thumbnails. */
+			/* translators: 1: image number, 2: image count. */
 			__( 'Show image %1$d of %2$d', 'post-kinds-for-indieweb-in-block-themes' ),
 			$n,
 			$total
@@ -1828,8 +1828,7 @@ function stream_card_media_extras( \WP_Post $post ): string {
 	if ( $remaining > 0 ) {
 		$out .= '<li class="pk-media__thumb pk-media__thumb--more">'
 			. '<a class="pk-media__thumb-more-link" href="' . esc_url( (string) get_permalink( $post ) ) . '">'
-			/* translators: %d: number of further images on the post. */
-			. esc_html( sprintf( __( '+%d', 'post-kinds-for-indieweb-in-block-themes' ), $remaining ) )
+			. esc_html( sprintf( /* translators: %d: number of further images on the post. */ __( '+%d', 'post-kinds-for-indieweb-in-block-themes' ), $remaining ) )
 			. '<span class="pk-sr-only">'
 			. esc_html__( ' more images on this post', 'post-kinds-for-indieweb-in-block-themes' )
 			. '</span></a></li>';

@@ -90,7 +90,7 @@ $pkiw_title_class = $pkiw_post instanceof WP_Post && \PKIW\post_title_is_hidden(
 // under Hotlink. The lookup reads post meta; it never fetches.
 $pkiw_poster_html = '';
 if ( ! $pkiw_embed && $pkiw_poster_image ) {
-	$pkiw_poster_alt_text = $pkiw_poster_alt ? $pkiw_poster_alt : sprintf( /* translators: %s: movie/show title */ __( 'Poster for %s', 'post-kinds-for-indieweb-in-block-themes' ), $pkiw_media_title ? $pkiw_media_title : $pkiw_post_name );
+	$pkiw_poster_alt_text = $pkiw_poster_alt ? $pkiw_poster_alt : sprintf( /* translators: %s: post, movie or show title */ __( 'Poster for %s', 'post-kinds-for-indieweb-in-block-themes' ), $pkiw_media_title ? $pkiw_media_title : $pkiw_post_name );
 	$pkiw_poster_display  = \PKIW\watch_poster_display( (int) get_the_ID(), (string) $pkiw_poster_image );
 	$pkiw_poster_id       = $pkiw_poster_display['attachment_id'];
 	if ( $pkiw_poster_id > 0 ) {

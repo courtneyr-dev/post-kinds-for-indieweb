@@ -239,7 +239,7 @@ class Checkin_Map {
 
 		if ( $mapped > 0 ) {
 			$text .= ' · ' . sprintf(
-				/* translators: %s: number of check-ins that have a map pin */
+				/* translators: %s: number of entries that have a map pin */
 				__( '%s mapped', 'post-kinds-for-indieweb-in-block-themes' ),
 				number_format_i18n( $mapped )
 			);

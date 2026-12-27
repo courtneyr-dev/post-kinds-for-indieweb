@@ -32,6 +32,40 @@ final class ZinePrintViewTest extends ZineTestCase {
 		$this->assertStringContainsString( 'Back to Recipe', $html );
 	}
 
+	/**
+	 * The toolbar counts the posts, the cover names the days they span, and each printed side is numbered.
+	 *
+	 * @dataProvider booklet_sizes
+	 *
+	 * @param int      $posts One post a day from March 1.
+	 * @param int      $pages Booklet pages.
+	 * @param string   $count Toolbar count.
+	 * @param string   $span  Days on the cover.
+	 * @param string[] $sides Printer spread captions.
+	 */
+	public function test_booklet_prints_its_post_count_dates_and_sheet_sides( int $posts, int $pages, string $count, string $span, array $sides ): void {
+		for ( $day = 1; $day <= $posts; $day++ ) {
+			$this->post( "Entry $day", [ 'post_date' => sprintf( '2025-03-%02d 12:00:00', $day ) ] );
+		}
+		$this->go_to( $this->archive_url( [ Zine_Request::VAR_PAGES => $pages ] ) );
+		do_action( 'wp' );
+		$html = Zine_Export::render_booklet();
+
+		$this->assertStringContainsString( '<p class="pkiw-zine-toolbar__count">' . $count . '</p>', $html );
+		$this->assertStringContainsString( '<p>' . $span . '</p></header>', $html );
+		preg_match_all( '#<caption>(.*?)</caption>#', $html, $captions );
+		$this->assertSame( $sides, $captions[1] );
+	}
+
+	public static function booklet_sizes(): array {
+		return [
+			'one post'       => [ 1, 8, '1 post', 'March 1, 2025', [ 'Sheet side 1' ] ],
+			'two posts'      => [ 2, 8, '2 posts', 'March 1, 2025 to March 2, 2025', [ 'Sheet side 1' ] ],
+			'more than fits' => [ 7, 8, '6 of 7 posts', 'March 2, 2025 to March 7, 2025', [ 'Sheet side 1' ] ],
+			'both sides'     => [ 2, 16, '2 posts', 'March 1, 2025 to March 2, 2025', [ 'Sheet side 1', 'Sheet side 2' ] ],
+		];
+	}
+
 	public function test_full_document_has_one_title_main_h1_and_clean_back_link(): void {
 		$this->post( 'Printable entry' );
 		$document = $this->render_document( $this->archive_url( [ Zine_Request::VAR_PAGES => 8 ] ) );

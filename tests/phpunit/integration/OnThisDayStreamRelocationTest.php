@@ -44,6 +44,15 @@ final class OnThisDayStreamRelocationTest extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'h-entry', $html );
 	}
 
+	public function test_label_counts_the_years_after_the_first(): void {
+		$this->memory( '2023-10-11 10:00:00' );
+		$this->prime_page_request( $this->page() );
+		On_This_Day::render_block( [ 'context' => 'stream' ] );
+		$loop = new WP_Block( [ 'blockName' => 'core/post-template', 'attrs' => [], 'innerBlocks' => [], 'innerHTML' => '', 'innerContent' => [] ], [ 'queryId' => 1 ] );
+		$html = On_This_Day::relocate_stream_card( '<ul><li class="post-999">Normal</li></ul>', [], $loop );
+		$this->assertStringContainsString( '<p class="pkiw-otd__label">3 years ago today</p>', $html );
+	}
+
 	public function test_page_two_existing_pick_empty_template_and_reset_do_not_insert(): void {
 		$pick = $this->memory();
 		$page = $this->page();
@@ -193,8 +202,8 @@ final class OnThisDayStreamRelocationTest extends WP_UnitTestCase {
 		return self::factory()->post->create( [ 'post_type' => 'page', 'post_status' => 'publish', 'post_content' => $content ] );
 	}
 
-	private function memory(): int {
-		$id = self::factory()->post->create( [ 'post_status' => 'publish', 'post_title' => 'Memory', 'post_date' => '2025-10-11 10:00:00' ] );
+	private function memory( string $date = '2025-10-11 10:00:00' ): int {
+		$id = self::factory()->post->create( [ 'post_status' => 'publish', 'post_title' => 'Memory', 'post_date' => $date ] );
 		wp_set_object_terms( $id, 'note', Taxonomy::TAXONOMY );
 		return $id;
 	}
