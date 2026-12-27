@@ -2,20 +2,20 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-27T16:39:45+00:00\n"
 "Project-Id-Version: Post Kinds for IndieWeb in Block Themes 1.11.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/post-kinds-for-indieweb-in-block-themes\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-27T15:55:30+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: post-kinds-for-indieweb-in-block-themes\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: post-kinds-for-indieweb-in-block-themes.php
+#: post-kinds-for-indieweb-in-block-themes.php:14
 #: includes/admin/class-admin.php:379
 #: includes/class-block-bindings.php:808
 #: includes/class-plugin.php:1084
@@ -24,22 +24,22 @@ msgid "Post Kinds for IndieWeb in Block Themes"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: post-kinds-for-indieweb-in-block-themes.php
+#: post-kinds-for-indieweb-in-block-themes.php:15
 msgid "https://github.com/courtneyr-dev/post-kinds-for-indieweb"
 msgstr ""
 
 #. Description of the plugin
-#: post-kinds-for-indieweb-in-block-themes.php
+#: post-kinds-for-indieweb-in-block-themes.php:16
 msgid "Modern block editor support for IndieWeb post kinds and microformats. A successor to the classic IndieWeb Post Kinds plugin."
 msgstr ""
 
 #. Author of the plugin
-#: post-kinds-for-indieweb-in-block-themes.php
+#: post-kinds-for-indieweb-in-block-themes.php:20
 msgid "Courtney Robertson"
 msgstr ""
 
 #. Author URI of the plugin
-#: post-kinds-for-indieweb-in-block-themes.php
+#: post-kinds-for-indieweb-in-block-themes.php:21
 msgid "https://courtneyr.dev"
 msgstr ""
 
@@ -215,14 +215,14 @@ msgstr ""
 #. translators: %s: volume number
 #: build/blocks/comic-card/render.php:116
 #: build/blocks.js:3
-#, php-format,js-format
+#, js-format,php-format
 msgid "Vol. %s"
 msgstr ""
 
 #. translators: %s: issue number
 #: build/blocks/comic-card/render.php:119
 #: build/blocks.js:4
-#, php-format,js-format
+#, js-format,php-format
 msgid "#%s"
 msgstr ""
 
@@ -237,7 +237,7 @@ msgstr ""
 #: build/blocks/comic-card/render.php:160
 #: build/blocks/read-card/render.php:151
 #: build/blocks.js:5
-#, php-format,js-format
+#, js-format,php-format
 msgid "Started: %s"
 msgstr ""
 
@@ -245,14 +245,14 @@ msgstr ""
 #: build/blocks/comic-card/render.php:174
 #: build/blocks/read-card/render.php:166
 #: build/blocks.js:6
-#, php-format,js-format
+#, js-format,php-format
 msgid "Finished: %s"
 msgstr ""
 
 #. translators: %s: date
 #: build/blocks/comic-card/render.php:184
 #: build/blocks.js:7
-#, php-format,js-format
+#, js-format,php-format
 msgid "Set aside: %s"
 msgstr ""
 
@@ -5917,7 +5917,7 @@ msgid "Menu"
 msgstr ""
 
 #: includes/class-kind-archive-layouts.php:578
-#: includes/class-zine-export.php:574
+#: includes/class-zine-export.php:588
 msgid "Contents"
 msgstr ""
 
@@ -8231,26 +8231,26 @@ msgid "%d stops in this area. Zoom in."
 msgstr ""
 
 #. translators: %d: number of itineraries in a map cluster
-#: includes/class-travel-map.php:295
+#: includes/class-travel-map.php:297
 #, php-format
 msgid "%d itineraries in this area. Zoom in."
 msgstr ""
 
 #. translators: %d: number of trips in a map cluster
-#: includes/class-travel-map.php:296
+#: includes/class-travel-map.php:300
 #, php-format
 msgid "%d trips in this area. Zoom in."
 msgstr ""
 
-#: includes/class-travel-map.php:337
+#: includes/class-travel-map.php:341
 msgid "Map of the trip stops"
 msgstr ""
 
-#: includes/class-travel-map.php:371
+#: includes/class-travel-map.php:375
 msgid "Map of the itineraries on this page"
 msgstr ""
 
-#: includes/class-travel-map.php:371
+#: includes/class-travel-map.php:375
 msgid "Map of the trips on this page"
 msgstr ""
 
@@ -8579,13 +8579,13 @@ msgid "Preview zine"
 msgstr ""
 
 #. translators: 1: posts in the zine, 2: all posts in its source
-#: includes/class-zine-export.php:389
+#: includes/class-zine-export.php:391
 #, php-format
 msgid "%1$d of %2$d posts"
 msgstr ""
 
 #. translators: %d: posts in the zine
-#: includes/class-zine-export.php:390
+#: includes/class-zine-export.php:397
 #, php-format
 msgid "%d post"
 msgid_plural "%d posts"
@@ -8593,50 +8593,48 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: zine source title
-#: includes/class-zine-export.php:391
+#: includes/class-zine-export.php:402
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-zine-export.php:393
+#: includes/class-zine-export.php:407
 msgid "Sides: one"
 msgstr ""
 
-#: includes/class-zine-export.php:393
+#: includes/class-zine-export.php:407
 msgid "Sides: both, flip on short edge"
 msgstr ""
 
-#: includes/class-zine-export.php:394
+#: includes/class-zine-export.php:408
 msgid "Scale: 100%"
 msgstr ""
 
-#: includes/class-zine-export.php:394
+#: includes/class-zine-export.php:408
 msgid "Print"
 msgstr ""
 
 #. translators: 1: first day covered, 2: last day covered
-#: includes/class-zine-export.php:561
+#: includes/class-zine-export.php:575
 #, php-format
 msgid "%1$s to %2$s"
 msgstr ""
 
 #. translators: %d: number of the printed side
-#: includes/class-zine-export.php:590
+#: includes/class-zine-export.php:606
 #, php-format
 msgid "Sheet side %d"
 msgstr ""
 
-#. translators: %d: number of the printed side
-#: includes/class-zine-export.php:590
+#: includes/class-zine-export.php:609
 msgid "Top row, printed upside down"
 msgstr ""
 
-#. translators: %d: number of the printed side
-#: includes/class-zine-export.php:590
+#: includes/class-zine-export.php:609
 msgid "Bottom row"
 msgstr ""
 
-#: includes/class-zine-export.php:593
+#: includes/class-zine-export.php:612
 msgid "Printer spread preview"
 msgstr ""
 
@@ -8746,7 +8744,7 @@ msgstr ""
 #. translators: 1: image number, 2: image count.
 #: includes/functions-stream-card.php:1815
 #: assets/js/photo-projector.js:72
-#, php-format,js-format
+#, js-format,php-format
 msgid "Show image %1$d of %2$d"
 msgstr ""
 
