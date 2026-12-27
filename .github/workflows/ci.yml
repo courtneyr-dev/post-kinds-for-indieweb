@@ -751,6 +751,20 @@ jobs:
       - name: Start wp-env
         run: npm run env:start
 
+      # .wp-env.json pins WordPress. These tests are the only ones that use
+      # the editor on the oldest version the plugin supports.
+      - name: Confirm WordPress is the declared minimum
+        run: |
+          declared=$(sed -n 's/^ \* Requires at least: *//p' post-kinds-for-indieweb-in-block-themes.php)
+          installed=$(npx wp-env run cli wp core version 2>/dev/null | tail -n 1 | tr -d '\r')
+          echo "Running WordPress $installed, declared minimum $declared"
+          # WordPress names the first release of a branch X.Y, not X.Y.0.
+          case "$declared" in *.*.0) release="${declared%.0}" ;; *) release="$declared" ;; esac
+          if [ -z "$declared" ] || [ "$installed" != "$release" ]; then
+            echo "::error::WordPress $installed is not the declared minimum $declared"
+            exit 1
+          fi
+
       - name: Prepare Micropub test auth
         # micropub-kinds.spec.js posts to the Micropub endpoint: activate
         # the companion plugins (.wp-env.json installs them) and mint an
