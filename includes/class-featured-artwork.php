@@ -177,7 +177,7 @@ class Featured_Artwork {
 				$attachment_id,
 				'_wp_attachment_image_alt',
 				sprintf(
-					/* translators: %s: post title */
+					/* translators: %s: post, movie or show title */
 					__( 'Poster for %s', 'post-kinds-for-indieweb-in-block-themes' ),
 					get_the_title( $post_id )
 				)

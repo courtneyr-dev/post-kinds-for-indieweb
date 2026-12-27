@@ -974,8 +974,11 @@ class API_Settings {
 				'no_token',
 				'' === $detail
 					? __( 'No access token received.', 'post-kinds-for-indieweb-in-block-themes' )
-					/* translators: %s: error description returned by Trakt. */
-					: sprintf( __( 'Trakt did not issue a token: %s', 'post-kinds-for-indieweb-in-block-themes' ), sanitize_text_field( (string) $detail ) )
+					: sprintf(
+						/* translators: %s: error description returned by Trakt. */
+						__( 'Trakt did not issue a token: %s', 'post-kinds-for-indieweb-in-block-themes' ),
+						sanitize_text_field( (string) $detail )
+					)
 			);
 		}
 

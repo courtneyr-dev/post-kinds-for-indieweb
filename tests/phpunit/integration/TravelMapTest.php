@@ -129,6 +129,20 @@ final class TravelMapTest extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_a_cluster_of_pins_names_the_kind_it_counts(): void {
+		$place = $this->place( 'Portland', 45.5152, -122.6784 );
+		$posts = [
+			'%d trips in this area. Zoom in.'       => $this->trip( 'Coast trip', [ $this->stop( 'Portland', 45.5152, -122.6784 ) ] ),
+			'%d itineraries in this area. Zoom in.' => $this->itinerary( [
+				[ 'from' => $place, 'to' => $this->place( 'Seattle', 47.6062, -122.3321 ), 'departure' => '2000-05-04T08:00:00-07:00', 'arrival' => '2000-05-04T12:00:00-07:00', 'carrier' => 'Rail', 'privacy' => 'public' ],
+			] ),
+		];
+		foreach ( $posts as $label => $post ) {
+			$html = Travel_Map::figure( Travel_Map::pins( Travel_Map::points_for( $post ) ), [], 'Map', 'summary' );
+			$this->assertStringContainsString( ' data-cluster-label="' . $label . '"', $html );
+		}
+	}
+
 	public function test_map_view_stays_a_classic_script(): void {
 		$script = (string) file_get_contents( PKIW_PATH . 'assets/js/map-view.js' );
 		$this->assertDoesNotMatchRegularExpression( '/^\s*(?:import|export)\b/m', $script );
