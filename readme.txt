@@ -193,7 +193,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 * Fixed: AI tag suggestions and review prompts work with Anthropic.
 * Fixed: the Star Rating editor announces one selected value, including half ratings, and arrow keys move focus with the rating.
 * Fixed: the icon in the Post Kind panel shows at 24 pixels instead of filling the sidebar.
-* Fixed: deleting the plugin removes its settings, webhook tokens, scheduled tasks and stored imports from every site in a network. Your posts and kinds stay.
+* Fixed: deleting the plugin also removes its AI and Daymark settings, stored imports and queued tasks, and cleans every site in a network. Your posts and kinds stay.
 * Changed: twelve abilities that only read data now need GET over REST; POST returns a 405. The full list of changes is in CHANGELOG.md.
 
 = 1.11.0 =
