@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Starting an import over REST returns the job ID as a string, and an error when the import can't start. It used to return the importer's whole answer as the ID and say "Import started" either way.
 - Looking up a podcast by feed URL and geocoding by coordinates over REST return results instead of a fatal error.
 - Uninstalling removes stored import jobs.
+- The icon in the Post Kind panel's title shows at 24 pixels. It had no size, so it filled the sidebar.
 - The Clear cache buttons on the Tools tab clear saved lookups, with or without a persistent object cache. They looked for names the plugin never uses, so they cleared nothing.
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
 - Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405. POST to these twelve now returns 405 instead, so a client that used POST has to switch.
