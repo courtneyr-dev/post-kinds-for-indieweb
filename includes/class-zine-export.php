@@ -386,9 +386,23 @@ final class Zine_Export {
 		$count   = count( $manifest['included'] );
 		$total   = (int) $manifest['total'];
 		$line    = $total > $count
-			? sprintf( /* translators: 1: posts in the zine, 2: all posts in its source */ __( '%1$d of %2$d posts', 'post-kinds-for-indieweb-in-block-themes' ), $count, $total )
-			: sprintf( /* translators: %d: posts in the zine */ _n( '%d post', '%d posts', $count, 'post-kinds-for-indieweb-in-block-themes' ), $count );
-		$toolbar = '<div class="pkiw-zine-toolbar"><a href="' . esc_url( $back ) . '">' . esc_html( sprintf( /* translators: %s: zine source title */ __( 'Back to %s', 'post-kinds-for-indieweb-in-block-themes' ), $title ) ) . '</a>'
+			? sprintf(
+				/* translators: 1: posts in the zine, 2: all posts in its source */
+				__( '%1$d of %2$d posts', 'post-kinds-for-indieweb-in-block-themes' ),
+				$count,
+				$total
+			)
+			: sprintf(
+				/* translators: %d: posts in the zine */
+				_n( '%d post', '%d posts', $count, 'post-kinds-for-indieweb-in-block-themes' ),
+				$count
+			);
+		$back_to = sprintf(
+			/* translators: %s: zine source title */
+			__( 'Back to %s', 'post-kinds-for-indieweb-in-block-themes' ),
+			$title
+		);
+		$toolbar = '<div class="pkiw-zine-toolbar"><a href="' . esc_url( $back ) . '">' . esc_html( $back_to ) . '</a>'
 			. '<p class="pkiw-zine-toolbar__count">' . esc_html( $line ) . '</p>'
 			. '<p>' . esc_html( 8 === (int) $manifest['pages'] ? __( 'Sides: one', 'post-kinds-for-indieweb-in-block-themes' ) : __( 'Sides: both, flip on short edge', 'post-kinds-for-indieweb-in-block-themes' ) ) . '</p>'
 			. '<p>' . esc_html__( 'Scale: 100%', 'post-kinds-for-indieweb-in-block-themes' ) . '</p><div data-pkiw-zine-print-button data-label="' . esc_attr__( 'Print', 'post-kinds-for-indieweb-in-block-themes' ) . '"></div>'
@@ -587,7 +601,12 @@ final class Zine_Export {
 					$bottom[] = $cell['page'];
 				}
 			}
-			$tables .= '<table><caption>' . esc_html( sprintf( /* translators: %d: number of the printed side */ __( 'Sheet side %d', 'post-kinds-for-indieweb-in-block-themes' ), $side['side'] ) ) . '</caption><tbody><tr><th scope="row">' . esc_html__( 'Top row, printed upside down', 'post-kinds-for-indieweb-in-block-themes' ) . '</th>' . self::number_cells( $top ) . '</tr><tr><th scope="row">' . esc_html__( 'Bottom row', 'post-kinds-for-indieweb-in-block-themes' ) . '</th>' . self::number_cells( $bottom ) . '</tr></tbody></table>';
+			$caption = sprintf(
+				/* translators: %d: number of the printed side */
+				__( 'Sheet side %d', 'post-kinds-for-indieweb-in-block-themes' ),
+				$side['side']
+			);
+			$tables .= '<table><caption>' . esc_html( $caption ) . '</caption><tbody><tr><th scope="row">' . esc_html__( 'Top row, printed upside down', 'post-kinds-for-indieweb-in-block-themes' ) . '</th>' . self::number_cells( $top ) . '</tr><tr><th scope="row">' . esc_html__( 'Bottom row', 'post-kinds-for-indieweb-in-block-themes' ) . '</th>' . self::number_cells( $bottom ) . '</tr></tbody></table>';
 		}
 
 		return '<figure class="pkiw-zine-spread"><figcaption>' . esc_html__( 'Printer spread preview', 'post-kinds-for-indieweb-in-block-themes' ) . '</figcaption>' . $tables . '</figure>';

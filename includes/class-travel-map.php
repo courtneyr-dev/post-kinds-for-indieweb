@@ -292,8 +292,12 @@ final class Travel_Map {
 			$cluster = __( '%d stops in this area. Zoom in.', 'post-kinds-for-indieweb-in-block-themes' );
 		} else {
 			$cluster = Travel::ITINERARY === $kind
-				? /* translators: %d: number of itineraries in a map cluster */ __( '%d itineraries in this area. Zoom in.', 'post-kinds-for-indieweb-in-block-themes' )
-				: /* translators: %d: number of trips in a map cluster */ __( '%d trips in this area. Zoom in.', 'post-kinds-for-indieweb-in-block-themes' );
+				?
+				/* translators: %d: number of itineraries in a map cluster */
+				__( '%d itineraries in this area. Zoom in.', 'post-kinds-for-indieweb-in-block-themes' )
+				:
+				/* translators: %d: number of trips in a map cluster */
+				__( '%d trips in this area. Zoom in.', 'post-kinds-for-indieweb-in-block-themes' );
 		}
 
 		return '<figure class="pkiw-travel-map" id="' . esc_attr( self::$map_id ) . '"'
