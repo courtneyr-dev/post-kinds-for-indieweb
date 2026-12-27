@@ -4,7 +4,7 @@ Tags: indieweb, post-kinds, microformats, block-editor, scrobbling
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -184,6 +184,17 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 9. Standard.site record panel on a Bookmark Card, showing the cited page's own title, publication, description, and tags read from AT Protocol
 
 == Changelog ==
+
+= 1.12.0 =
+* Added: the `[pkiw-recipe-matrix]` shortcode shows a WP Recipe Maker recipe as a table of ingredients by step.
+* Fixed: you can cancel a running import, and it stays cancelled. The Import screen lists running imports with a Cancel button and the number of items processed.
+* Fixed: the Clear cache buttons on the Tools tab clear saved lookups. They cleared nothing before.
+* Fixed: podcast lookups by feed URL and place lookups by coordinates return results over REST instead of a fatal error, and Foursquare venue search uses the coordinates you give it.
+* Fixed: AI tag suggestions and review prompts work with Anthropic.
+* Fixed: the Star Rating editor announces one selected value, including half ratings, and arrow keys move focus with the rating.
+* Fixed: the icon in the Post Kind panel shows at 24 pixels instead of filling the sidebar.
+* Fixed: deleting the plugin also removes its AI and Daymark settings, stored imports and queued tasks, and cleans every site in a network. Your posts and kinds stay.
+* Changed: twelve abilities that only read data now need GET over REST; POST returns a 405. The full list of changes is in CHANGELOG.md.
 
 = 1.11.0 =
 * Added: Games Collector interoperability (game identity normalization, tabletop/RPG play classification, collection live-query snapshots, opt-in catalog draft writer and abilities, and docs).
@@ -404,6 +415,9 @@ Security
 * Fixed: like, reply, repost, bookmark, favorite, listen, watch, and read posts expose the correct microformats2 markup, so webmention receivers and feed readers recognize them as their kind.
 
 == Upgrade Notice ==
+
+= 1.12.0 =
+Running imports can be cancelled, the Clear cache buttons work, and AI suggestions work with Anthropic. Adds a recipe table shortcode for WP Recipe Maker. If you call the plugin's abilities over REST, the twelve that only read data now need GET.
 
 = 1.11.0 =
 Adds Games Collector and Daymark interoperability, Watch block bindings, AI readiness status, and WordPress 7.2 / 7.3 compatibility.

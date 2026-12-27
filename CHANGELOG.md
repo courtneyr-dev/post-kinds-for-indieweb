@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-28
+
 ### Added
 
 - Show ingredient-by-step tables from WP Recipe Maker with `[pkiw-recipe-matrix]`. Unpublished recipes require WordPress read access. Ambiguous ingredient associations fall back to the classic card. The classic card stays available without JavaScript when you enclose it in the shortcode.
@@ -20,14 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Import screen lists running imports, with a Cancel button and the number of items processed. The admin notice and the Tools tab count them too. All three read an option that nothing wrote.
 - Starting an import over REST returns the job ID as a string, and an error when the import can't start. It used to return the importer's whole answer as the ID and say "Import started" either way.
 - Looking up a podcast by feed URL and geocoding by coordinates over REST return results instead of a fatal error.
-- Uninstalling removes stored import jobs.
 - The icon in the Post Kind panel's title shows at 24 pixels. It had no size, so it filled the sidebar.
 - The Clear cache buttons on the Tools tab clear saved lookups, with or without a persistent object cache. They looked for names the plugin never uses, so they cleared nothing.
 - The Star Rating editor announces one selected value, including half ratings. Arrow keys move keyboard focus with the rating. Heart and circle buttons now use their own names. Older ratings outside the current scale keep a Tab stop without changing the saved post on load.
 - Twelve abilities that only read data, including `list-kinds` and the seven lookups, now accept GET through the Abilities REST API. They never declared themselves read-only, so WordPress answered GET with a 405. POST to these twelve now returns 405 instead, so a client that used POST has to switch.
-- Uninstalling removes every option and scheduled task the plugin stored. It left settings, webhook tokens and queued imports behind, and on a multisite network it cleaned only one site.
+- Uninstalling removes every option and scheduled task the plugin stored, on every site in a network. It used to leave the AI and Daymark settings, saved webhook deliveries, import jobs and queued imports behind, and on a multisite network it cleaned only one site.
 - Venue lookup searches Foursquare around the coordinates you give it. It sent the latitude as a place name and dropped the longitude.
 - AI tag suggestions and review prompts work with Anthropic. The request set a limit on the list, which Anthropic refuses with an error. The plugin now cuts a long list itself: 10 tags or 5 prompts.
+- Translations of On This Day can show the right number of years. English kept "A year ago today" as the singular of "%d years ago today", so a language that uses the singular for 21 or 31 showed one year.
 
 ## [1.11.0] - 2026-12-10
 
@@ -912,7 +914,8 @@ This project uses Semantic Versioning:
 - [Issues](https://github.com/courtneyr-dev/post-kinds-for-indieweb/issues)
 - [IndieWeb Wiki](https://indieweb.org/)
 
-[Unreleased]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.1...HEAD
+[Unreleased]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.12.0...HEAD
+[1.12.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.11.0...v1.12.0
 [1.10.1]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.1...v1.9.2
