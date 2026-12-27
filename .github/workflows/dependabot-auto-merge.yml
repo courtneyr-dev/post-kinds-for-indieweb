@@ -77,6 +77,12 @@ jobs:
             E2E Tests
             Accessibility Tests
             PHP Tests (PHP 8.2, WP 7.0)
+            ATmosphere trunk compatibility
+            Dependency review
+            PHPUnit with Daymark 0.23.0 (PHP 8.3, WP 7.2)
+            PHPUnit with Games Collector 2.0.0 (PHP 8.3, WP 7.2)
+            Upgrade From the Previous Release
+            WordPress Plugin Check
         run: |
           clean=0; missing=""; waiting=""
           for _ in $(seq 1 90); do
