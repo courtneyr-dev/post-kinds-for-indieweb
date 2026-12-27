@@ -769,11 +769,14 @@ final class On_This_Day {
 	private static function stream_card( \WP_Post $post, int $level ): string {
 		$data  = self::display( $post );
 		$years = max( 1, (int) self::today()->format( 'Y' ) - $data['year'] );
-		$label = sprintf(
-			/* translators: %d: Number of years ago. */
-			_n( 'A year ago today', '%d years ago today', $years, 'post-kinds-for-indieweb-in-block-themes' ), // phpcs:ignore WordPress.WP.I18n.MissingSingularPlaceholder -- The singular is natural language rather than "1 year".
-			$years
-		);
+		// Some languages use the singular form for 21 and 31 too, so it needs the number.
+		$label = 1 === $years
+			? __( 'A year ago today', 'post-kinds-for-indieweb-in-block-themes' )
+			: sprintf(
+				/* translators: %d: Number of years ago. */
+				_n( '%d year ago today', '%d years ago today', $years, 'post-kinds-for-indieweb-in-block-themes' ),
+				$years
+			);
 		$html  = '<li class="wp-block-post pkiw-otd-stream-item"><article class="pk-card pk-card--stream pkiw-otd pkiw-otd--stream h-cite">';
 		$html .= '<p class="pkiw-otd__label">' . esc_html( $label ) . '</p>';
 		if ( $data['image_id'] > 0 ) {

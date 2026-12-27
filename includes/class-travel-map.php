@@ -158,7 +158,7 @@ final class Travel_Map {
 				$pins[ $key ]['label'] = implode( ', ', $pin['titles'] );
 			} elseif ( 1 === $count ) {
 				$pins[ $key ]['label'] = sprintf(
-					/* translators: 1: entry number, 2: post title */
+					/* translators: 1: the entry's number in the list, 2: post title */
 					__( '%1$d: %2$s. Go to its list entry.', 'post-kinds-for-indieweb-in-block-themes' ),
 					$pin['numbers'][0],
 					$pin['titles'][0]
@@ -260,7 +260,7 @@ final class Travel_Map {
 			);
 		if ( $mapped > 0 ) {
 			$text .= ' · ' . sprintf(
-				/* translators: %s: number of mapped entries */
+				/* translators: %s: number of entries that have a map pin */
 				__( '%s mapped', 'post-kinds-for-indieweb-in-block-themes' ),
 				number_format_i18n( $mapped )
 			);

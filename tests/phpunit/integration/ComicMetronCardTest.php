@@ -271,6 +271,6 @@ final class ComicMetronCardTest extends WP_UnitTestCase {
 	public function test_credit_translation_has_domain_and_translator_comment(): void {
 		$source = (string) file_get_contents( dirname( __DIR__, 3 ) . '/src/blocks/comic-card/render.php' );
 		$this->assertStringContainsString( 'translators: 1: link to the CC BY-SA 4.0 license, 2: link to the Metron issue page.', $source );
-		$this->assertStringContainsString( "__( '%1\$s, %2\$s', 'post-kinds-for-indieweb-in-block-themes' )", $source );
+		$this->assertStringContainsString( "_x( '%1\$s, %2\$s', 'comic data credit', 'post-kinds-for-indieweb-in-block-themes' )", $source );
 	}
 }

@@ -208,7 +208,7 @@ final class Rsvp_Archive {
 		[ $rsvp_at_iso, $rsvp_at_display ] = card_wall_clock( (string) $raw['rsvp_at'], (string) get_option( 'date_format' ) );
 		$image_alt                         = (string) $raw['image_alt'];
 		if ( '' === $image_alt && '' !== $name ) {
-			/* translators: %s: event name. */
+			/* translators: %s: event name */
 			$image_alt = sprintf( __( '%s event', 'post-kinds-for-indieweb-in-block-themes' ), $name );
 		}
 

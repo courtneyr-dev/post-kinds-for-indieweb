@@ -143,7 +143,7 @@ final class Atmosphere_Titles {
 			case 'checkin':
 				$venue = self::meta( $post, 'checkin_name' );
 				if ( '' !== $venue && Meta_Fields::get_public_location_fields( $post->ID )['name'] ) {
-					/* translators: %s: venue name. */
+					/* translators: %s: venue name */
 					return sprintf( __( 'Checked in at %s', 'post-kinds-for-indieweb-in-block-themes' ), $venue );
 				}
 				return __( 'Checked in', 'post-kinds-for-indieweb-in-block-themes' );
@@ -284,12 +284,12 @@ final class Atmosphere_Titles {
 				$name .= ': ' . $episode_title;
 			}
 
-			/* translators: %s: show name with episode details. */
+			/* translators: %s: film or video title, or show name with episode details. */
 			return sprintf( __( 'Watched %s', 'post-kinds-for-indieweb-in-block-themes' ), $name );
 		}
 
 		return self::simple_phrase(
-			/* translators: %s: film or video title. */
+			/* translators: %s: film or video title, or show name with episode details. */
 			__( 'Watched %s', 'post-kinds-for-indieweb-in-block-themes' ),
 			self::meta( $post, 'watch_title' )
 		);
@@ -336,7 +336,7 @@ final class Atmosphere_Titles {
 		}
 
 		if ( '' !== $credit ) {
-			/* translators: 1: item name, 2: artist or author. */
+			/* translators: 1: item name, such as a track, 2: artist or author */
 			$name = sprintf( __( '%1$s by %2$s', 'post-kinds-for-indieweb-in-block-themes' ), $name, $credit );
 		}
 

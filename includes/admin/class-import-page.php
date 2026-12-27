@@ -911,8 +911,11 @@ class Import_Page {
 				spawn_cron();
 
 				$message = ! empty( $message_parts )
-					/* translators: %s: Comma-separated list of import progress */
-					? sprintf( __( 'Import progress: %s. More items processing in background.', 'post-kinds-for-indieweb-in-block-themes' ), implode( ', ', $message_parts ) )
+					? sprintf(
+						/* translators: %s: Comma-separated list of import progress */
+						__( 'Import progress: %s. More items processing in background.', 'post-kinds-for-indieweb-in-block-themes' ),
+						implode( ', ', $message_parts )
+					)
 					: __( 'Import started. Processing in background...', 'post-kinds-for-indieweb-in-block-themes' );
 
 				wp_send_json_success(
