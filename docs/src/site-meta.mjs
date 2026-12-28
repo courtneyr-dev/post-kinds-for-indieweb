@@ -1,5 +1,3 @@
-// Single source of per-plugin parameters for the docs site.
-// Everything else (astro.config.mjs, Head.astro, structured data) reads from here.
 export default {
 	name: 'Post Kinds for IndieWeb in Block Themes',
 	slug: 'post-kinds-for-indieweb',
