@@ -922,13 +922,25 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/wp-cli.phar" https://github.com/wp-cli/wp-cli/releases/download/v3.0.1/wp-cli-3.0.1.phar
           echo "1483f4d6e463633adf961044b8dee3d231e74a5b44351cc37705ae42d48314262bd8f026218347211fab8b515d270f678d9665b97359de90c050403c70b6b66d  $RUNNER_TEMP/wp-cli.phar" | sha512sum -c -
           i18n() {
-            php -d memory_limit=1G "$RUNNER_TEMP/wp-cli.phar" i18n "$@" --exclude=build > "$RUNNER_TEMP/i18n.txt" \
-              || { cat "$RUNNER_TEMP/i18n.txt"; echo "::error::wp i18n $1 didn't finish, so the strings weren't checked."; exit 1; }
+            php -d memory_limit=1G "$RUNNER_TEMP/wp-cli.phar" i18n "$@" --exclude=build --debug=make-pot \
+              > "$RUNNER_TEMP/i18n.txt" 2> "$RUNNER_TEMP/i18n-debug.txt" \
+              || { cat "$RUNNER_TEMP/i18n.txt" "$RUNNER_TEMP/i18n-debug.txt"; echo "::error::wp i18n $1 didn't finish, so the strings weren't checked."; exit 1; }
+            if grep -F 'Could not parse file' "$RUNNER_TEMP/i18n-debug.txt"; then
+              echo "::error::wp i18n $1 could not parse one or more source files."
+              failed=1
+            fi
           }
           failed=0
 
           grep -qE "^[[:space:]*]*Text Domain:[[:space:]]*${TEXT_DOMAIN}[[:space:]]*$" post-kinds-for-indieweb-in-block-themes.php \
             || { echo "::error file=post-kinds-for-indieweb-in-block-themes.php::The 'Text Domain' header isn't '$TEXT_DOMAIN'."; failed=1; }
+          while IFS= read -r -d '' block_json; do
+            td=$(python3 -c 'import json, sys; d = json.load(open(sys.argv[1])); v = d.get("textdomain") if isinstance(d, dict) else None; print(v if isinstance(v, str) else "")' "$block_json" 2>/dev/null || true)
+            if [ "$td" != "$TEXT_DOMAIN" ]; then
+              echo "::error file=${block_json#./}::block.json textdomain is '${td:-missing}', expected '$TEXT_DOMAIN'."
+              failed=1
+            fi
+          done < <(find . -name 'block.json' -not -path './build/*' -not -path '*/build/*' -not -path './node_modules/*' -not -path './vendor/*' -not -path './tests/*' -not -path './test/*' -not -path './dist/*' -print0)
 
           # The audit exits 0 whatever it finds, so read what it prints.
           i18n audit . --domain="$TEXT_DOMAIN" --format=github-actions
@@ -942,6 +954,7 @@ jobs:
           i18n make-pot . "$RUNNER_TEMP/all.pot" --ignore-domain
           places() { sed -n 's/^#: //p' "$@" | tr ' ' '\n' | sort; }
           [ -n "$(places "$RUNNER_TEMP/ours.pot")" ] || { echo "::error::Found no strings in '$TEXT_DOMAIN', so nothing was checked."; exit 1; }
+          [ -n "$(places "$RUNNER_TEMP/all.pot")" ] || { echo "::error::Found no strings in the full catalog, so nothing was checked."; exit 1; }
           places "$RUNNER_TEMP/ours.pot" "$RUNNER_TEMP/core.pot" > "$RUNNER_TEMP/known.txt"
           places "$RUNNER_TEMP/all.pot" | comm -13 "$RUNNER_TEMP/known.txt" - > "$RUNNER_TEMP/other.txt"
           while IFS=: read -r file line; do
