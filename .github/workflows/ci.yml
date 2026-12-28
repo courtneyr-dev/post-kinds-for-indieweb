@@ -707,11 +707,18 @@ jobs:
           wp core install --path="$site" --url=http://example.org --title=Upgrade --admin_user=admin --admin_password=admin --admin_email=admin@example.org --skip-email
 
       # build/ is committed, and .gitattributes keeps development files out of
-      # the archive, so no Node build is needed.
+      # the archive, so no Node build is needed. Immutable GitHub releases carry
+      # no ZIP attachment; WordPress.org serves the canonical release archive.
       - name: Get the previous release and pack this version
         run: |
           slug=post-kinds-for-indieweb-in-block-themes
-          gh release download --pattern "$slug-*.zip" --output "$RUNNER_TEMP/previous.zip"
+          prev_tag=$(gh release view --json tagName --jq '.tagName')
+          prev_ver="${prev_tag#v}"
+          if [[ ! "$prev_ver" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "::error::Unexpected latest release tag '$prev_tag'."
+            exit 1
+          fi
+          curl -fsSL "https://downloads.wordpress.org/plugin/${slug}.${prev_ver}.zip" -o "$RUNNER_TEMP/previous.zip"
           git archive --prefix="$slug/" -o "$RUNNER_TEMP/new.zip" HEAD
         env:
           GH_TOKEN: ${{ github.token }}
