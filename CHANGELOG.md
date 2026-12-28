@@ -916,6 +916,7 @@ This project uses Semantic Versioning:
 
 [Unreleased]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.12.0...HEAD
 [1.12.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.11.0...v1.12.0
+[1.11.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.7...v1.11.0
 [1.10.1]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/courtneyr-dev/post-kinds-for-indieweb/compare/v1.9.1...v1.9.2
