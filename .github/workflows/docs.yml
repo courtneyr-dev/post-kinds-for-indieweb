@@ -5,6 +5,7 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yml'
+      - 'post-kinds-for-indieweb-in-block-themes.php'
       # The Storybook published at /storybook/ and everything its build reads.
       - '.storybook/**'
       - 'stories/**'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/docs.yml'
+      - 'post-kinds-for-indieweb-in-block-themes.php'
       # The Storybook published at /storybook/ and everything its build reads.
       - '.storybook/**'
       - 'stories/**'
