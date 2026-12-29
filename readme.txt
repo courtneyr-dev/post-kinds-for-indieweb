@@ -14,13 +14,13 @@ Track what you listen to, watch, read, play, and experience — all from your Wo
 
 Keep a reading log on your own site. Start a draft, insert a **Read Card** and enter a book’s title and author. Set **Reading Status** to **Currently Reading**, then preview the card (3). The card gives the post its Read kind.
 
-A post kind describes what you did. Use a Listen Card for a song (1), a Watch Card for a movie (2) or a Check-in Card for a place (4). For a check-in, [review who can see the location](https://courtneyr-dev.github.io/post-kinds-for-indieweb/privacy-and-data/#check-in-location-privacy) before you publish (8).
+A post kind describes what you did. Use a Listen Card for a song (1) or a Watch Card for a movie (2). For a check-in, [review who can see your location](https://courtneyr-dev.github.io/post-kinds-for-indieweb/privacy-and-data/#check-in-location-privacy). By default, readers can see the venue name, city, region and country. They won’t see a street address, coordinates or a map.
 
 [Read the Post Kinds for IndieWeb guide](https://courtneyr-dev.github.io/post-kinds-for-indieweb/) or [add your first card](https://courtneyr-dev.github.io/post-kinds-for-indieweb/common-tasks/#add-a-listen-watch-read-or-other-kind-post).
 
 This plugin brings [IndieWeb](https://indieweb.org/) post kinds to the block editor. The original [Post Kinds plugin](https://wordpress.org/plugins/indieweb-post-kinds/) uses the Classic Editor.
 
-= What you get =
+### What you get
 
 * **67 custom blocks** — card blocks for most kinds, blocks that build kind archives, utilities (Star Rating, Media Lookup, Check-in Dashboard, Check-ins Feed, Venue Detail), three server-rendered blocks (Now Playing, Media Stats, Recent Kinds), and the Stream Card, which is registered in PHP, hidden from the inserter, and stands in for Post Content inside the Stream query loop
 * **API-powered search** — find music, movies, books, games, and venues directly from the editor
@@ -32,7 +32,7 @@ This plugin brings [IndieWeb](https://indieweb.org/) post kinds to the block edi
 * **Standard.site records** — when a page you bookmark publishes its metadata to AT Protocol, read the author's own title, description, and tags instead of guessing from the page. No account or setup needed.
 * **Standard.site publishing** — add the optional [ATmosphere](https://wordpress.org/plugins/atmosphere/) companion plugin (2.1.0+) and your own posts publish as Standard.site documents on AT Protocol. Post Kinds adds what ATmosphere can't know: which kinds publish by default, readable titles for untitled posts ("Listened to … by …", "Checked in at …"), the kind as a tag, and check-in privacy rules. Everything else in Post Kinds works without it.
 
-= Post kinds =
+### Post kinds
 
 * **Listen** — music, podcasts, and audio (MusicBrainz, ListenBrainz, Last.fm)
 * **Watch** — movies, TV shows, and videos (TMDB, Trakt, Simkl, TVMaze)
@@ -53,14 +53,14 @@ Along with Note, Article, Photo, Video, Review, and Recipe, that's 40 kinds. Kin
 
 Each kind gets its own archive page (for example `/kind/listen/`), and the kind is set automatically from the first card block in a post — or pick it yourself in the Post Kind editor panel.
 
-= Import and sync =
+### Import and sync
 
 * **Bulk import** from ListenBrainz, Last.fm, Trakt, Simkl, and Hardcover
 * **Webhooks** for Plex, Jellyfin, Trakt, and ListenBrainz
 * **Background processing** via WP-Cron for large imports, with duplicate prevention on re-imports
 * **Optional syndication (POSSE)** — post on your own site first, then send a copy to Last.fm, Trakt, or Foursquare. Off by default; nothing is sent unless you enable it.
 
-= Works with =
+### Works with
 
 * [Micropub](https://wordpress.org/plugins/micropub/) — **required for posting from Micropub apps.** This plugin doesn't implement the Micropub endpoint itself; install the Micropub plugin (plus [IndieAuth](https://wordpress.org/plugins/indieauth/) for authentication), and this plugin classifies every incoming post as its kind — all registered kinds, not just the common ones — and converts it into the right card block or microformats paragraph. Clients that know their kind can name it outright with a `pkiw-kind` property; [Outpost](https://github.com/courtneyr-dev/outpost) does.
 * [IndieBlocks](https://wordpress.org/plugins/indieblocks/) — detected and recommended, not required. It provides companion blocks (Facepile, Location, Syndication, Link Preview); this plugin doesn't implement those features itself.
@@ -73,7 +73,7 @@ Each kind gets its own archive page (for example `/kind/listen/`), and the kind 
 * [ActivityPub](https://wordpress.org/plugins/activitypub/) — a recommendation only; this plugin contains no ActivityPub integration.
 * [RSS Chat](https://github.com/pfefferle/wordpress-rss-chat) — a recommendation only; this plugin contains no rss.chat integration, and RSS Chat is on GitHub rather than WordPress.org. It syndicates posts with the core **chat** post format, not kinds. A kind-aware check is open upstream: [issue #6](https://github.com/pfefferle/wordpress-rss-chat/issues/6).
 
-= Conflicts =
+### Conflicts
 
 * **Post Kinds (indieweb-post-kinds)** — hard conflict. Both plugins register the same `kind` taxonomy, so this plugin refuses to run while the classic Post Kinds plugin is active and shows an admin notice instead. Deactivate one of them.
 
@@ -165,11 +165,11 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 1. Listen Card with album artwork and a rating for a song.
 2. Watch Card with a movie poster and an empty review field.
 3. Read Card with a book cover, Reading label and rating.
-4. Check-in Card with a venue and location details.
+4. An earlier Check-in Card describes Approximate as city level. Today, readers can also see the venue name, region and country.
 5. API Connections for Last.fm, TMDB and Trakt. The older Trakt form shows a Client Secret field. Use the Client ID and leave the secret blank.
 6. General settings with the default post status and reaction types.
 7. A selection of card blocks in the block inserter.
-8. Three views of a check-in. Public shows an address and map pin, approximate shows the venue, city, region and country, and private hides the location.
+8. An older comparison of Public, Approximate and Private. Approximate now hides the street address, coordinates and map pin. Private hides the location.
 9. A Bookmark Card shows the cited page’s title, publication, description and tags from its Standard.site record.
 
 == Changelog ==
@@ -331,7 +331,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 * **Webhook clients.** Generic webhook callers that used the query string now get a 401. Send the same secret in an X-Webhook-Token header instead. GET /wp-json/post-kinds-indieweb/v1/settings/webhooks (requires manage_options) returns it. Plex's own webhook URL is unchanged.
 * **OwnTracks.** OwnTracks enabled with an empty username or password now refuses every check-in with a 403 instead of accepting them, and compares credentials in constant time.
 * **Label typography.** .pk-kindlabel and .pk-link font sizes increased to 0.75rem and 0.875rem for legibility.
-* **Image captions.** Stream cards show the featured image’s caption. For posts with several images, choose a thumbnail by keyboard or touch to change the image and caption. Readers can still see the card without JavaScript.
+* **Image captions.** Stream cards keep credit links in image captions. When you choose a different thumbnail, its caption appears as plain text.
 * **Post approval.** Quick Post and scrobble approval only publish a post or mark it private for users with the publish_posts capability. Everyone else gets a pending post.
 * **Write permissions.** Abilities write only registered, scalar Post Kinds meta, the get-post-meta ability returns only registered fields with the same location redaction as REST, and lookup results render as text with provider strings stripped on the server.
 
@@ -350,7 +350,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 
 * **Mood labels.** [Choose your spelling for mood labels](https://github.com/courtneyr-dev/post-kinds-for-indieweb/issues/207) under Reactions → Settings → General. Follow the site language or pick US or UK English for suggestions, card labels, accessible names and ATmosphere titles. Your saved posts stay as written.
 * **Location privacy.** Location privacy is applied the same way everywhere. Approximate locations show only the venue name, city, region and country. Private locations show nothing to visitors, across cards, block bindings and REST.
-* **Check-in data.** Block bindings, check-in helpers and card blocks used a taxonomy that doesn't exist, so bound listen ratings and links rendered empty and inserting a card didn't set the post's kind.
+* **Post kinds.** Block bindings and check-in helpers use the correct taxonomy. Listen ratings and links appear again, and inserting a card sets the post’s kind.
 * **Ratings.** Star ratings on listen, watch, read, play, eat and drink cards now parse as a microformats rating without adding the number to the card's text.
 * **Media webhooks.** Plex and Jellyfin webhooks authorize with a per-service token instead of a signature neither service can send.
 * **Scheduled imports.** Scheduled imports no longer create the same draft again on every run.
@@ -363,7 +363,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 * **Reading and ratings.** Star ratings, the reading progress bar and thumbnail buttons without alt text now have accessible names.
 * **Changed post types.** A post whose kind or post format is assigned after the first save (REST, WP-CLI, Micropub, Quick Edit) now moves to the right surface immediately.
 * **Main feed.** Toggling "Promote to main archive" now moves the post immediately instead of after the next save.
-* **Media imports.** The ListenBrainz, Trakt, Plex, Jellyfin and generic webhook endpoints returned a server error on every authenticated call.
+* **Media imports.** Authenticated requests to the ListenBrainz, Trakt, Plex, Jellyfin and generic webhook endpoints no longer trigger a server error.
 * **Protected locations.** Private and protected Simple Location data no longer appears in REST API responses for readers who cannot edit the post.
 * **Card and post views.** Stream cards and singular entries name their author as a microformats h-card (filter `pkiw_entry_author`).
 * **Editor controls.** The Kind and Promote editor panels load only on post types that support kinds, so they no longer appear on navigation menus and templates in the site editor.
@@ -371,7 +371,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 
 ### 1.8.0
 
-* **Image captions.** Image captions on Stream cards. The featured image's caption now shows under it in the feed, and a post with more than one image gets a row of thumbnails so it no longer looks identical to a single-image post. Choosing a thumbnail swaps the image and its caption. The card is complete without JavaScript, and thumbnails work by keyboard as well as by tap.
+* **Image captions.** Stream cards show the featured image’s caption. For posts with several images, choose a thumbnail by keyboard or touch to change the image and caption. Readers can still see the card without JavaScript.
 
 ### 1.7.1
 
@@ -391,18 +391,18 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 
 ### 1.6.0
 
-* **Standard.site publishing.** Connect [ATmosphere](https://wordpress.org/plugins/atmosphere/) 2.1.0 or later to share public notes, articles, photos, videos, reviews, recipes, events, listens, watches, reads, plays, eats, drinks, jams, replies, bookmarks and RSVPs as Standard.site documents. Post Kinds also works without ATmosphere.
+* **Standard.site publishing.** Once you connect [ATmosphere](https://wordpress.org/plugins/atmosphere/) 2.1.0 or later, Post Kinds publishes public notes, articles, photos, videos, reviews, recipes, events, listens, watches, reads, plays, eats, drinks, jams, replies, bookmarks and RSVPs as Standard.site documents by default. You can use Post Kinds without ATmosphere.
 * **Sharing choices.** Likes, reposts, favorites, follows, check-ins, moods and other sensitive kinds stay off until you opt in. The choice on each post takes priority. Changing a setting leaves past posts alone and never shares older posts automatically.
 * **Document titles.** A shared document includes the kind as a tag. Untitled posts get a title based on the kind. A private check-in uses “Checked in” without a place name.
-* **Posts list.** A Standard.site column on the posts list showing each post's publish state, and per-kind publishing controls on the Integrations settings tab.
+* **Posts list.** The Standard.site column shows each post’s publishing status. Change the default for each kind on the Integrations tab.
 * **Microformats.** Hidden microformats markers no longer appear in ATmosphere's record previews, so what you preview is exactly what publishes.
 
 ### 1.5.2
 
-* **Check-in Dashboard.** The Check-in Dashboard block crashed in the editor for everyone who inserted it, with any settings. It read its data feed in the wrong shape.
+* **Check-in Dashboard.** You can insert the Check-in Dashboard block again. The editor now reads the data feed in the format the server returns.
 * **Play Card.** Opening a card with a custom status no longer crashes the editor. This also fixes cards you paste, import or insert from a pattern.
 * **Event and RSVP cards.** Event and RSVP cards crashed in the editor on a date they couldn't parse, and a similar problem in several cards' saving code could block a post from saving at all. Every date now degrades gracefully instead.
-* **Dashboard controls.** The Check-in Dashboard's "Check-ins" and "Countries" stats always showed 0 regardless of your data.
+* **Dashboard counts.** The Check-ins and Countries totals now reflect your data instead of always showing zero.
 * **Cover images.** The cover image's remove control was a button nested inside another button in all eleven card blocks. That combination confused screen readers and hid the control from keyboard users. It's now a proper sibling control that appears on keyboard focus too.
 * **Download size.** The plugin download shrinks from 4.8M to 0.6M. A folder of marketing imagery that the plugin never loads no longer ships.
 
