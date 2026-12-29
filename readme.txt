@@ -12,9 +12,9 @@ Track what you listen to, watch, read, play, and experience — all from your Wo
 
 == Description ==
 
-Keep a reading log on your own site. Start a draft, insert a **Read Card** and enter a book’s title and author. Set **Reading Status** to **Currently Reading**, then preview the card (3). The card gives the post its Read kind.
+Keep a reading log on your own site. Start a draft with a **Read Card** as the first block. Choose **Search Books**, search by title and select a result. Check the title and author, set **Reading Status** to **Currently Reading**, then preview the card (screenshot 3). The card gives the post its Read kind.
 
-A post kind describes what you did. Use a Listen Card for a song (1) or a Watch Card for a movie (2). For a check-in, [review who can see your location](https://courtneyr-dev.github.io/post-kinds-for-indieweb/privacy-and-data/#check-in-location-privacy). By default, readers can see the venue name, city, region and country. They won’t see a street address, coordinates or a map.
+A post kind describes what you did. Use a Listen Card for a song (screenshot 1) or a Watch Card for a movie (screenshot 2). For a check-in, [review who can see your location](https://courtneyr-dev.github.io/post-kinds-for-indieweb/privacy-and-data/#check-in-location-privacy). By default, readers can see the venue name, city, region and country. They won’t see a street address, coordinates or a map.
 
 [Read the Post Kinds for IndieWeb guide](https://courtneyr-dev.github.io/post-kinds-for-indieweb/) or [add your first card](https://courtneyr-dev.github.io/post-kinds-for-indieweb/common-tasks/#add-a-listen-watch-read-or-other-kind-post).
 
@@ -83,8 +83,8 @@ Use WordPress 7.0 or later and PHP 8.2 or later.
 
 1. Open **Plugins → Add Plugin**. Search for **Post Kinds for IndieWeb in Block Themes**.
 2. Select **Install Now**, then **Activate**.
-3. Review your defaults under **Reactions → Settings** (6). You can add your first card without a service account (7).
-4. For services that need a key, open **Reactions → API Connections** (5). MusicBrainz and Open Library work without keys.
+3. Review your defaults under **Reactions → Settings** (screenshot 6). You can add your first card without a service account (screenshot 7).
+4. For services that need a key, open **Reactions → API Connections** (screenshot 5). MusicBrainz and Open Library work without keys.
 
 ### Build from GitHub
 
@@ -112,7 +112,7 @@ The panel itself only reads — checking a URL sends nothing about you or your s
 
 = Which posts publish to Standard.site? =
 
-Public content and public logs publish by default once ATmosphere is connected — notes, articles, photos, videos, reviews, recipes, events, and your listens, watches, reads, plays, eats, drinks, and jams, plus replies, bookmarks, and RSVPs. Thin signals (likes, reposts, favorites, follows) and privacy-sensitive kinds (check-ins, moods, wishes, acquisitions, and the health and travel logs) stay off by default; turn any kind on under Reactions → Settings → Integrations, or per post with ATmosphere's sharing toggle in the editor, which always has the final say. Posts published before you change a setting are never removed by it.
+Once you connect ATmosphere, eligible public posts publish to Standard.site by default. Examples include notes, articles, audio, reading logs, quotes, questions, crafts, replies and issues. Likes, reposts, favorites, follows, check-ins, moods, wishes, acquisitions and health and travel logs stay off by default. Choose which kinds to share under **Reactions → Settings → Integrations**. The sharing choice on an individual post takes priority. Changing the default leaves existing published records in place.
 
 = Do my posts also go to Bluesky? =
 
@@ -391,7 +391,7 @@ Download [IndieWeb test data](https://github.com/courtneyr-dev/indieweb-test-dat
 
 ### 1.6.0
 
-* **Standard.site publishing.** Once you connect [ATmosphere](https://wordpress.org/plugins/atmosphere/) 2.1.0 or later, Post Kinds publishes public notes, articles, photos, videos, reviews, recipes, events, listens, watches, reads, plays, eats, drinks, jams, replies, bookmarks and RSVPs as Standard.site documents by default. You can use Post Kinds without ATmosphere.
+* **Standard.site publishing.** Once you connect [ATmosphere](https://wordpress.org/plugins/atmosphere/) 2.1.0 or later, 22 kinds of public posts publish as Standard.site documents by default. They include notes, articles, photos, videos, audio, reviews, recipes, events, quotes, questions, crafts, listens, watches, reads, plays, eats, drinks, jams, replies, bookmarks, RSVPs and issues. You can use Post Kinds without ATmosphere.
 * **Sharing choices.** Likes, reposts, favorites, follows, check-ins, moods and other sensitive kinds stay off until you opt in. The choice on each post takes priority. Changing a setting leaves past posts alone and never shares older posts automatically.
 * **Document titles.** A shared document includes the kind as a tag. Untitled posts get a title based on the kind. A private check-in uses “Checked in” without a place name.
 * **Posts list.** The Standard.site column shows each post’s publishing status. Change the default for each kind on the Integrations tab.
